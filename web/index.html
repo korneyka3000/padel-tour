@@ -10,6 +10,30 @@
       content="Турниры по паделу: американо и мексикано, таблица и ход турнира по раундам."
     />
 
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- What a link turns into when somebody drops it in a chat, which is how this app is
+         actually shared: the organiser sends the tournament link to the group. Without
+         these the message is a bare URL, and nobody clicks a bare URL.
+
+         Absolute, because an unfurler has no page to resolve a relative path against. The
+         host is hard-coded for the same reason — this file is static, and the one thing it
+         cannot do is ask the request where it came from. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Padel Tour" />
+    <meta property="og:title" content="Padel Tour" />
+    <meta
+      property="og:description"
+      content="Американо и мексикано: сетка, счёт по раундам, таблица и график."
+    />
+    <meta property="og:image" content="https://yo-padel-tour.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://yo-padel-tour.vercel.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Unbounded carries the big numbers; Golos Text does everything else. Both are

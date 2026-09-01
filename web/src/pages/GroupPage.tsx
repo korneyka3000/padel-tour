@@ -12,6 +12,7 @@ import { Standings } from '../components/Standings'
 import type { GroupDetail, Player, Tournament, TournamentCard } from '../lib/api'
 import { useT } from '../components/Locale'
 import { api } from '../lib/api'
+import { useTitle } from '../lib/title'
 
 interface Loaded {
   group: GroupDetail
@@ -36,6 +37,8 @@ export function GroupPage() {
     },
     [id],
   )
+
+  useTitle(data?.group.name ?? null)
 
   if (loading) return <Loading />
   if (error) return <Failed failure={error} />

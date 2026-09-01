@@ -1,0 +1,14 @@
+{
+  "name": "Padel Tour",
+  "short_name": "Padel",
+  "description": "Американо и мексикано: сетка, счёт по раундам, таблица и график.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#071A1F",
+  "theme_color": "#071A1F",
+  "lang": "ru",
+  "icons": [
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}

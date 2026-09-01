@@ -12,6 +12,7 @@ import type { Scoring } from '../components/Court'
 import type { Tournament } from '../lib/api'
 import { useT } from '../components/Locale'
 import { api, canScore } from '../lib/api'
+import { useTitle } from '../lib/title'
 
 export function TournamentPage() {
   const t = useT()
@@ -23,6 +24,11 @@ export function TournamentPage() {
   // Which round is on screen. Null means "wherever play has got to", which is what someone
   // standing on court wants; a number means they have stepped back to correct something.
   const [looking, setLooking] = useState<number | null>(null)
+
+  // Above the early returns: a hook called conditionally is a hook called in a different
+  // order next render, which React refuses to survive.
+  const loaded = live ?? data
+  useTitle(loaded ? `${t(`format.${loaded.format}`)} · ${t.date(loaded.created_at)}` : null)
 
   if (loading) return <Loading />
   if (error) return <Failed failure={error} />

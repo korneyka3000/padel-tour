@@ -7,12 +7,15 @@ import { Failed, Loading, Note, useAsync } from '../components/Async'
 import { Company } from '../components/Company'
 import { useT } from '../components/Locale'
 import { api } from '../lib/api'
+import { useTitle } from '../lib/title'
 import type { Key } from '../lib/i18n'
 
 export function PlayerPage() {
   const t = useT()
   const { id = '' } = useParams()
   const { data, error, loading } = useAsync(() => api.player(id), [id])
+
+  useTitle(data?.name ?? null)
 
   if (loading) return <Loading />
   if (error) return <Failed failure={error} />
