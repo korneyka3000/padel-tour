@@ -239,6 +239,18 @@ async def _accept_invite(session: AsyncSession, message: Message, token: str) ->
     await message.reply(f"Готово — теперь вы играете как <b>{player.name}</b>")
 
 
+@router.message(Command("help"))
+async def on_help(message: Message) -> None:
+    """What this is and what to press.
+
+    Answers in place rather than repainting the chat's pinned screen: somebody asking what
+    the bot does has not necessarily got a group yet, and replacing the tournament they are
+    in the middle of would be a strange answer to a question about buttons.
+    """
+    text, keyboard = screens.help_screen(base_url())
+    await message.reply(text, reply_markup=keyboard)
+
+
 @router.message(Command("add"))
 async def on_add(message: Message, session: AsyncSession, bot: Bot) -> None:
     """``/add Аня, Боря`` — put people on the roster."""

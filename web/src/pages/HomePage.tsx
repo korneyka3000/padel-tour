@@ -81,6 +81,11 @@ function Invitation() {
       <p className="aside">
         {t('home.telegramHint')} <code>/start</code>.
       </p>
+      {/* The one page a stranger can read. Without it the first thing a new person meets is
+          a request to sign in to see nothing they recognise. */}
+      <p className="aside">
+        <Link to="/guide">{t('guide.title')}</Link>
+      </p>
     </section>
   )
 }

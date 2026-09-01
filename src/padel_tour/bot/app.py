@@ -48,6 +48,7 @@ cli = typer.Typer(
 #: discover is a command nobody uses, and /login was exactly that.
 COMMANDS = [
     BotCommand(command="start", description="Начать и показать текущий экран"),
+    BotCommand(command="help", description="Что это и как играть"),
     BotCommand(command="add", description="Добавить игроков: /add Аня, Боря"),
     BotCommand(command="rename", description="Переименовать: /rename Аня = Анна"),
     BotCommand(command="tournament", description="Показать экран турнира заново"),

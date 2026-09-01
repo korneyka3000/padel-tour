@@ -11,6 +11,7 @@ import { launchDestination, webApp } from './lib/telegram'
 import { DrawPage } from './pages/DrawPage'
 import { EnterPage } from './pages/EnterPage'
 import { GroupPage } from './pages/GroupPage'
+import { GuidePage } from './pages/GuidePage'
 import { AdminPage } from './pages/AdminPage'
 import { HomePage } from './pages/HomePage'
 import { InvitePage } from './pages/InvitePage'
@@ -30,6 +31,7 @@ export function App() {
             <TopBar />
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/guide" element={<GuidePage />} />
               <Route path="/sign-in" element={<SignInPage />} />
               <Route path="/auth/enter" element={<EnterPage />} />
               <Route path="/i/:token" element={<InvitePage />} />

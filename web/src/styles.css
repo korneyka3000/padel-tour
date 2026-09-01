@@ -1367,3 +1367,43 @@ a.card:focus-visible {
   font-size: 0.78rem;
   max-width: 14rem;
 }
+
+/* ─────────────────────────────────────────────────────────── prose */
+
+/*
+ * The guide, and anything else that is sentences rather than data. Narrower than the shell:
+ * a line of Russian at 44rem is about ninety characters, which the eye loses its place in.
+ */
+.prose {
+  max-width: 34rem;
+}
+
+.prose p {
+  color: var(--ink-dim);
+  margin-bottom: 0.9rem;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
+.steps {
+  display: grid;
+  gap: 0.7rem;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.6rem;
+  color: var(--ink-dim);
+}
+
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  font-family: var(--display);
+  font-weight: 800;
+  color: var(--glass);
+}

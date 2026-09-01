@@ -497,6 +497,38 @@ def chart_caption(view: TournamentView) -> Rendered:
 # --------------------------------------------------------------------------- history
 
 
+def help_screen(site: str) -> Rendered:
+    """What this bot is and what to press, in one screen.
+
+    One screen on purpose. A manual in a chat is a wall nobody reads on a court, so this
+    answers only what somebody needs while standing on one; the difference between the two
+    formats and the rules behind the table live on the site, where there is room and where
+    somebody reading them is sitting down.
+    """
+    lines = [
+        "<b>Padel Tour</b> — турниры прямо в чате.",
+        "",
+        "Добавьте бота в чат вашей компании, соберите состав, и он сам разложит,",
+        "кто с кем играет каждый раунд, посчитает очки и покажет таблицу.",
+        "",
+        "<b>С чего начать</b>",
+        "1. <code>/add Аня, Боря, Вика</code> — соберите состав",
+        "2. «🎾 Новый турнир» — выберите, кто сегодня играет, и формат",
+        "3. После каждого матча жмите счёт — таблица пересчитается сама",
+        "",
+        "<b>Команды</b>",
+        "· <code>/add</code> — добавить игроков",
+        "· <code>/rename Аня = Анна</code> — исправить имя",
+        "· <code>/tournament</code> — показать турнир заново",
+        "· <code>/login</code> — ссылка на сайт (только в личке)",
+        "",
+        "Чем американо отличается от мексикано и как считается таблица — в руководстве.",
+    ]
+    builder = InlineKeyboardBuilder()
+    builder.row(InlineKeyboardButton(text="📖 Руководство", url=f"{site}/guide"))
+    return "\n".join(lines), builder.as_markup()
+
+
 def history_screen(entries: Sequence[TournamentSummary]) -> Rendered:
     """What the group has played.
 
