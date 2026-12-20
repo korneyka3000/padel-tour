@@ -166,6 +166,7 @@ runtime-evaluated-base-classes = [
     "padel_tour.db.models.base.Base",
     "pydantic.BaseModel",
     "padel_tour.services.views.View",
+    "padel_tour.services.views.base.View",
 ]
 
 [tool.ruff.lint.flake8-tidy-imports]
