@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /auth/
+Disallow: /i/
+
+Sitemap: https://yo-padel-tour.vercel.app/sitemap.xml

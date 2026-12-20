@@ -1,0 +1,333 @@
+<!doctype html>
+<!--
+  The page a search engine can read. The app itself is a single-page bundle: a crawler that
+  does not run JavaScript sees an empty <div id="root">, so nothing of it can rank. This file
+  is plain HTML served as is, ahead of the SPA rewrite in vercel.json (Vercel checks the file
+  system before rewrites), and it answers the queries people actually type before they find
+  the bot: "генератор американо", "как провести мексикано".
+
+  Every way out carries a source tag (src_seo / ?src=seo) so the admin Growth panel can tell
+  whether search brings anybody.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071A1F" />
+    <title>Генератор американо по паделу онлайн — бесплатно, в Telegram</title>
+    <meta
+      name="description"
+      content="Составьте пары для американо и мексикано по паделу за минуту: расписание раундов, счёт и таблица прямо в Telegram-чате. Без приложения и регистрации."
+    />
+    <link rel="canonical" href="https://yo-padel-tour.vercel.app/americano" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Padel Tour" />
+    <meta property="og:title" content="Генератор американо по паделу — в Telegram-чате" />
+    <meta
+      property="og:description"
+      content="Пары на каждый раунд, счёт и таблица. Без приложения, бесплатно."
+    />
+    <meta property="og:image" content="https://yo-padel-tour.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://yo-padel-tour.vercel.app/americano" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Padel Tour",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "Telegram, Web",
+        "inLanguage": "ru",
+        "url": "https://yo-padel-tour.vercel.app/americano",
+        "description": "Бот для турниров американо и мексикано по паделу: пары на каждый раунд, счёт и таблица в Telegram-чате.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Сколько раундов в американо?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "На одного меньше, чем игроков: 8 человек играют 7 раундов, 12 — 11, 16 — 15. За это время каждый успевает сыграть в паре с каждым ровно один раз."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Чем мексикано отличается от американо?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "В американо расписание известно заранее. В мексикано пары на следующий раунд составляет таблица: лидеры играют с лидерами, поэтому игры остаются ровными."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Нужно ли ставить приложение?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нет. Бот работает в Telegram-чате, который у вашей компании уже есть, а таблица открывается по ссылке в браузере. Игрокам не нужны аккаунты."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Сколько игроков можно?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Число, кратное четырём: 8, 12, 16 и больше. Каждые четыре игрока — один корт в раунде."
+            }
+          }
+        ]
+      }
+    </script>
+
+    <style>
+      :root {
+        --bg: #071a1f;
+        --panel: #0d2a31;
+        --ink: #eaf4f2;
+        --muted: #9fb8b4;
+        --accent: #d7f25c;
+        --line: #1d4048;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 17px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 4rem;
+      }
+      .eyebrow {
+        color: var(--accent);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin: 0 0 0.5rem;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 6vw, 2.7rem);
+        line-height: 1.15;
+        margin: 0 0 1rem;
+      }
+      h2 {
+        font-size: 1.35rem;
+        margin: 2.5rem 0 0.75rem;
+      }
+      p,
+      li {
+        color: var(--ink);
+      }
+      .lede {
+        color: var(--muted);
+        font-size: 1.1rem;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1.75rem 0 0;
+      }
+      .button {
+        display: inline-block;
+        padding: 0.8rem 1.2rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .primary {
+        background: var(--accent);
+        color: var(--bg);
+      }
+      .secondary {
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+      ol.steps {
+        padding-left: 1.25rem;
+      }
+      ol.steps li {
+        margin-bottom: 0.6rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.5rem 0;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.55rem 0.5rem;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      details {
+        background: var(--panel);
+        border-radius: 0.75rem;
+        padding: 0.8rem 1rem;
+        margin-bottom: 0.6rem;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      a {
+        color: var(--accent);
+      }
+      footer {
+        margin-top: 3rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Американо · Мексикано</p>
+      <h1>Генератор американо по паделу</h1>
+      <p class="lede">
+        Бот составит пары на каждый раунд, посчитает очки и покажет таблицу прямо в
+        Telegram-чате вашей компании. Без приложения, без регистрации, бесплатно.
+      </p>
+      <div class="actions">
+        <a class="button primary" href="https://t.me/YoPadelTourBot?startgroup=src_seo"
+          >Добавить бота в чат</a
+        >
+        <a class="button secondary" href="https://t.me/YoPadelTourBot?start=src_seo"
+          >Попробовать в личке</a
+        >
+      </div>
+
+      <h2>Как провести турнир за три шага</h2>
+      <ol class="steps">
+        <li>
+          <strong>Добавьте бота в чат.</strong> Тот чат, где вы и так договариваетесь об игре.
+        </li>
+        <li>
+          <strong>Соберите состав.</strong> Командой <code>/add Аня, Боря, Вика, Гена</code>.
+          Игрок — это просто имя, аккаунт ему не нужен.
+        </li>
+        <li>
+          <strong>Начните турнир.</strong> Выберите формат и до скольки очков идёт матч. Бот
+          покажет корты на первый раунд, а после каждого счёта пересчитает таблицу.
+        </li>
+      </ol>
+      <p>
+        Счёт вводит любой из четверых, кто играл на корте, — с телефона, в два нажатия. Таблицу и
+        график видят все по ссылке, даже без Telegram.
+      </p>
+
+      <h2>Что такое американо</h2>
+      <p>
+        Американо — формат, где пары меняются каждый раунд. Расписание известно заранее: каждый
+        играет в паре с каждым ровно один раз и против каждого ровно дважды. Матч идёт до
+        фиксированной суммы очков, обычно 24, и каждый игрок забирает себе счёт своей пары. 14:10
+        значит по 14 очков обоим победителям и по 10 проигравшим. Побеждает тот, кто набрал
+        больше всех очков за турнир.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Игроков</th>
+            <th>Кортов в раунде</th>
+            <th>Раундов в американо</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>8</td>
+            <td>2</td>
+            <td>7</td>
+          </tr>
+          <tr>
+            <td>12</td>
+            <td>3</td>
+            <td>11</td>
+          </tr>
+          <tr>
+            <td>16</td>
+            <td>4</td>
+            <td>15</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">Число игроков должно быть кратно четырём.</p>
+
+      <h2>Что такое мексикано</h2>
+      <p>
+        В мексикано пары на следующий раунд составляет таблица. Первый раунд случайный, дальше
+        лидеры играют с лидерами. Чем лучше вы идёте, тем сильнее соперники, поэтому игры остаются
+        ровными до конца. Число раундов выбираете сами.
+      </p>
+
+      <h2>Частые вопросы</h2>
+      <details>
+        <summary>Нужно ли ставить приложение?</summary>
+        <p>
+          Нет. Бот живёт в Telegram-чате, а таблица открывается по ссылке в браузере. Игрокам
+          не нужно ни приложение, ни аккаунт.
+        </p>
+      </details>
+      <details>
+        <summary>Что если ошиблись со счётом?</summary>
+        <p>Счёт можно поправить, таблица и график пересчитаются сразу.</p>
+      </details>
+      <details>
+        <summary>Как решаются равные очки?</summary>
+        <p>
+          Сравниваются разница, число побед и личная встреча. Если и это не разводит, решает
+          жеребьёвка, зафиксированная в начале турнира.
+        </p>
+      </details>
+      <details>
+        <summary>Сохраняется ли история?</summary>
+        <p>
+          Да. У группы есть архив турниров, а у каждого игрока — личная статистика: с кем лучше
+          играет в паре и кого не может обыграть.
+        </p>
+      </details>
+      <details>
+        <summary>Это платно?</summary>
+        <p>Нет. Турниры, таблицы и статистика бесплатны.</p>
+      </details>
+
+      <div class="actions">
+        <a class="button primary" href="https://t.me/YoPadelTourBot?startgroup=src_seo"
+          >Добавить бота в чат</a
+        >
+        <a class="button secondary" href="/guide?src=seo">Подробнее о правилах</a>
+      </div>
+
+      <footer>
+        <a href="/?src=seo">Padel Tour</a> · бот
+        <a href="https://t.me/YoPadelTourBot?start=src_seo">@YoPadelTourBot</a>
+      </footer>
+    </main>
+  </body>
+</html>

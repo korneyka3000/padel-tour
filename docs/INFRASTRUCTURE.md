@@ -83,6 +83,13 @@ TELEGRAM_WEBHOOK_SECRET=…   # сгенерирован, лежит в пере
 
 Всё на Vercel: фронтенд, API и бот. Neon остаётся снаружи.
 
+Статические файлы из `web/public` Vercel отдаёт раньше, чем срабатывает SPA-rewrite на
+`index.html`. На этом держатся страницы для поисковиков: `robots.txt`, `sitemap.xml` и
+`/americano` (`web/public/americano/index.html`) — обычный HTML, который читается без
+JavaScript. Ссылки с них несут метку `src_seo` / `?src=seo`, её видно в админке «Рост».
+Новую такую страницу добавляйте в `sitemap.xml`; `web/src/seo.test.ts` проверяет, что
+каждый адрес из карты существует.
+
 ### Локальная база
 
 Одна СУБД везде — Postgres. SQLite был дефолтом для свежего клона и стоил дороже, чем
