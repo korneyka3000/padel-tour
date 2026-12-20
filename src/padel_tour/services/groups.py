@@ -13,6 +13,7 @@ from .errors import (
     GroupNotFoundError,
     PlayerNotFoundError,
 )
+from .growth import clean_source
 from .permissions import is_admin, require_owner
 from .views import GroupView, PlayerView
 
@@ -38,9 +39,15 @@ async def get_group(session: AsyncSession, group_id: uuid.UUID) -> Group:
 
 
 async def create_group(
-    session: AsyncSession, name: str, *, owner_account_id: uuid.UUID | None = None
+    session: AsyncSession,
+    name: str,
+    *,
+    owner_account_id: uuid.UUID | None = None,
+    source: str | None = None,
 ) -> GroupView:
     """Register a new group.
+
+    ``source`` is the tag of the link that brought it, if any — see ``services.growth``.
 
     Uniqueness is checked here for a readable error, and enforced by the database for
     correctness — two concurrent creates would otherwise both pass the check.
@@ -50,7 +57,9 @@ async def create_group(
     if existing is not None:
         raise DuplicateGroupNameError(f"a group called {clean!r} already exists")
 
-    group = await repositories.save(session, Group(name=clean, owner_account_id=owner_account_id))
+    group = await repositories.save(
+        session, Group(name=clean, owner_account_id=owner_account_id, source=clean_source(source))
+    )
     return _to_group_view(group, player_count=0)
 
 

@@ -22,6 +22,7 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    Text,
     Uuid,
     func,
     text,
@@ -39,6 +40,12 @@ NAME_LENGTH = 100
 
 #: Longest external identifier we store. An email address is the long case.
 EXTERNAL_ID_LENGTH = 320
+
+#: Longest acquisition tag we keep: ``src_<tag>`` from a bot link, ``?src=`` on the site.
+SOURCE_LENGTH = 32
+
+#: Longest piece of feedback we accept. A paragraph or three; more than that is a document.
+FEEDBACK_LENGTH = 2000
 
 #: How someone signs in, or how a group is reached from outside. Our `Account` is the
 #: identity; these are only ways of arriving at it, which is what keeps a second
@@ -255,6 +262,10 @@ class Group(Base):
     owner_account_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("accounts.id", ondelete="SET NULL"), default=None
     )
+    #: Where the group came from, if the link that brought it carried a tag: a podium card,
+    #: a tournament page, an ad. Set once, at creation, and never rewritten — it answers
+    #: "which channel works", and a later visit through another link would erase the answer.
+    source: Mapped[str | None] = mapped_column(String(SOURCE_LENGTH), default=None)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
 
     players: Mapped[list[Player]] = relationship(
@@ -266,6 +277,30 @@ class Group(Base):
     tournaments: Mapped[list[Tournament]] = relationship(
         lazy="raise_on_sql", back_populates="group", cascade="all, delete-orphan"
     )
+
+
+class Feedback(Base):
+    """Something a user told us: a request, a complaint, a bug.
+
+    The one channel back from people we never meet, so it accepts strangers too — an
+    account is attached when there is one, and ``contact`` is whatever they chose to leave.
+    """
+
+    __tablename__ = "feedback"
+    __table_args__ = (Index("ix_feedback_created_at", "created_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=new_id)
+    account_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("accounts.id", ondelete="SET NULL"), default=None
+    )
+    #: ``bot`` or ``web``: where it was written.
+    channel: Mapped[str] = mapped_column(String(10))
+    body: Mapped[str] = mapped_column(Text)
+    #: Optional — an address or a handle somebody left so we can answer.
+    contact: Mapped[str | None] = mapped_column(String(EXTERNAL_ID_LENGTH), default=None)
+    #: The page or chat it was written from, for context. Never used to identify anyone.
+    origin: Mapped[str | None] = mapped_column(String(300), default=None)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
 
 
 class Player(Base):

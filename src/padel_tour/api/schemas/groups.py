@@ -37,6 +37,9 @@ class GroupDetail(BaseModel):
 
 class NewGroup(BaseModel):
     name: str = Field(min_length=1, max_length=MAX_NAME)
+    #: The tag of the link that brought this person here (``?src=`` on the site). Cleaned
+    #: on the server; anything is accepted, since a bad tag is not the creator's fault.
+    source: str | None = Field(default=None, max_length=200)
 
 
 class NewPlayer(BaseModel):

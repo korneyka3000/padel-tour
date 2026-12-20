@@ -60,7 +60,7 @@ dev = [
     "pytest-asyncio>=1.5",
     "httpx>=0.29",
     "testcontainers[postgres]>=4.9",
-    # Layer contracts, coverage of the lines a PR changes: see Р-048.
+    # Layer contracts, coverage of the lines a PR changes: see Р-049.
     "import-linter>=2.18",
     "pytest-cov>=7.1",
     "diff-cover>=12.0",

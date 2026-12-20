@@ -21,11 +21,11 @@ import { Link, useParams } from 'react-router'
 import { TournamentList } from '../components/Archive'
 import { Failed, Loading, useAsync } from '../components/Async'
 import { useT } from '../components/Locale'
-import type { AccountRow, Doomed, Group, Merge, TablePage } from '../lib/api'
+import type { AccountRow, Doomed, Group, Growth, Merge, TablePage } from '../lib/api'
 import { api } from '../lib/api'
 import { useSession } from '../lib/auth'
 
-const SECTIONS = ['people', 'groups', 'tournaments', 'data'] as const
+const SECTIONS = ['growth', 'feedback', 'people', 'groups', 'tournaments', 'data'] as const
 type Section = (typeof SECTIONS)[number]
 
 export function AdminPage() {
@@ -82,6 +82,8 @@ export function AdminPage() {
       </nav>
 
       {current === null && <Overview />}
+      {current === 'growth' && <GrowthView />}
+      {current === 'feedback' && <FeedbackInbox />}
       {current === 'people' && <People />}
       {current === 'groups' && <Groups />}
       {current === 'tournaments' && <Tournaments />}
@@ -137,6 +139,167 @@ function Overview() {
         </p>
       </section>
     </>
+  )
+}
+
+/**
+ * Whether anybody finds this, tries it, and comes back.
+ *
+ * Plain numbers and two small tables rather than charts: the counts are small enough to read,
+ * and a chart of four groups is a chart of noise.
+ */
+function GrowthView() {
+  const t = useT()
+  const { data, error, loading } = useAsync(() => api.admin.growth(), [])
+
+  if (loading) return <Loading />
+  if (error) return <Failed failure={error} />
+  if (!data) return null
+
+  const recent = [
+    ['growth.newGroups7d', data.new_groups_7d],
+    ['growth.newGroups30d', data.new_groups_30d],
+    ['growth.activeGroups', data.active_groups],
+    ['growth.tournaments7d', data.tournaments_7d],
+    ['growth.finished7d', data.finished_7d],
+  ] as const
+
+  return (
+    <>
+      <section className="section" aria-label={t('admin.growth')}>
+        <dl className="figures">
+          {recent.map(([label, value]) => (
+            <div className="figure" key={label}>
+              <dt>{t(label)}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <Funnel growth={data} />
+
+      <section className="section" aria-labelledby="weeks-heading">
+        <div className="section-head">
+          <h2 id="weeks-heading">{t('growth.weeks')}</h2>
+        </div>
+        <div className="admin-scroll">
+          <table className="table admin-table">
+            <thead>
+              <tr>
+                <th scope="col">{t('growth.week')}</th>
+                <th scope="col">{t('growth.weekGroups')}</th>
+                <th scope="col">{t('growth.weekTournaments')}</th>
+                <th scope="col">{t('growth.weekFinished')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.weeks.map((week) => (
+                <tr key={week.starts}>
+                  <td>{t.date(week.starts)}</td>
+                  <td>{week.new_groups}</td>
+                  <td>{week.tournaments}</td>
+                  <td>{week.finished}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="sources-heading">
+        <div className="section-head">
+          <h2 id="sources-heading">{t('growth.sources')}</h2>
+        </div>
+        <p className="aside">{t('growth.sourceHint')}</p>
+        <div className="admin-scroll">
+          <table className="table admin-table">
+            <thead>
+              <tr>
+                <th scope="col">{t('growth.source')}</th>
+                <th scope="col">{t('growth.sourceGroups')}</th>
+                <th scope="col">{t('growth.sourceActivated')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.sources.map((row) => (
+                <tr key={row.source ?? ''}>
+                  <td>{row.source ?? t('growth.noSource')}</td>
+                  <td>{row.groups}</td>
+                  <td>{row.activated}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  )
+}
+
+/** Groups → played one → came back, each step with its share of the step before. */
+function Funnel({ growth }: { growth: Growth }) {
+  const t = useT()
+  const share = (part: number, whole: number) =>
+    whole === 0 ? '—' : `${Math.round((part / whole) * 100)}%`
+
+  const steps = [
+    ['growth.groups', growth.groups, ''],
+    ['growth.activated', growth.activated, share(growth.activated, growth.groups)],
+    ['growth.returned', growth.returned, share(growth.returned, growth.cohort)],
+  ] as const
+
+  return (
+    <section className="section" aria-labelledby="funnel-heading">
+      <div className="section-head">
+        <h2 id="funnel-heading">{t('growth.funnel')}</h2>
+      </div>
+      <dl className="figures">
+        {steps.map(([label, value, percent]) => (
+          <div className="figure" key={label}>
+            <dt>{t(label)}</dt>
+            <dd>
+              {value} {percent && <span className="card-meta">{percent}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="aside">{t('growth.returnedNote', { cohort: growth.cohort })}</p>
+    </section>
+  )
+}
+
+/** What people wrote, newest first. The same messages also arrive in the admins' Telegram. */
+function FeedbackInbox() {
+  const t = useT()
+  const { data, error, loading } = useAsync(() => api.admin.feedback(), [])
+
+  if (loading) return <Loading />
+  if (error) return <Failed failure={error} />
+
+  return (
+    <section className="section" aria-labelledby="feedback-heading">
+      <div className="section-head">
+        <h2 id="feedback-heading">{t('admin.feedback')}</h2>
+      </div>
+      {(data ?? []).length === 0 ? (
+        <p className="subtitle">{t('feedback.empty')}</p>
+      ) : (
+        <div className="cards">
+          {(data ?? []).map((item) => (
+            <article className="card feedback-item" key={item.id}>
+              <p className="card-meta">
+                {t.date(item.created_at)} · {item.channel} ·{' '}
+                {item.author ?? t('feedback.anonymous')}
+                {item.contact ? ` · ${item.contact}` : ''}
+                {item.origin ? ` · ${item.origin}` : ''}
+              </p>
+              <p className="feedback-body">{item.body}</p>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
 

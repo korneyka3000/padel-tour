@@ -56,6 +56,7 @@ COMMANDS = [
     BotCommand(command="rename", description="Переименовать: /rename Аня = Анна"),
     BotCommand(command="tournament", description="Показать экран турнира заново"),
     BotCommand(command="login", description="Ссылка для входа на сайт (в личке)"),
+    BotCommand(command="feedback", description="Написать нам: идея, ошибка, пожелание"),
 ]
 
 #: Length of a generated webhook secret, in bytes before hex encoding.

@@ -1407,3 +1407,36 @@ a.card:focus-visible {
   font-weight: 800;
   color: var(--glass);
 }
+
+/* ─────────────────────────────────────────────────────────── feedback */
+
+/* Below every page, quiet until opened: most visitors have nothing to say. */
+.feedback {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--edge);
+}
+
+.feedback textarea.field-input {
+  resize: vertical;
+  min-height: 6rem;
+  font: inherit;
+}
+
+.feedback-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* People write in paragraphs; keep their line breaks. */
+.feedback-body {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A message reads top to bottom: who and when, then what they said. */
+.card.feedback-item {
+  display: block;
+}

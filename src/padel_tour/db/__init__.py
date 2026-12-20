@@ -7,10 +7,13 @@ a user is allowed to do — that is the service layer's job.
 from .config import MissingDatabaseError, database_url, normalise_url
 from .models import (
     EXTERNAL_ID_LENGTH,
+    FEEDBACK_LENGTH,
     PROVIDER_EMAIL,
     PROVIDER_TELEGRAM,
+    SOURCE_LENGTH,
     Account,
     Base,
+    Feedback,
     Group,
     GroupLink,
     Identity,
@@ -36,10 +39,13 @@ from .session import (
 
 __all__ = [
     "EXTERNAL_ID_LENGTH",
+    "FEEDBACK_LENGTH",
     "PROVIDER_EMAIL",
     "PROVIDER_TELEGRAM",
+    "SOURCE_LENGTH",
     "Account",
     "Base",
+    "Feedback",
     "Group",
     "GroupLink",
     "Identity",
