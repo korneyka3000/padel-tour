@@ -10,7 +10,7 @@ services/      сценарии: что можно сделать и кому э
 repositories/  все запросы к базе, и больше ничего
 db/            модели, движок, отображение строк в состояние движка
 api/           HTTP: routers → schemas
-bot/           Telegram: handlers → screens → paint
+bot/           Telegram: handlers → screens → paint; все тексты в bot/wording (Р-052)
 web/           React
 ```
 

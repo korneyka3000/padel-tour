@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from padel_tour.bot import screens
 from padel_tour.bot.callbacks import Callback, parse_number, parse_player_id
+from padel_tour.bot.wording import tr
 from padel_tour.engine import Format, PairingPattern
 from padel_tour.services import (
     claim_player,
@@ -80,7 +81,7 @@ async def claim(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Acc
         return NOTHING
     player = await claim_player(session, player_id, actor)
     roster = await list_players(session, group_id)
-    return screens.squad_screen(roster, player.id), None, f"Теперь вы — {player.name}"
+    return screens.squad_screen(roster, player.id), None, tr("note.claimed", name=player.name)
 
 
 async def release(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Account) -> Outcome:
@@ -90,7 +91,7 @@ async def release(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: A
         return NOTHING
     player = await release_player(session, player_id, actor)
     roster = await list_players(session, group_id)
-    return screens.squad_screen(roster, None), None, f"Больше не {player.name}"
+    return screens.squad_screen(roster, None), None, tr("note.released", name=player.name)
 
 
 async def drop(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Account) -> Outcome:
@@ -104,7 +105,11 @@ async def drop(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Acco
     if player_id is None:
         return NOTHING
     player = await deactivate_player(session, player_id, actor=actor)
-    return screens.squad_screen(await list_players(session, group_id)), None, f"{player.name} убран"
+    return (
+        screens.squad_screen(await list_players(session, group_id)),
+        None,
+        tr("note.dropped", name=player.name),
+    )
 
 
 def setting(press: Callback, chat_id: int) -> Outcome:
@@ -128,7 +133,7 @@ def setting(press: Callback, chat_id: int) -> Outcome:
             draft.rounds = max(1, current + delta)
 
     if not draft.ready:
-        return None, None, "Состав больше не подходит под формат — поправьте на прошлом экране"
+        return None, None, tr("note.roster_changed")
     return setup_view(draft), None, ""
 
 
@@ -138,7 +143,7 @@ async def begin(
     """Draw the tournament and show it."""
     draft = drafts.get(chat_id)
     if draft is None:
-        return await home(session, group_id), None, "Начните заново"
+        return await home(session, group_id), None, tr("note.start_over")
     if not draft.ready:
         return NOTHING
 
@@ -152,10 +157,10 @@ async def begin(
         actor=actor,
     )
     drafts.clear(chat_id)
-    return screens.draw_screen(view), view.id, "Жеребьёвка готова"
+    return screens.draw_screen(view), view.id, tr("note.drawn")
 
 
 async def reroll(session: AsyncSession, group_id: uuid.UUID, actor: Account) -> Outcome:
     view = await require_active(session, group_id)
     view = await reroll_tournament(session, view.id, actor=actor)
-    return screens.draw_screen(view), view.id, "Пересдал"
+    return screens.draw_screen(view), view.id, tr("note.rerolled")
