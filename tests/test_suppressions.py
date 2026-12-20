@@ -23,7 +23,7 @@ CHECKED = ("src", "tests", "scripts", "migrations", "api")
 
 #: The ceiling for each kind. Lower it when you remove one; raise it only with a reason in
 #: the PR's "Where to look".
-BUDGET = {"noqa": 38, "ty: ignore": 0, "Any": 10, "cast": 20}
+BUDGET = {"noqa": 35, "ty: ignore": 0, "Any": 10, "cast": 20}
 
 SUPPRESSION = re.compile(r"#\s*(noqa|ty:\s*ignore|type:\s*ignore)\b(?P<rest>.*)")
 REASON = re.compile(r"\s+-\s+\S")

@@ -35,6 +35,7 @@ from .errors import (
     TournamentNotFoundError,
 )
 from .invites import claim_player, release_player
+from .tournaments.shaping import to_summary
 from .views import TournamentSummary, View
 
 if TYPE_CHECKING:
@@ -259,11 +260,9 @@ async def all_tournaments(
     The same summary the group archive and "my tournaments" use, so an admin reading the
     list sees exactly what the people in it see, plus which group it belongs to.
     """
-    from .tournaments import _to_summary  # noqa: PLC0415 - tournaments imports views, not this
-
     rows = await repositories.all_tournaments(session, limit=limit, offset=offset)
     names = await repositories.group_names(session, {row.group_id for row in rows})
-    return [_to_summary(row, group_name=names.get(row.group_id)) for row in rows]
+    return [to_summary(row, group_name=names.get(row.group_id)) for row in rows]
 
 
 class Merge(View):
