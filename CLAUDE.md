@@ -33,10 +33,9 @@ Dependencies point inward only. Tests enforce this; do not work around them.
 | Rules of padel: draws, rounds, standings | `engine/` | anything outside the stdlib |
 | A query: build, run, return rows | `repositories/` | `services`, interfaces |
 | Models, engine/session setup, row ↔ engine-state mapping | `db/` | `services`, interfaces |
-| A use case: who may do what, invariants, transactions' meaning | `services/` | `api`, `bot`, `cli` |
-| HTTP: one route = parse request, call one service, return a schema | `api/` | `bot`, `cli` |
-| Telegram: handler → screen → paint | `bot/` | `api`, `cli` |
-| Command line | `cli` | `api`, `bot` |
+| A use case: who may do what, invariants, transactions' meaning | `services/` | `api`, `bot` |
+| HTTP: one route = parse request, call one service, return a schema | `api/` | `bot` |
+| Telegram: handler → screen → paint | `bot/` | `api` |
 
 - Permission checks live in `services`, never in routes or handlers: the bot calls services
   directly and must not be able to skip a check.

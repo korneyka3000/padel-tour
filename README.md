@@ -16,11 +16,6 @@
 uv sync --all-extras
 uv run prek install            # хуки на коммит: ruff, ty, pytest
 
-uv run padel-tour play         # начать турнир и вводить счёт
-uv run padel-tour resume       # продолжить с того места, где остановились
-uv run padel-tour history      # прошедшие турниры
-uv run padel-tour demo         # оба формата со случайным счётом, без базы
-
 uv run padel-tour-bot poll     # Telegram-бот локально (нужен BOT_TOKEN в .env)
 uv run fastapi dev                  # HTTP API на :8000 с автоперезагрузкой
 
@@ -29,8 +24,8 @@ uv run ruff check .            # линт
 uv run ty check                # типы
 ```
 
-Без `DATABASE_URL` данные лежат в локальном файле `padel.db` — благодаря этому `play`,
-а потом `resume` работают на свежем клоне без всякой настройки.
+Без `DATABASE_URL` данные лежат в локальном файле `padel.db` — благодаря этому бот и API
+запускаются на свежем клоне без всякой настройки.
 
 Фронтенд лежит в `web/`:
 
@@ -39,7 +34,7 @@ cd web && npm install && npm run dev    # :5173, API проксируется н
 ```
 
 Движок не имеет зависимостей вообще. Всё, что нужно потребителям, живёт в опциональных
-группах (`cli`, `db`, `bot`, `api`), чтобы `import padel_tour.engine` ничего лишнего
+группах (`db`, `bot`, `api`), чтобы `import padel_tour.engine` ничего лишнего
 не тянул.
 
 ## Форматы
