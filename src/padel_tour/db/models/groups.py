@@ -21,6 +21,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from padel_tour.db.models.base import (
     EXTERNAL_ID_LENGTH,
+    LANGUAGE_LENGTH,
     NAME_LENGTH,
     SOURCE_LENGTH,
     Base,
@@ -66,6 +67,9 @@ class Group(Base):
     #: a tournament page, an ad. Set once, at creation, and never rewritten — it answers
     #: "which channel works", and a later visit through another link would erase the answer.
     source: Mapped[str | None] = mapped_column(String(SOURCE_LENGTH), default=None)
+    #: The language the bot speaks in this group's chat, ``ru`` or ``en``. ``None`` reads as
+    #: Russian: every group from before there was a choice is a Russian-speaking one.
+    language: Mapped[str | None] = mapped_column(String(LANGUAGE_LENGTH), default=None)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
 
     players: Mapped[list[Player]] = relationship(

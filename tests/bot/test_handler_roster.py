@@ -130,7 +130,7 @@ def test_every_command_the_bot_answers_is_in_its_menu() -> None:
         for filt in handler.filters or []
         for command in getattr(getattr(filt, "callback", None), "commands", ()) or ()
     }
-    listed = {command.command for command in app.COMMANDS}
+    listed = set(app.COMMAND_NAMES)
 
     # Guard the guard: a traversal that finds nothing would pass this test forever.
     assert answered, "found no command filters — the introspection has drifted"

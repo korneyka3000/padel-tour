@@ -17,6 +17,10 @@ from .growth import clean_source
 from .permissions import is_admin, require_owner
 from .views import GroupView, PlayerView
 
+#: What the bot can speak. A plain tuple rather than an enum: the words live in ``bot``.
+LANGUAGES = ("ru", "en")
+DEFAULT_LANGUAGE = "ru"
+
 if TYPE_CHECKING:
     import uuid
 
@@ -44,10 +48,12 @@ async def create_group(
     *,
     owner_account_id: uuid.UUID | None = None,
     source: str | None = None,
+    language: str | None = None,
 ) -> GroupView:
     """Register a new group.
 
     ``source`` is the tag of the link that brought it, if any — see ``services.growth``.
+    ``language`` is what the bot should speak in its chat; ``None`` reads as Russian.
 
     Uniqueness is checked here for a readable error, and enforced by the database for
     correctness — two concurrent creates would otherwise both pass the check.
@@ -58,7 +64,13 @@ async def create_group(
         raise DuplicateGroupNameError(f"a group called {clean!r} already exists")
 
     group = await repositories.save(
-        session, Group(name=clean, owner_account_id=owner_account_id, source=clean_source(source))
+        session,
+        Group(
+            name=clean,
+            owner_account_id=owner_account_id,
+            source=clean_source(source),
+            language=_checked_language(language) if language else None,
+        ),
     )
     return _to_group_view(group, player_count=0)
 
@@ -100,6 +112,34 @@ async def group_for_link(
     if group is None:
         return None
     return _to_group_view(group, await repositories.active_player_count(session, group.id))
+
+
+async def language_for_link(session: AsyncSession, provider: str, external_id: str) -> str | None:
+    """The language of the group behind an external place, or ``None`` if there is no group.
+
+    A group that never chose speaks :data:`DEFAULT_LANGUAGE`, so the only ``None`` here
+    means "no group yet" — and the caller has to guess from whoever is writing.
+    """
+    group = await repositories.group_by_link(session, provider, external_id)
+    if group is None:
+        return None
+    return group.language or DEFAULT_LANGUAGE
+
+
+async def set_group_language(
+    session: AsyncSession, group_id: uuid.UUID, language: str, *, actor: Account | None = None
+) -> None:
+    """Change the language the bot speaks in this group's chat. Same rights as the roster."""
+    group = await get_group(session, group_id)
+    await require_owner(session, actor, group_id)
+    group.language = _checked_language(language)
+    await session.flush()
+
+
+def _checked_language(language: str) -> str:
+    if language not in LANGUAGES:
+        raise ValueError(f"unsupported language {language!r}")
+    return language
 
 
 async def link_group(

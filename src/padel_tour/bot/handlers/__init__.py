@@ -11,7 +11,7 @@ The handlers live in one module per responsibility; importing this package regis
 them on :data:`router`.
 """
 
-from . import commands, presses
+from . import commands, language, presses
 from .commands import (
     on_add,
     on_feedback,
@@ -21,6 +21,7 @@ from .commands import (
     on_start,
     on_tournament,
 )
+from .language import on_language
 from .presses import dispatch, on_press
 from .shared import account_for, drafts, group_for, paint, pending_score, router
 
@@ -30,9 +31,11 @@ __all__ = [
     "dispatch",
     "drafts",
     "group_for",
+    "language",
     "on_add",
     "on_feedback",
     "on_help",
+    "on_language",
     "on_login",
     "on_press",
     "on_rename",

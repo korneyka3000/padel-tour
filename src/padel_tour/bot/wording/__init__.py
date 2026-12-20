@@ -21,7 +21,7 @@ from contextvars import ContextVar
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from . import ru
+from . import en, ru
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -32,6 +32,14 @@ if TYPE_CHECKING:
 
 class Lang(StrEnum):
     RU = "ru"
+    EN = "en"
+
+
+_CATALOGUES = {Lang.RU: ru, Lang.EN: en}
+
+#: Telegram app languages whose speakers are better served by Russian than by English.
+#: A guess, and a cheap one: ``/language`` changes it for good.
+_RUSSIAN_READERS = frozenset({"ru", "uk", "be", "kk", "ky", "uz", "hy", "az", "ka", "tg", "tk"})
 
 
 _current: ContextVar[Lang] = ContextVar("bot_language", default=Lang.RU)
@@ -42,6 +50,16 @@ PHRASES = ru.ERRORS
 
 def current() -> Lang:
     return _current.get()
+
+
+def lang_for(language_code: str | None) -> Lang:
+    """A first guess from the Telegram app's language: Russian for the post-Soviet region,
+    English for everyone else. ``None`` (Telegram did not say) stays with Russian, the
+    language of the bot's first audience."""
+    if language_code is None:
+        return Lang.RU
+    primary = language_code.split("-")[0].lower()
+    return Lang.RU if primary in _RUSSIAN_READERS else Lang.EN
 
 
 @contextmanager
@@ -56,13 +74,14 @@ def speaking(lang: Lang) -> Generator[None]:
 
 def tr(key: str, /, **params: object) -> str:
     """The text for ``key`` in the current language, with ``params`` filled in."""
-    text = ru.TEXTS[key]
+    text = _CATALOGUES[current()].TEXTS[key]
     return text.format(**params) if params else text
 
 
 def noun(key: str, count: int) -> str:
     """The form of a counted noun that agrees with ``count``: player, players."""
-    return ru.NOUNS[key][ru.plural_form(count)]
+    catalogue = _CATALOGUES[current()]
+    return catalogue.NOUNS[key][catalogue.plural_form(count)]
 
 
 def format_label(fmt: Format) -> str:
@@ -75,7 +94,7 @@ def pattern_label(pattern: PairingPattern) -> str:
 
 def say(exc: CodedError) -> str:
     """This error in words — or in English if nobody has written them yet."""
-    phrase = ru.ERRORS.get(exc.code)
+    phrase = _CATALOGUES[current()].ERRORS.get(exc.code)
     if phrase is None:
         return str(exc)
     try:
@@ -89,6 +108,7 @@ __all__ = [
     "Lang",
     "current",
     "format_label",
+    "lang_for",
     "noun",
     "pattern_label",
     "say",

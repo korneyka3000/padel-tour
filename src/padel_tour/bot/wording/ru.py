@@ -127,6 +127,8 @@ TEXTS: dict[str, str] = {
     "feedback.thanks": "Спасибо! Сообщение получено.",
     "rename.usage": "Как переименовать? Например: <code>/rename Аня = Анна</code>",
     "rename.unknown": "В составе нет игрока «{name}»",
+    "language.choose": "На каком языке боту говорить в этом чате?",
+    "language.set": "Готово — в этом чате бот говорит по-русски.",
     # help
     "help.body": "\n".join(
         [
@@ -144,6 +146,7 @@ TEXTS: dict[str, str] = {
             "· <code>/add</code> — добавить игроков",
             "· <code>/rename Аня = Анна</code> — исправить имя",
             "· <code>/tournament</code> — показать турнир заново",
+            "· <code>/language</code> — переключить бота на английский или русский",
             "· <code>/login</code> — ссылка на сайт (только в личке)",
             "· <code>/feedback текст</code> — написать нам, чего не хватает",
             "",
@@ -157,6 +160,7 @@ TEXTS: dict[str, str] = {
     "command.add": "Добавить игроков: /add Аня, Боря",
     "command.rename": "Переименовать: /rename Аня = Анна",
     "command.tournament": "Показать экран турнира заново",
+    "command.language": "Русский / English",
     "command.login": "Ссылка для входа на сайт (в личке)",
     "command.feedback": "Написать нам: идея, ошибка, пожелание",
 }

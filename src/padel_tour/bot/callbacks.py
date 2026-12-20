@@ -71,6 +71,8 @@ class Action(StrEnum):
     CONFIRM = "ask"
     #: Back out of a partially entered score.
     CANCEL = "esc"
+    #: Switch the chat's language: ``lang:en``
+    LANGUAGE = "lang"
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,6 +145,10 @@ def winner(side: str) -> str:
 
 def points(value: int) -> str:
     return Callback(Action.POINTS, str(value)).pack()
+
+
+def language(code: str) -> str:
+    return Callback(Action.LANGUAGE, code).pack()
 
 
 def plain(action: Action) -> str:
