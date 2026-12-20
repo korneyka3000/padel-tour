@@ -130,7 +130,7 @@ PUBLISHED: dict[str, set[str]] = {
 def views() -> dict[str, type[View]]:
     """Every view there is, found rather than listed — a list would need maintaining too."""
     found: dict[str, type[View]] = {}
-    pending = [View]
+    pending: list[type[View]] = [View]
     while pending:
         for subclass in pending.pop().__subclasses__():
             found[subclass.__name__] = subclass
