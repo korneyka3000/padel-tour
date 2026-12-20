@@ -50,6 +50,8 @@ from padel_tour.services.errors import (
     UnidentifiedCallerError,
 )
 from padel_tour.services.groups import deactivate_player, get_group, rename_player
+from padel_tour.services.growth import CHANNEL_BOT, leave_feedback
+from padel_tour.services.notify import notifier_from_env
 from padel_tour.settings import base_url
 
 from . import chart, podium, screens
@@ -69,6 +71,12 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 router = Router(name="padel")
+
+#: ``/start`` payloads that carry a channel tag rather than an invitation token. Tokens are
+#: random URL-safe strings, so in principle one could begin with this — at 4 fixed characters
+#: of a 43-character token, about one in 17 million, and the cost would be one invitation
+#: that has to be sent again.
+SOURCE_PREFIX = "src_"
 drafts = DraftStore()
 
 #: Where a pending score sits between "who won" and "how many", keyed by chat *and person*.
@@ -92,7 +100,9 @@ _NOTHING: Outcome = (None, None, "")
 # --------------------------------------------------------------------------- helpers
 
 
-async def _group_for(session: AsyncSession, chat_id: int, title: str) -> uuid.UUID:
+async def _group_for(
+    session: AsyncSession, chat_id: int, title: str, *, source: str | None = None
+) -> uuid.UUID:
     """The group reachable from this chat, created the first time the bot is used here.
 
     Resolving a chat id to a group is the adapter's job. Below this line nothing knows
@@ -103,11 +113,14 @@ async def _group_for(session: AsyncSession, chat_id: int, title: str) -> uuid.UU
     can see these buttons, and naming one of them owner would only mean the other seven
     cannot add a player. Groups created on the web do get an owner — there the chat is not
     there to answer the question.
+
+    ``source`` tags a group made here with the link that brought it; an existing group keeps
+    whatever it had.
     """
     existing = await group_for_link(session, PROVIDER_TELEGRAM, str(chat_id))
     if existing is not None:
         return existing.id
-    created = await create_group(session, title or f"Chat {chat_id}")
+    created = await create_group(session, title or f"Chat {chat_id}", source=source)
     await link_group(session, created.id, PROVIDER_TELEGRAM, str(chat_id))
     return created.id
 
@@ -218,14 +231,19 @@ async def on_start(message: Message, session: AsyncSession, bot: Bot) -> None:
     ``/start <token>`` is how an invitation is accepted in Telegram: the owner shares a
     ``t.me/bot?start=<token>`` link and Telegram hands the token back here. It is the same
     token the web accepts, because it invites someone to a *player*, not to a surface.
+
+    ``/start src_<tag>`` is the other kind of payload: a link that says where somebody found
+    the bot — ``t.me/bot?startgroup=src_podium`` under a podium card, say. The tag goes on
+    the group this creates, which is what lets the admin panel tell channels apart.
     """
     payload = (message.text or "").partition(" ")[2].strip()
-    if payload:
+    source = payload.removeprefix(SOURCE_PREFIX) if payload.startswith(SOURCE_PREFIX) else None
+    if payload and source is None:
         await _accept_invite(session, message, payload)
         return
 
     title = message.chat.title or (message.from_user.full_name if message.from_user else "")
-    group_id = await _group_for(session, message.chat.id, title)
+    group_id = await _group_for(session, message.chat.id, title, source=source)
     await _paint(bot, session, message.chat.id, await _current_screen(session, group_id))
 
 
@@ -302,6 +320,37 @@ async def on_login(message: Message, session: AsyncSession) -> None:
         "Ссылка для входа на сайт — она одноразовая и живёт пятнадцать минут:\n"
         f"{base_url()}/auth/enter?token={token}"
     )
+
+
+@router.message(Command("feedback"))
+async def on_feedback(message: Message, session: AsyncSession) -> None:
+    """``/feedback текст`` — tell the people behind the bot something.
+
+    The only way back from people we will never meet, so it asks nothing of them: any chat,
+    no sign-up, one line. The chat's title goes along as context, never as an identity.
+    """
+    text = (message.text or "").partition(" ")[2].strip()
+    if not text:
+        await message.reply(
+            "Напишите, что добавить или что не так, одним сообщением:\n"
+            "<code>/feedback хочу турнир на 10 человек</code>"
+        )
+        return
+
+    origin = f"Telegram: {message.chat.title}" if message.chat.title else "Telegram: личка"
+    try:
+        await leave_feedback(
+            session,
+            text,
+            channel=CHANNEL_BOT,
+            account=await _actor(session, message),
+            notifier=notifier_from_env(),
+            origin=origin,
+        )
+    except ServiceError as exc:
+        await message.reply(say(exc))
+        return
+    await message.reply("Спасибо! Сообщение получено.")
 
 
 @router.message(Command("rename"))

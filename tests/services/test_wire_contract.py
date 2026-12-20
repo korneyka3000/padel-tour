@@ -31,7 +31,8 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 import padel_tour.api.schemas
-import padel_tour.services.admin  # noqa: F401 - and the admin views too
+import padel_tour.services.admin
+import padel_tour.services.growth  # noqa: F401 - and the growth views
 from padel_tour.services import View
 
 #: What each view publishes. Serialisation shape — the one a client actually reads.
@@ -79,6 +80,33 @@ PUBLISHED: dict[str, set[str]] = {
     },
     "Totals": {"accounts", "groups", "players", "tournaments"},
     "Doomed": {"name", "players", "tournaments"},
+    # Growth and feedback, for the admin panel. Feedback names its author and whatever
+    # contact they chose to leave — they left it so that an administrator could answer.
+    "FeedbackView": {
+        "id",
+        "channel",
+        "body",
+        "contact",
+        "origin",
+        "created_at",
+        "author",
+        "account_id",
+    },
+    "Week": {"starts", "new_groups", "tournaments", "finished"},
+    "Source": {"source", "groups", "activated"},
+    "Growth": {
+        "groups",
+        "new_groups_7d",
+        "new_groups_30d",
+        "active_groups",
+        "tournaments_7d",
+        "finished_7d",
+        "activated",
+        "cohort",
+        "returned",
+        "weeks",
+        "sources",
+    },
     "Merge": {"moving", "conflicts", "gaining", "possible"},
     "Together": {"player_id", "name", "played", "won", "win_rate"},
     "TournamentView": {

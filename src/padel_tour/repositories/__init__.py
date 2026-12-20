@@ -63,6 +63,14 @@ from .groups import (
     players_by_ids,
     players_of_group,
 )
+from .growth import (
+    GroupRow,
+    TournamentRow,
+    count_feedback_since,
+    group_rows,
+    recent_feedback,
+    tournament_rows,
+)
 from .invites import invite_by_token, other_player_of_account
 from .schema import count_rows, ping, present_columns, read_page, table_named, table_sizes
 from .tournaments import (
@@ -82,6 +90,8 @@ from .tournaments import (
 )
 
 __all__ = [
+    "GroupRow",
+    "TournamentRow",
     "account_by_id",
     "account_by_identity",
     "active_player_count",
@@ -92,6 +102,7 @@ __all__ = [
     "count_account_rows",
     "count_accounts",
     "count_all_tournaments",
+    "count_feedback_since",
     "count_groups",
     "count_players",
     "count_rows",
@@ -106,6 +117,7 @@ __all__ = [
     "group_by_name",
     "group_ids_for_account",
     "group_names",
+    "group_rows",
     "groups_with_counts",
     "identities_of",
     "identity_providers_of",
@@ -129,6 +141,7 @@ __all__ = [
     "present_columns",
     "purge_dead_sessions",
     "read_page",
+    "recent_feedback",
     "recent_magic_link",
     "revoke",
     "save",
@@ -137,6 +150,7 @@ __all__ = [
     "table_sizes",
     "tournament_by_id",
     "tournament_row",
+    "tournament_rows",
     "tournament_showing_chart",
     "tournaments_of_account",
     "tournaments_of_group",

@@ -43,6 +43,7 @@ from .errors import (
     TableNotFoundError,
     TokenExpiredError,
     TooManyRequestsError,
+    TooMuchFeedbackError,
     TournamentNotFoundError,
 )
 from .groups import (
@@ -56,6 +57,14 @@ from .groups import (
     list_players,
     player_for_account,
     rename_player,
+)
+from .growth import (
+    CHANNEL_BOT,
+    CHANNEL_WEB,
+    clean_source,
+    growth,
+    leave_feedback,
+    list_feedback,
 )
 from .invites import (
     claim_player,
@@ -111,6 +120,8 @@ from .views import (
 
 __all__ = [
     "ANONYMOUS",
+    "CHANNEL_BOT",
+    "CHANNEL_WEB",
     "ActiveTournamentExistsError",
     "AlreadyPlayingHereError",
     "Anonymous",
@@ -142,6 +153,7 @@ __all__ = [
     "Together",
     "TokenExpiredError",
     "TooManyRequestsError",
+    "TooMuchFeedbackError",
     "TournamentNotFoundError",
     "TournamentSummary",
     "TournamentView",
@@ -158,6 +170,7 @@ __all__ = [
     "can_organise",
     "can_see",
     "claim_player",
+    "clean_source",
     "close_all_sessions",
     "close_session",
     "count_tournaments",
@@ -171,10 +184,13 @@ __all__ = [
     "get_tournament",
     "group_for_link",
     "groups_for_account",
+    "growth",
     "is_admin",
     "is_member",
     "issue_sign_in_link",
+    "leave_feedback",
     "link_group",
+    "list_feedback",
     "list_groups",
     "list_players",
     "list_tournaments",

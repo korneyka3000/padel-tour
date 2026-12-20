@@ -23,7 +23,7 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from padel_tour import repositories
-from padel_tour.services import TableNotFoundError, list_groups
+from padel_tour.services import TableNotFoundError, growth, list_feedback, list_groups
 from padel_tour.services.admin import (
     AccountView,
     Doomed,
@@ -42,6 +42,7 @@ from padel_tour.services.admin import (
     set_owner,
     totals,
 )
+from padel_tour.services.growth import FeedbackView, Growth
 
 from .deps import API_PREFIX, RequiredAdmin, Session
 
@@ -110,6 +111,23 @@ class MergeInto(BaseModel):
 async def read_totals(session: Session, _: RequiredAdmin) -> Totals:
     """How big this thing is. The only screen that asks."""
     return await totals(session)
+
+
+@router.get("/growth")
+async def read_growth(session: Session, _: RequiredAdmin) -> Growth:
+    """Whether people find this, try it, and come back — and through which link."""
+    return await growth(session)
+
+
+@router.get("/feedback")
+async def read_feedback(
+    session: Session,
+    _: RequiredAdmin,
+    limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = DEFAULT_PAGE,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[FeedbackView]:
+    """What people wrote to us, newest first."""
+    return await list_feedback(session, limit=limit, offset=offset)
 
 
 # --------------------------------------------------------------------------------- people

@@ -26,7 +26,7 @@ router = APIRouter(prefix=API_PREFIX, tags=["roster"])
 @router.post("/groups", status_code=status.HTTP_201_CREATED)
 async def make_group(body: NewGroup, session: Session, actor: RequiredAccount) -> Group:
     """Start a group. You own it."""
-    return await create_group(session, body.name, owner_account_id=actor.id)
+    return await create_group(session, body.name, owner_account_id=actor.id, source=body.source)
 
 
 @router.patch("/players/{player_id}")
