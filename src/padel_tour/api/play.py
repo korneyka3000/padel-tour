@@ -18,13 +18,13 @@ from fastapi import APIRouter, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from padel_tour.db import Account
+from padel_tour.engine import ResultAlreadyRecordedError
 from padel_tour.services import (
     TournamentView,
     advance_round,
     amend_score,
     extend_tournament,
     finish_tournament,
-    get_tournament,
     record_score,
     reroll_tournament,
     start_tournament,
@@ -82,25 +82,18 @@ async def put_score(
     — but a phone showing the current score is not entering it twice, it is entering what it
     now says. Which of the two applies is a fact about stored state, so the server reads it
     rather than making the client declare it.
+
+    Read **under the tournament's lock**, by trying the first-time write and falling back.
+    Checking beforehand, outside the lock, is a race: two phones on one court both see an
+    empty match, both choose "record", and the second is refused with "already scored" for
+    doing exactly what this verb promises. The engine raises before anything is written, so
+    the fallback starts from a clean session.
     """
-    current = await get_tournament(session, tournament_id)
-    already = any(
-        match.played
-        for rnd in current.rounds
-        if rnd.number == round_no
-        for match in rnd.matches
-        if match.court == court
-    )
-    write = amend_score if already else record_score
-    view = await write(
-        session,
-        tournament_id,
-        round_no=round_no,
-        court=court,
-        score_a=body.score_a,
-        score_b=body.score_b,
-        actor=actor,
-    )
+    score = {"round_no": round_no, "court": court, "score_a": body.score_a, "score_b": body.score_b}
+    try:
+        view = await record_score(session, tournament_id, **score, actor=actor)
+    except ResultAlreadyRecordedError:
+        view = await amend_score(session, tournament_id, **score, actor=actor)
     return await _rendered(session, view, actor)
 
 

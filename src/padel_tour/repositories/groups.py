@@ -21,6 +21,20 @@ async def group_by_id(session: AsyncSession, group_id: uuid.UUID) -> Group | Non
     return await session.get(Group, group_id)
 
 
+async def lock_group(session: AsyncSession, group_id: uuid.UUID) -> Group | None:
+    """The group's row, locked until the end of the transaction.
+
+    For decisions about the group as a whole that are check-then-insert — "is a tournament
+    already running here? no, so start one". Two of those side by side both see "no".
+    """
+    return await session.scalar(
+        select(Group)
+        .where(Group.id == group_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+
+
 async def group_by_name(session: AsyncSession, name: str) -> Group | None:
     return await session.scalar(select(Group).where(Group.name == name))
 

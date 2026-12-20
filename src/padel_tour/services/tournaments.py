@@ -65,8 +65,11 @@ if TYPE_CHECKING:
 _SEED_BITS = 32
 
 
-async def _load(session: AsyncSession, tournament_id: uuid.UUID) -> Tournament:
-    row = await repositories.tournament_by_id(session, tournament_id)
+async def _load(
+    session: AsyncSession, tournament_id: uuid.UUID, *, for_update: bool = False
+) -> Tournament:
+    """The tournament, whole. Writers pass ``for_update`` — see the repository for why."""
+    row = await repositories.tournament_by_id(session, tournament_id, for_update=for_update)
     if row is None:
         raise TournamentNotFoundError(f"no tournament with id {tournament_id}")
     return row
@@ -268,6 +271,10 @@ async def start_tournament(
     await get_group(session, group_id)
     await require_member(session, actor, group_id)
 
+    # Check-then-insert: without the group's lock two starts side by side both find nothing
+    # running and both draw, leaving the group with two live tournaments and the bot with
+    # one screen that cannot say which it means.
+    await repositories.lock_group(session, group_id)
     if await active_tournament(session, group_id) is not None:
         raise ActiveTournamentExistsError(
             "this group already has a tournament in progress — finish it first"
@@ -309,7 +316,7 @@ async def reroll_tournament(
 ) -> TournamentView:
     """Redraw before the first result. The engine refuses once play has started."""
     await require_organiser(session, actor, tournament_id)
-    row = await _load(session, tournament_id)
+    row = await _load(session, tournament_id, for_update=True)
     state = reroll(load_state(row), seed=seed)
 
     # A reroll replaces the draw wholesale — a new schedule and a new shuffle of the same
@@ -339,7 +346,7 @@ async def record_score(
     actor: Account | None = None,
 ) -> TournamentView:
     """Score a match that has not been scored yet."""
-    row = await _load(session, tournament_id)
+    row = await _load(session, tournament_id, for_update=True)
     await require_can_score(session, actor, tournament_id, _players_on(row, round_no, court))
     state = record_result(load_state(row), round_no, court, score_a, score_b)
     sync_state(row, state)
@@ -357,7 +364,7 @@ async def amend_score(
     actor: Account | None = None,
 ) -> TournamentView:
     """Correct a score entered wrong. Standings and the chart recompute from it."""
-    row = await _load(session, tournament_id)
+    row = await _load(session, tournament_id, for_update=True)
     await require_can_score(session, actor, tournament_id, _players_on(row, round_no, court))
     state = amend_result(load_state(row), round_no, court, score_a, score_b)
     sync_state(row, state)
@@ -368,7 +375,7 @@ async def advance_round(
     session: AsyncSession, tournament_id: uuid.UUID, *, actor: Account | None = None
 ) -> TournamentView:
     """Draw the next Mexicano round from the current standing."""
-    row = await _load(session, tournament_id)
+    row = await _load(session, tournament_id, for_update=True)
     # Wider than organising on purpose: the next round follows from the standing and nobody
     # chooses anything, so whoever enters the last score of a round draws the next one.
     await require_member(session, actor, row.group_id)
@@ -387,7 +394,7 @@ async def extend_tournament(
     decision, and it belongs to whoever is running the evening.
     """
     await require_organiser(session, actor, tournament_id)
-    row = await _load(session, tournament_id)
+    row = await _load(session, tournament_id, for_update=True)
     state = extend(load_state(row))
     row.total_rounds = state.total_rounds
     sync_state(row, state)
@@ -399,7 +406,7 @@ async def finish_tournament(
 ) -> TournamentView:
     """End the tournament wherever it stands. Allowed at any round."""
     await require_organiser(session, actor, tournament_id)
-    row = await _load(session, tournament_id)
+    row = await _load(session, tournament_id, for_update=True)
     state = finish(load_state(row))
     sync_state(row, state)
     return await _refreshed_view(session, row)
