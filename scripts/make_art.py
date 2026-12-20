@@ -23,6 +23,11 @@ OUT = Path(__file__).resolve().parents[1] / "web" / "public"
 #: What a phone wants for a home-screen icon. One size covers every current device.
 TOUCH = 180
 
+#: The large square: an installer's icon, and the bot's avatar. Telegram wants at least this,
+#: and crops it to a circle — so the design has to survive losing its corners, which is why
+#: it is a ball on a ground rather than anything with an edge.
+LARGE = 512
+
 #: What every link unfurler expects. Smaller and Telegram crops it; larger buys nothing.
 CARD = (1200, 630)
 
@@ -60,11 +65,23 @@ def ball(size: int) -> Image.Image:
 
 
 def icon() -> None:
-    image = Image.new("RGB", (TOUCH, TOUCH), NIGHT)
-    inner = int(TOUCH * 0.62)
-    offset = (TOUCH - inner) // 2
-    image.paste(ball(inner), (offset, offset), ball(inner))
-    image.save(OUT / "apple-touch-icon.png")
+    square(TOUCH).save(OUT / "apple-touch-icon.png")
+    square(LARGE).save(OUT / "icon-512.png")
+
+
+def square(size: int) -> Image.Image:
+    """The ball on the night ground, which is the whole of the mark.
+
+    Sized so a circular crop leaves a thin dark rim rather than clipping the ball: Telegram
+    rounds an avatar off, and a design that only works as a square is a design that will be
+    shown as something else.
+    """
+    image = Image.new("RGB", (size, size), NIGHT)
+    inner = int(size * 0.62)
+    offset = (size - inner) // 2
+    drawn = ball(inner)
+    image.paste(drawn, (offset, offset), drawn)
+    return image
 
 
 def floodlight(size: tuple[int, int]) -> Image.Image:
