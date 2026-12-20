@@ -21,7 +21,7 @@ from .config import database_url
 from .models import Base
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncGenerator
 
 
 #: Drop a pooled connection after this long rather than trusting it.
@@ -85,7 +85,7 @@ def create_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSessi
 @asynccontextmanager
 async def session_scope(
     factory: async_sessionmaker[AsyncSession],
-) -> AsyncIterator[AsyncSession]:
+) -> AsyncGenerator[AsyncSession]:
     """One unit of work: commit on success, roll back on failure."""
     async with factory() as session:
         try:
