@@ -36,11 +36,10 @@ entrypoint = "padel_tour.api.app:app"
 # src/ layout does not satisfy. api/index.py is the conventional location instead.
 
 [project.scripts]
-padel-tour = "padel_tour.cli:app"
 padel-tour-bot = "padel_tour.bot.app:main"
 
 # A backend is needed so `uv sync` installs the project: the src/ layout makes
-# `import padel_tour` resolvable and creates the `padel-tour` entry point.
+# `import padel_tour` resolvable and creates the `padel-tour-bot` entry point.
 # uv_build's default convention is src/<project name with dashes as underscores>,
 # which is exactly this layout, so it needs no configuration.
 [build-system]
@@ -148,7 +147,6 @@ ignore = [
 # cryptographic generator would defeat it. Anything security-shaped added later (share
 # tokens, invite links) lives outside these paths and stays checked.
 "src/padel_tour/engine/*" = ["S311"]
-"src/padel_tour/cli.py" = ["S311"]
 # Load-test tools: they print a report, pick random scores and status codes are the data.
 "scripts/load/*" = ["S311", "T201", "PLR2004"]
 # One-off tools run by hand: printing what they did is their whole interface.
@@ -199,7 +197,7 @@ root_package = "padel_tour"
 name = "Layers point inward"
 type = "layers"
 layers = [
-    "padel_tour.api | padel_tour.bot | padel_tour.cli",
+    "padel_tour.api | padel_tour.bot",
     "padel_tour.services",
     "padel_tour.repositories",
     "padel_tour.db",
@@ -216,7 +214,7 @@ ignored_imports = [
 [[tool.importlinter.contracts]]
 name = "Interfaces reach the database only through services"
 type = "forbidden"
-source_modules = ["padel_tour.api", "padel_tour.bot", "padel_tour.cli"]
+source_modules = ["padel_tour.api", "padel_tour.bot"]
 forbidden_modules = ["padel_tour.repositories"]
 # Going through a service is the point; only a direct import is a leak.
 allow_indirect_imports = true
