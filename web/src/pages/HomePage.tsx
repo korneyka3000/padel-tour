@@ -148,7 +148,7 @@ function NewGroup({ onCreated }: { onCreated: () => Promise<void> }) {
   }
 
   return (
-    <form className="form form-inline" onSubmit={submit}>
+    <form className="form form-inline" onSubmit={(event) => void submit(event)}>
       <label className="field">
         <span className="field-label">{t('home.newGroup')}</span>
         <input

@@ -64,7 +64,7 @@ export function SignInPage() {
         </p>
       </header>
 
-      <form className="form" onSubmit={submit}>
+      <form className="form" onSubmit={(event) => void submit(event)}>
         <label className="field">
           <span className="field-label">{t('signIn.emailLabel')}</span>
           <input
