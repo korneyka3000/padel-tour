@@ -8,6 +8,7 @@ from .config import MissingDatabaseError, database_url, normalise_url
 from .models import (
     EXTERNAL_ID_LENGTH,
     FEEDBACK_LENGTH,
+    LANGUAGE_LENGTH,
     PROVIDER_EMAIL,
     PROVIDER_TELEGRAM,
     SOURCE_LENGTH,
@@ -40,6 +41,7 @@ from .session import (
 __all__ = [
     "EXTERNAL_ID_LENGTH",
     "FEEDBACK_LENGTH",
+    "LANGUAGE_LENGTH",
     "PROVIDER_EMAIL",
     "PROVIDER_TELEGRAM",
     "SOURCE_LENGTH",

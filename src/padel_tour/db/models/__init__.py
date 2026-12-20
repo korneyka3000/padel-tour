@@ -12,6 +12,7 @@ from padel_tour.db.models.accounts import Account, Identity, LoginSession, Magic
 from padel_tour.db.models.base import (
     EXTERNAL_ID_LENGTH,
     FEEDBACK_LENGTH,
+    LANGUAGE_LENGTH,
     NAME_LENGTH,
     PROVIDER_EMAIL,
     PROVIDER_TELEGRAM,
@@ -37,6 +38,7 @@ from padel_tour.db.models.invites import Invite
 __all__ = [
     "EXTERNAL_ID_LENGTH",
     "FEEDBACK_LENGTH",
+    "LANGUAGE_LENGTH",
     "NAME_LENGTH",
     "PROVIDER_EMAIL",
     "PROVIDER_TELEGRAM",

@@ -32,7 +32,7 @@ from padel_tour.db import (
 from .config import MissingTokenError, load_config
 from .handlers import router
 from .middleware import SessionMiddleware
-from .wording import tr
+from .wording import Lang, speaking, tr
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncEngine
@@ -50,10 +50,25 @@ cli = typer.Typer(
 #:
 #: Only a menu — an unlisted command still reaches its handler — but a command nobody can
 #: discover is a command nobody uses, and /login was exactly that.
-COMMANDS = [
-    BotCommand(command=name, description=tr(f"command.{name}"))
-    for name in ("start", "help", "add", "rename", "tournament", "login", "feedback")
-]
+COMMAND_NAMES = ("start", "help", "add", "rename", "tournament", "language", "login", "feedback")
+
+
+def commands() -> list[BotCommand]:
+    """The menu, in the current language."""
+    return [BotCommand(command=name, description=tr(f"command.{name}")) for name in COMMAND_NAMES]
+
+
+async def publish_commands(bot: Bot) -> None:
+    """English for everyone, Russian for apps set to Russian.
+
+    Telegram picks the list by the app's language and falls back to the one without a
+    language code, so the default is the one a stranger can read.
+    """
+    with speaking(Lang.EN):
+        await bot.set_my_commands(commands())
+    with speaking(Lang.RU):
+        await bot.set_my_commands(commands(), language_code=Lang.RU.value)
+
 
 #: Length of a generated webhook secret, in bytes before hex encoding.
 SECRET_BYTES = 32
@@ -79,7 +94,7 @@ async def _poll() -> None:
     try:
         me = await bot.get_me()
         logger.info("polling as @%s (%s)", me.username, config.redacted_token)
-        await bot.set_my_commands(COMMANDS)
+        await publish_commands(bot)
         # Anything queued while the bot was down is stale by the time it comes back: the
         # screen those buttons belonged to has moved on.
         await bot.delete_webhook(drop_pending_updates=True)
@@ -119,7 +134,7 @@ def set_webhook(
         config = load_config()
         bot = make_bot(config.token)
         try:
-            await bot.set_my_commands(COMMANDS)
+            await publish_commands(bot)
             await bot.set_webhook(
                 url=url,
                 secret_token=token_secret,

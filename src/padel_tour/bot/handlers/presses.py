@@ -22,6 +22,7 @@ from padel_tour.services import (
     get_tournament,
 )
 
+from .language import switch
 from .navigation import show
 from .scoring import court, finish, points, winner
 from .setup import begin, claim, drop, release, reroll, setting, toggle
@@ -61,6 +62,10 @@ async def on_press(query: CallbackQuery, session: AsyncSession, bot: Bot) -> Non
     message_id = query.message.message_id
     actor = await account_for(session, query.from_user.id, display_name=query.from_user.full_name)
     group_id = await group_for(session, chat_id, query.message.chat.title or "")
+
+    if parsed.action is Action.LANGUAGE:
+        await switch(bot, session, query, group_id=group_id, code=parsed.arg, actor=actor)
+        return
 
     if parsed.action is Action.SHOW and parsed.arg == Screen.CHART:
         await _chart(bot, session, chat_id, group_id, query)
