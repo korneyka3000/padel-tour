@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 @pytest.fixture(autouse=True)
 def _clean_state() -> None:
     handlers.drafts.clear(CHAT_ID)
-    handlers._pending_score.clear()
+    handlers.pending_score.clear()
 
 
 @pytest.fixture
