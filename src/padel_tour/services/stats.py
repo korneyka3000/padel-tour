@@ -17,6 +17,7 @@ from padel_tour.db.mapper import load_state, to_player_id, to_uuid
 from padel_tour.engine import standings
 
 from .groups import get_player
+from .tournaments.shaping import names_of, to_summary
 
 # Runtime imports: Pydantic resolves the annotations below when the class is built.
 from .views import Together, TournamentSummary, View
@@ -78,8 +79,6 @@ async def player_stats(session: AsyncSession, player_id: uuid.UUID) -> PlayerSta
     Only tournaments with at least one result count towards a rank: finishing "first" in a
     tournament nobody played is not an achievement.
     """
-    from .tournaments import _names, _to_summary  # noqa: PLC0415 - avoids a cycle
-
     player = await get_player(session, player_id)
     engine_id = to_player_id(player_id)
 
@@ -91,9 +90,9 @@ async def player_stats(session: AsyncSession, player_id: uuid.UUID) -> PlayerSta
     ranks: list[int] = []
 
     for row in rows:
-        history.append(_to_summary(row))
+        history.append(to_summary(row))
         state = load_state(row)
-        if engine_id not in _names(row):
+        if engine_id not in names_of(row):
             continue
 
         line = next(row_ for row_ in standings(state) if row_.player == engine_id)
@@ -139,14 +138,12 @@ def _company(
     A draw counts for neither side. It happened, so it is in ``played``, and calling it half a
     win would make a rate that means something different from the one next to it.
     """
-    from .tournaments import _names  # noqa: PLC0415 - avoids a cycle
-
     partners: dict[str, list[int]] = {}
     opponents: dict[str, list[int]] = {}
     names: dict[str, str] = {}
 
     for row in rows:
-        names.update(_names(row))
+        names.update(names_of(row))
         for rnd in load_state(row).rounds:
             for match in rnd.matches:
                 if match.result is None:
