@@ -14,7 +14,7 @@ import type { Key } from './i18n'
 const say = (failure: unknown) => (failure instanceof Error ? failure.message : 'unknown')
 
 function placeholders(phrase: string): string[] {
-  return [...phrase.matchAll(/\{(\w+)\}/g)].map((found) => found[1] ?? '').sort()
+  return [...phrase.matchAll(/\{(\w+)\}/g)].map((found) => found[1] ?? '').toSorted()
 }
 
 describe('the dictionaries', () => {

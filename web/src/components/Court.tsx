@@ -130,7 +130,7 @@ function ScoreEntry({
   }
 
   return (
-    <form className="court-score" onSubmit={submit}>
+    <form className="court-score" onSubmit={(event) => void submit(event)}>
       <input
         className="score-input"
         type="number"

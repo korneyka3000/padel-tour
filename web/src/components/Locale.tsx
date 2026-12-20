@@ -80,7 +80,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
 }
 
-function chosen(): Chosen {
+function useChosen(): Chosen {
   const value = useContext(LocaleContext)
   if (value === null) throw new Error('LocaleProvider is missing above this component')
   return value
@@ -88,12 +88,12 @@ function chosen(): Chosen {
 
 /** The translator. What almost every component wants. */
 export function useT(): Translate {
-  return chosen().t
+  return useChosen().t
 }
 
 /** For the switcher, which is the only thing that needs to change the language. */
 export function useLocaleChoice(): { locale: Locale; choose: (locale: Locale) => void } {
-  const { locale, choose } = chosen()
+  const { locale, choose } = useChosen()
   return { locale, choose }
 }
 

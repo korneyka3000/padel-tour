@@ -12,7 +12,7 @@
 ## How it was checked
 
 - [ ] `ruff check`, `ruff format --check`, `ty check`, `pytest` pass locally
-- [ ] `web/`: `npm run check`, `npm test`, `npm run build` (if touched)
+- [ ] `web/`: `npm run check`, `npm run lint`, `npm test`, `npm run build` (if touched)
 - [ ] New behaviour has tests; a bug fix has a test that failed before the fix
 - [ ] Manual run:
 

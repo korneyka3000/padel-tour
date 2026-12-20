@@ -237,11 +237,12 @@ function GrowthView() {
   )
 }
 
+const share = (part: number, whole: number): string =>
+  whole === 0 ? '—' : `${Math.round((part / whole) * 100)}%`
+
 /** Groups → played one → came back, each step with its share of the step before. */
 function Funnel({ growth }: { growth: Growth }) {
   const t = useT()
-  const share = (part: number, whole: number) =>
-    whole === 0 ? '—' : `${Math.round((part / whole) * 100)}%`
 
   const steps = [
     ['growth.groups', growth.groups, ''],
@@ -531,7 +532,7 @@ function Naming({ account, onChanged }: { account: AccountRow; onChanged: () => 
   }
 
   return (
-    <form className="form-inline" onSubmit={save}>
+    <form className="form-inline" onSubmit={(event) => void save(event)}>
       <input
         className="field-input"
         type="text"

@@ -104,7 +104,7 @@ function Entry({
 
   if (editing) {
     return (
-      <form className="roster-rename" onSubmit={save}>
+      <form className="roster-rename" onSubmit={(event) => void save(event)}>
         <input
           className="field-input"
           type="text"
@@ -262,7 +262,7 @@ function AddPlayer({
   }
 
   return (
-    <form className="form form-inline" onSubmit={submit}>
+    <form className="form form-inline" onSubmit={(event) => void submit(event)}>
       <label className="field">
         <span className="field-label">{t('roster.addPlayer')}</span>
         <input

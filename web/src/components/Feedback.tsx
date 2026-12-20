@@ -57,7 +57,7 @@ export function Feedback() {
           {t('feedback.open')}
         </button>
       ) : (
-        <form className="form" onSubmit={submit}>
+        <form className="form" onSubmit={(event) => void submit(event)}>
           <label className="field">
             <span className="field-label">{t('feedback.label')}</span>
             <textarea

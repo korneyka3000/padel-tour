@@ -63,6 +63,14 @@ repos:
         always_run: true
         stages: [pre-push]
 
+      - id: web-lint-parity
+        name: oxlint for web (what CI runs)
+        entry: npm --prefix web run lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
       - id: types-parity
         name: ty (what CI runs)
         entry: uv run ty check

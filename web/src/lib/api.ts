@@ -314,15 +314,15 @@ async function request<T>(path: string, body?: unknown, method?: Method): Promis
   if (!response.ok) {
     // The body is the interesting part of a refusal, and it may not be there at all — a
     // gateway timing out answers HTML, or nothing.
-    const body = await response
+    const refusal: ErrorBody = await response
       .json()
       .then((parsed: ErrorBody) => parsed)
-      .catch(() => ({}) as ErrorBody)
+      .catch(() => ({}))
     throw new ApiError(
       response.status,
-      body.detail ?? `request failed (${response.status})`,
-      body.code ?? '',
-      body.params ?? {},
+      refusal.detail ?? `request failed (${response.status})`,
+      refusal.code ?? '',
+      refusal.params ?? {},
     )
   }
 

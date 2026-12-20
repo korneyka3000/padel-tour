@@ -14,7 +14,7 @@ uv run ruff check . && uv run ruff format --check .
 uv run ty check                           # warnings fail too
 uv run lint-imports                       # layer contracts in pyproject.toml
 uv run prek install --hook-type pre-commit --hook-type pre-push   # once per clone
-cd web && npm ci && npm run check && npm test && npm run build
+cd web && npm ci && npm run check && npm run lint && npm test && npm run build
 ```
 
 The pre-push hook runs exactly what CI runs. Do not push past a failing hook.
@@ -70,6 +70,13 @@ Dependencies point inward only. Tests enforce this; do not work around them.
 - Never add a suppression to make CI green without saying so in the PR's
   "Where to look" section.
 
+## Web
+
+- `web/.oxlintrc.json` is strict and type-aware. Its `overrides` list files that predate a
+  rule; that list only shrinks. Fix the code, do not add a file to it.
+- Never pass a promise-returning function where React expects `void`: write
+  `onSubmit={(event) => void submit(event)}` and handle errors inside `submit`.
+
 ## Tests
 
 - Tests come with the code in the same commit, not after.
@@ -98,7 +105,7 @@ alternative was. Pin a lower bound in `pyproject.toml`; `uv.lock` is committed.
 ## Before you say "done"
 
 1. `uv run ruff check . && uv run ruff format --check . && uv run ty check && uv run lint-imports && uv run pytest`
-2. `web/` touched: `npm run check && npm test && npm run build`
+2. `web/` touched: `npm run check && npm run lint && npm test && npm run build`
 3. Migration added: it upgrades and downgrades on a fresh Postgres.
 4. Docs that describe what you changed are updated in the same PR (`ARCHITECTURE.md`,
    `DECISIONS.md`, specs).
