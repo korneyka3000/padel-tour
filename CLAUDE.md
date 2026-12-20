@@ -47,9 +47,9 @@ Dependencies point inward only. Tests enforce this; do not work around them.
 ## Size and shape
 
 - A module does one thing and stays under **300 lines** in `src/`, 500 in `tests/`
-  (`tests/test_module_size.py`). When a
-  module approaches the limit, split it by responsibility into a package and re-export the
-  public names from its `__init__.py`. Do not split by line count alone.
+  (`tests/test_module_size.py`). When a module approaches the limit, split it by
+  responsibility into a package and re-export the public names from its `__init__.py`.
+  Do not split by line count alone.
 - A function fits on a screen. Ruff's complexity limits are the ceiling, not the target.
 - **Second-consumer rule:** add an abstraction (Protocol, base class, factory, registry,
   config switch) only when a second real caller needs it. Until then write the direct code.
