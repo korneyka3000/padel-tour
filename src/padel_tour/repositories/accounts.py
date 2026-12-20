@@ -196,7 +196,10 @@ async def players_of_accounts(
     )
     found: dict[uuid.UUID, list[tuple[uuid.UUID, str]]] = {}
     for account_id, player_id, name in rows:
-        found.setdefault(account_id, []).append((player_id, name))
+        # The column is nullable and SQLAlchemy 2.1 types the row that way; the IN filter
+        # already excludes NULL, so this only narrows the type for the checker.
+        if account_id is not None:
+            found.setdefault(account_id, []).append((player_id, name))
     return found
 
 

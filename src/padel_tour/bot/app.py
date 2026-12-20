@@ -87,7 +87,7 @@ async def _poll() -> None:
         await dispatcher.start_polling(bot)
     finally:
         await bot.session.close()
-        await engine.dispose()  # ty: ignore[unresolved-attribute]
+        await engine.dispose()  # ty: ignore[missing-attribute]
 
 
 @cli.command()
