@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 from aiogram.filters import Command, CommandStart
 
 from padel_tour.bot import screens
-from padel_tour.bot.screen_store import remember_screen
 from padel_tour.bot.wording import say
 from padel_tour.services import (
     ServiceError,
@@ -21,6 +20,7 @@ from padel_tour.services.errors import DuplicatePlayerNameError
 from padel_tour.services.feedback import CHANNEL_BOT, leave_feedback
 from padel_tour.services.groups import rename_player
 from padel_tour.services.notify import notifier_from_env
+from padel_tour.services.telegram_screens import remember_screen
 from padel_tour.settings import base_url
 
 from .shared import actor_of, current_screen, group_for, home, paint, router

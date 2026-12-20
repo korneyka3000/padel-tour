@@ -9,10 +9,9 @@ import pytest
 from sqlalchemy import text
 
 from conftest import NAMES, seed_tournament, sign_in
-from padel_tour.api import routes
 from padel_tour.db import PROVIDER_EMAIL
 from padel_tour.engine import Format
-from padel_tour.services import account_for_identity, finish_tournament
+from padel_tour.services import account_for_identity, finish_tournament, health
 
 if TYPE_CHECKING:
     from httpx import AsyncClient
@@ -317,7 +316,7 @@ async def test_health_stops_looking_once_the_schema_matches(client: AsyncClient)
     is a bare liveness check.
     """
     assert (await client.get("/api/health")).json()["status"] == "ok"
-    assert routes._schema_verified
+    assert health._schema_verified
 
     assert (await client.get("/api/health")).json()["status"] == "ok"
 
