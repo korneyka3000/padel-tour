@@ -7,7 +7,7 @@ the fact — nothing needs invalidating because nothing was cached.
 
 from __future__ import annotations
 
-import uuid  # noqa: TC003 - Pydantic resolves annotations when the class is built
+import uuid
 from typing import TYPE_CHECKING
 
 from pydantic import Field, computed_field

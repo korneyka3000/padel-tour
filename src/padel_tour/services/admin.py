@@ -18,8 +18,8 @@ adding up (``db/models.py``).
 from __future__ import annotations
 
 import logging
-import uuid  # noqa: TC003 - Pydantic resolves annotations when the class is built
-from datetime import datetime  # noqa: TC003 - Pydantic resolves it at runtime
+import uuid
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from pydantic import Field, computed_field

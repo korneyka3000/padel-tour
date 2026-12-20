@@ -12,7 +12,6 @@ through, so that one channel can be told from another.
 from __future__ import annotations
 
 import re
-import uuid  # noqa: TC003 - Pydantic resolves annotations when the class is built
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING
@@ -23,6 +22,7 @@ from padel_tour.db import SOURCE_LENGTH, utc_now
 from .views import View
 
 if TYPE_CHECKING:
+    import uuid
     from collections.abc import Iterable
 
     from sqlalchemy.ext.asyncio import AsyncSession
