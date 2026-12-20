@@ -38,7 +38,7 @@ class PhotoBot:
     deleted: list[int] = field(default_factory=list)
     next_message_id: int = 5000
 
-    async def send_photo(self, chat_id: int, photo: Any, **_: object) -> Any:  # noqa: ANN401, ARG002
+    async def send_photo(self, chat_id: int, photo: Any, **_: object) -> Any:  # noqa: ANN401, ARG002 - stands in for aiogram
         self.next_message_id += 1
         self.sent.append(self.next_message_id)
         return type("Sent", (), {"message_id": self.next_message_id})()
@@ -46,7 +46,7 @@ class PhotoBot:
     async def edit_message_media(self, *, message_id: int, **_: object) -> None:
         self.edited.append(message_id)
 
-    async def delete_message(self, *, chat_id: int, message_id: int) -> None:  # noqa: ARG002
+    async def delete_message(self, *, chat_id: int, message_id: int) -> None:  # noqa: ARG002 - stands in for aiogram
         self.deleted.append(message_id)
 
 

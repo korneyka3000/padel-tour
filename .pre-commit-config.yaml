@@ -55,6 +55,14 @@ repos:
         always_run: true
         stages: [pre-push]
 
+      - id: layers-parity
+        name: import-linter (what CI runs)
+        entry: uv run lint-imports
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
       - id: types-parity
         name: ty (what CI runs)
         entry: uv run ty check

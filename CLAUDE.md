@@ -11,7 +11,8 @@ How the code is laid out: `docs/ARCHITECTURE.md`. Past decisions: `docs/DECISION
 uv sync                                   # install
 uv run pytest                             # tests (starts its own Postgres via testcontainers)
 uv run ruff check . && uv run ruff format --check .
-uv run ty check
+uv run ty check                           # warnings fail too
+uv run lint-imports                       # layer contracts in pyproject.toml
 uv run prek install --hook-type pre-commit --hook-type pre-push   # once per clone
 cd web && npm ci && npm run check && npm test && npm run build
 ```
@@ -45,9 +46,10 @@ Dependencies point inward only. Tests enforce this; do not work around them.
 
 ## Size and shape
 
-- A module does one thing and stays under **300 lines** in `src/`, 500 in `tests/`. When a
-  module approaches the limit, split it by responsibility into a package and re-export the
-  public names from its `__init__.py`. Do not split by line count alone.
+- A module does one thing and stays under **300 lines** in `src/`, 500 in `tests/`
+  (`tests/test_module_size.py`). When a module approaches the limit, split it by
+  responsibility into a package and re-export the public names from its `__init__.py`.
+  Do not split by line count alone.
 - A function fits on a screen. Ruff's complexity limits are the ceiling, not the target.
 - **Second-consumer rule:** add an abstraction (Protocol, base class, factory, registry,
   config switch) only when a second real caller needs it. Until then write the direct code.
@@ -61,7 +63,8 @@ Dependencies point inward only. Tests enforce this; do not work around them.
   and warnings.
 - `Any`, `cast`, `# ty: ignore` and `# noqa` are a last resort. Each one names the exact
   rule and says why, on the same line: `# noqa: S603 - our own interpreter, our own script`.
-  A bare `# noqa` or `# type: ignore` is rejected.
+  A bare `# noqa` or `# type: ignore` is rejected. `tests/test_suppressions.py` counts every
+  kind against a budget that can only go down.
 - Fix the type rather than silence it. If a library's stubs are wrong, wrap the call in one
   small typed function and put the single ignore there.
 - Never add a suppression to make CI green without saying so in the PR's
@@ -94,7 +97,7 @@ alternative was. Pin a lower bound in `pyproject.toml`; `uv.lock` is committed.
 
 ## Before you say "done"
 
-1. `uv run ruff check . && uv run ruff format --check . && uv run ty check && uv run pytest`
+1. `uv run ruff check . && uv run ruff format --check . && uv run ty check && uv run lint-imports && uv run pytest`
 2. `web/` touched: `npm run check && npm test && npm run build`
 3. Migration added: it upgrades and downgrades on a fresh Postgres.
 4. Docs that describe what you changed are updated in the same PR (`ARCHITECTURE.md`,

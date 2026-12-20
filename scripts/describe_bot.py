@@ -61,16 +61,16 @@ def main() -> int:
         current = call(token, getter).get("result", {})
         now = current.get(field, "") if isinstance(current, dict) else ""
         if now == value:
-            print(f"{field}: already set")  # noqa: T201
+            print(f"{field}: already set")
             continue
         if not apply:
-            print(f"{field}: would change from {now!r}")  # noqa: T201
+            print(f"{field}: would change from {now!r}")
             continue
         answer = call(token, setter, **{field: value})
-        print(f"{field}: {'ok' if answer.get('ok') else answer}")  # noqa: T201
+        print(f"{field}: {'ok' if answer.get('ok') else answer}")
 
     if not apply:
-        print("\nnothing written — pass --apply")  # noqa: T201
+        print("\nnothing written — pass --apply")
     return 0
 
 
