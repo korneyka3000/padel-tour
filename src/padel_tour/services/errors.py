@@ -82,6 +82,10 @@ class TooManyRequestsError(ServiceError):
     """
 
 
+class TooMuchFeedbackError(TooManyRequestsError):
+    """More feedback in an hour than one person writes — or than all strangers together may."""
+
+
 class ForbiddenError(ServiceError):
     """Signed in, but not allowed to do this.
 

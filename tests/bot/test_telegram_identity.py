@@ -13,16 +13,19 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from padel_tour.bot import handlers
-from padel_tour.db import PROVIDER_EMAIL, PROVIDER_TELEGRAM, Player
+from padel_tour.db import PROVIDER_EMAIL, PROVIDER_TELEGRAM, Group, Player
 from padel_tour.services import (
     account_for_identity,
     add_player,
     create_group,
     create_invite,
     ensure_identity,
+    list_feedback,
     redeem_magic_link,
 )
 from padel_tour.services.errors import InvalidTokenError
+from padel_tour.services.feedback import PER_ACCOUNT_PER_HOUR
+from padel_tour.services.notify import InMemoryNotifier
 
 if TYPE_CHECKING:
     from aiogram import Bot
@@ -196,3 +199,105 @@ async def test_a_link_works_once(session: AsyncSession) -> None:
 
     with pytest.raises(InvalidTokenError):
         await redeem_magic_link(session, token)
+
+
+# ------------------------------------------------------------------------------ feedback
+
+
+def feedback(text: str, *, chat_type: str = "group") -> FakeStartMessage:
+    return FakeStartMessage(
+        text=text,
+        chat=FakeChat(CHAT_ID, "Вторничный падел", chat_type),
+        from_user=FakeUser(ANYA_TELEGRAM),
+    )
+
+
+@pytest.fixture
+def notifier(monkeypatch: pytest.MonkeyPatch) -> InMemoryNotifier:
+    remembered = InMemoryNotifier()
+    monkeypatch.setattr(handlers, "notifier_from_env", lambda: remembered)
+    return remembered
+
+
+async def test_feedback_without_text_explains_itself(
+    session: AsyncSession, notifier: InMemoryNotifier
+) -> None:
+    message = feedback("/feedback")
+
+    await handlers.on_feedback(cast("Message", message), session)
+
+    assert "/feedback" in message.replies[-1]
+    assert notifier.sent == []
+    assert await list_feedback(session) == []
+
+
+async def test_feedback_reaches_the_admins_with_its_chat(
+    session: AsyncSession, notifier: InMemoryNotifier
+) -> None:
+    message = feedback("/feedback хочу турнир на 10 человек")
+
+    await handlers.on_feedback(cast("Message", message), session)
+
+    assert "Спасибо" in message.replies[-1]
+    [stored] = await list_feedback(session)
+    assert stored.body == "хочу турнир на 10 человек"
+    assert stored.origin == "Telegram: Вторничный падел"
+    assert stored.account_id is not None
+    assert "хочу турнир" in notifier.sent[0]
+
+
+async def test_too_much_feedback_is_answered_in_words(
+    session: AsyncSession, notifier: InMemoryNotifier
+) -> None:
+    for number in range(PER_ACCOUNT_PER_HOUR):
+        await handlers.on_feedback(cast("Message", feedback(f"/feedback #{number}")), session)
+    message = feedback("/feedback ещё")
+
+    await handlers.on_feedback(cast("Message", message), session)
+
+    assert "попробуйте позже" in message.replies[-1]
+    assert len(notifier.sent) == PER_ACCOUNT_PER_HOUR
+
+
+# ---------------------------------------------------------------------------- link tags
+
+
+async def test_a_tagged_start_tags_the_group_it_creates(session: AsyncSession) -> None:
+    group_id = await handlers._group_for(session, CHAT_ID, "Вторничный падел", source="podium")
+
+    row = await session.get(Group, group_id)
+    assert row is not None
+    assert row.source == "podium"
+
+
+async def test_a_tag_never_rewrites_where_a_group_came_from(session: AsyncSession) -> None:
+    first = await handlers._group_for(session, CHAT_ID, "Вторничный падел", source="podium")
+    again = await handlers._group_for(session, CHAT_ID, "Вторничный падел", source="ads")
+
+    assert again == first
+    row = await session.get(Group, first)
+    assert row is not None
+    assert row.source == "podium"
+
+
+async def test_a_tag_is_not_mistaken_for_an_invitation(session: AsyncSession) -> None:
+    """``src_…`` goes to the group, not to the invitation check — which would refuse it."""
+
+    class PaintedError(Exception):
+        """Reaching the painter means the payload was read as a tag."""
+
+    async def paint(*_: object, **__: object) -> None:
+        raise PaintedError
+
+    message = start("src_podium")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(handlers, "_paint", paint)
+        with pytest.raises(PaintedError):
+            await send(session, message)
+
+    assert message.replies == []
+    group = await handlers.group_for_link(session, PROVIDER_TELEGRAM, str(CHAT_ID))
+    assert group is not None
+    row = await session.get(Group, group.id)
+    assert row is not None
+    assert row.source == "podium"

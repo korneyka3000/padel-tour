@@ -4,9 +4,11 @@ import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useNavigate } from 'react-router'
 
 import { Note } from './components/Async'
+import { Feedback } from './components/Feedback'
 import { LocaleProvider, useT } from './components/Locale'
 import { SessionProvider } from './components/SessionProvider'
 import { TopBar } from './components/TopBar'
+import { rememberSource } from './lib/source'
 import { launchDestination, webApp } from './lib/telegram'
 import { DrawPage } from './pages/DrawPage'
 import { EnterPage } from './pages/EnterPage'
@@ -18,6 +20,9 @@ import { InvitePage } from './pages/InvitePage'
 import { PlayerPage } from './pages/PlayerPage'
 import { SignInPage } from './pages/SignInPage'
 import { TournamentPage } from './pages/TournamentPage'
+
+// Once, before anything renders: the tag is in the URL only until the first navigation.
+rememberSource(window.location.search)
 
 export function App() {
   return (
@@ -43,6 +48,7 @@ export function App() {
               <Route path="/admin/:section" element={<AdminPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            <Feedback />
           </main>
           {/* Both cookieless, and both post to /_vercel/… — which the SPA rewrite has to
               let past, or they get index.html back and report nothing forever. Inside the

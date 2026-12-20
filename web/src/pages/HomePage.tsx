@@ -8,6 +8,7 @@ import { Loading, useAsync } from '../components/Async'
 import { api } from '../lib/api'
 import { useT } from '../components/Locale'
 import { useSession } from '../lib/auth'
+import { source } from '../lib/source'
 
 export function HomePage() {
   const t = useT()
@@ -136,7 +137,7 @@ function NewGroup({ onCreated }: { onCreated: () => Promise<void> }) {
     setBusy(true)
     setError(null)
     try {
-      await api.createGroup(name.trim())
+      await api.createGroup(name.trim(), source())
       setName('')
       await onCreated()
     } catch (failure) {

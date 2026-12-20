@@ -167,6 +167,51 @@ export interface Totals {
   tournaments: number
 }
 
+/** One week of the funnel. */
+export interface GrowthWeek {
+  /** Monday, as an ISO date. */
+  starts: string
+  new_groups: number
+  tournaments: number
+  finished: number
+}
+
+/** Groups that arrived through one link tag; `null` is "no tag". */
+export interface GrowthSource {
+  source: string | null
+  groups: number
+  activated: number
+}
+
+/** Whether people find this, try it, and come back. */
+export interface Growth {
+  groups: number
+  new_groups_7d: number
+  new_groups_30d: number
+  active_groups: number
+  tournaments_7d: number
+  finished_7d: number
+  activated: number
+  /** Groups whose first tournament is at least 21 days old. */
+  cohort: number
+  /** Of the cohort, those who started a second within 21 days. */
+  returned: number
+  weeks: GrowthWeek[]
+  sources: GrowthSource[]
+}
+
+/** Something somebody wrote to us. */
+export interface FeedbackItem {
+  id: string
+  channel: string
+  body: string
+  contact: string | null
+  origin: string | null
+  created_at: string
+  author: string | null
+  account_id: string | null
+}
+
 /** What deleting something would take with it. Asked before, never after. */
 export interface Doomed {
   name: string
@@ -313,6 +358,8 @@ export const api = {
 
   admin: {
     totals: () => required<Totals>('/admin/totals'),
+    growth: () => required<Growth>('/admin/growth'),
+    feedback: () => required<FeedbackItem[]>('/admin/feedback'),
     accounts: () => required<AccountRow[]>('/admin/accounts'),
     groups: () => required<Group[]>('/admin/groups'),
     tournaments: () => required<TournamentCard[]>('/admin/tournaments'),
@@ -345,7 +392,10 @@ export const api = {
   invite: (playerId: string) =>
     required<Invitation>(`/players/${playerId}/invite`, undefined, 'POST'),
 
-  createGroup: (name: string) => required<Group>('/groups', { name }),
+  createGroup: (name: string, source: string | null = null) =>
+    required<Group>('/groups', { name, source }),
+  sendFeedback: (body: string, contact: string | null, origin: string) =>
+    required<{ received: boolean }>('/feedback', { body, contact, origin }),
   addPlayer: (groupId: string, name: string) =>
     required<GroupDetail>(`/groups/${groupId}/players`, { name }),
   renamePlayer: (playerId: string, name: string) =>

@@ -28,6 +28,7 @@ from padel_tour.services import (
 from .admin import router as admin_router
 from .auth import router as auth_router
 from .deps import API_PREFIX, dispose_engine
+from .feedback import router as feedback_router
 from .invites import router as invites_router
 from .play import router as play_router
 from .rosters import router as rosters_router
@@ -142,6 +143,7 @@ def create_app() -> FastAPI:
     app.include_router(router)
     app.include_router(admin_router)
     app.include_router(auth_router)
+    app.include_router(feedback_router)
     app.include_router(invites_router)
     app.include_router(play_router)
     app.include_router(rosters_router)
