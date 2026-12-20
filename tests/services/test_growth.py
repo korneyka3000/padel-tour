@@ -25,13 +25,13 @@ from padel_tour.services import (
     list_feedback,
     start_tournament,
 )
-from padel_tour.services.growth import (
+from padel_tour.services.feedback import (
     ANONYMOUS_PER_HOUR,
     CHANNEL_BOT,
     CHANNEL_WEB,
     PER_ACCOUNT_PER_HOUR,
-    clean_source,
 )
+from padel_tour.services.growth import clean_source
 from padel_tour.services.notify import InMemoryNotifier
 
 if TYPE_CHECKING:

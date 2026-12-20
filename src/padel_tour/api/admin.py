@@ -42,7 +42,8 @@ from padel_tour.services.admin import (
     set_owner,
     totals,
 )
-from padel_tour.services.growth import FeedbackView, Growth
+from padel_tour.services.feedback import FeedbackView
+from padel_tour.services.growth import Growth
 
 from .deps import API_PREFIX, RequiredAdmin, Session
 

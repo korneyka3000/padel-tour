@@ -32,6 +32,7 @@ from pydantic import BaseModel, Field
 
 import padel_tour.api.schemas
 import padel_tour.services.admin
+import padel_tour.services.feedback
 import padel_tour.services.growth  # noqa: F401 - and the growth views
 from padel_tour.services import View
 

@@ -49,8 +49,8 @@ from padel_tour.services.errors import (
     NoTournamentsYetError,
     UnidentifiedCallerError,
 )
+from padel_tour.services.feedback import CHANNEL_BOT, leave_feedback
 from padel_tour.services.groups import deactivate_player, get_group, rename_player
-from padel_tour.services.growth import CHANNEL_BOT, leave_feedback
 from padel_tour.services.notify import notifier_from_env
 from padel_tour.settings import base_url
 

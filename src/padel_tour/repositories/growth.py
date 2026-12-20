@@ -8,7 +8,7 @@ reached, and much harder to read and test while it has not.
 
 from __future__ import annotations
 
-from datetime import datetime  # noqa: TC003 - used at runtime in a filter
+from datetime import datetime  # noqa: TC003 - NamedTuple fields are read at runtime
 from typing import TYPE_CHECKING, NamedTuple
 
 from sqlalchemy import func, select

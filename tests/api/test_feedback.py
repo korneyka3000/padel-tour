@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from conftest import OWNER_EMAIL, sign_in
-from padel_tour.services.growth import ANONYMOUS_PER_HOUR
+from padel_tour.services.feedback import ANONYMOUS_PER_HOUR
 from padel_tour.services.notify import InMemoryNotifier
 
 if TYPE_CHECKING:

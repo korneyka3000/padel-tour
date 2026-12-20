@@ -46,6 +46,7 @@ from .errors import (
     TooMuchFeedbackError,
     TournamentNotFoundError,
 )
+from .feedback import CHANNEL_BOT, CHANNEL_WEB, leave_feedback, list_feedback
 from .groups import (
     add_player,
     create_group,
@@ -58,14 +59,7 @@ from .groups import (
     player_for_account,
     rename_player,
 )
-from .growth import (
-    CHANNEL_BOT,
-    CHANNEL_WEB,
-    clean_source,
-    growth,
-    leave_feedback,
-    list_feedback,
-)
+from .growth import clean_source, growth
 from .invites import (
     claim_player,
     create_invite,

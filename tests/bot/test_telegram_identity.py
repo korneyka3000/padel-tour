@@ -24,7 +24,7 @@ from padel_tour.services import (
     redeem_magic_link,
 )
 from padel_tour.services.errors import InvalidTokenError
-from padel_tour.services.growth import PER_ACCOUNT_PER_HOUR
+from padel_tour.services.feedback import PER_ACCOUNT_PER_HOUR
 from padel_tour.services.notify import InMemoryNotifier
 
 if TYPE_CHECKING:
