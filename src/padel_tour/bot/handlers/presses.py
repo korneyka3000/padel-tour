@@ -238,11 +238,13 @@ async def _celebrate(
     card = podium.render(view)
     if card is None:  # pragma: no cover - a tournament with no played round cannot finish here
         return
+    caption, markup = screens.podium_caption(view)
     try:
         await bot.send_photo(
             chat_id=chat_id,
             photo=BufferedInputFile(card, filename="podium.png"),
-            caption=tr("podium.caption", name=screens.esc(view.standings[0].name)),
+            caption=caption,
+            reply_markup=markup,
         )
     except TelegramBadRequest:
         logger.info("could not post the final card to %s", chat_id)

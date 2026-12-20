@@ -15,6 +15,8 @@ from typing import TYPE_CHECKING
 
 from PIL import Image, ImageDraw
 
+from padel_tour.settings import bot_address
+
 from .paint import COURT, COURT_LIT, GLASS, INK, INK_DIM, NIGHT, SIGN, WIDTH, as_png, font
 from .wording import format_label, noun, tr
 
@@ -37,6 +39,9 @@ PODIUM_FLOOR = PODIUM_TOP + max(BLOCK.values())
 ROW = 46
 LIST_TOP = PODIUM_FLOOR + 56
 BOTTOM = 44
+#: The strip at the foot of the card that says where it came from. A forwarded card is the
+#: bot's only advertisement, and one without an address is a dead end.
+FOOTER = 64
 
 #: Second, first, third — the order they stand in, not the order they finished.
 ARRANGEMENT = (2, 1, 3)
@@ -54,6 +59,7 @@ def render(view: TournamentView) -> bytes | None:
 
     rest = table[PODIUM:]
     height = (LIST_TOP + ROW * len(rest) + BOTTOM) if rest else (PODIUM_FLOOR + BOTTOM)
+    height += FOOTER
 
     image = Image.new("RGB", (WIDTH, height), NIGHT)
     draw = ImageDraw.Draw(image)
@@ -61,8 +67,21 @@ def render(view: TournamentView) -> bytes | None:
     _title(draw, view)
     _podium(draw, table)
     _rest(draw, rest)
+    _footer(draw, height)
 
     return as_png(image)
+
+
+def _footer(draw: ImageDraw.ImageDraw, height: int) -> None:
+    """Where to get one of these: a quiet line, so the card stays about the people on it."""
+    draw.line([(80, height - FOOTER), (WIDTH - 80, height - FOOTER)], fill=COURT, width=2)
+    draw.text(
+        (WIDTH // 2, height - FOOTER // 2),
+        tr("podium.footer", address=bot_address()),
+        font=font(24, "Medium"),
+        fill=INK_DIM,
+        anchor="mm",
+    )
 
 
 def _title(draw: ImageDraw.ImageDraw, view: TournamentView) -> None:

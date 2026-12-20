@@ -184,7 +184,7 @@ async def test_the_final_card_leaves_nobody_off_it(session: AsyncSession) -> Non
 
     image = Image.open(BytesIO(card))
     off_podium = len(view.standings) - podium.PODIUM
-    assert image.height == podium.LIST_TOP + podium.ROW * off_podium + podium.BOTTOM
+    assert image.height == podium.LIST_TOP + podium.ROW * off_podium + podium.BOTTOM + podium.FOOTER
 
 
 async def test_a_field_of_four_needs_no_list_under_the_podium(session: AsyncSession) -> None:
