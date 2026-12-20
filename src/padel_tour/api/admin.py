@@ -16,14 +16,12 @@ nobody finds out for a week.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Sequence
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
-from padel_tour import repositories
-from padel_tour.services import TableNotFoundError, growth, list_feedback, list_groups
+from padel_tour.services import growth, list_feedback, list_groups
 from padel_tour.services.admin import (
     AccountView,
     Doomed,
@@ -42,13 +40,11 @@ from padel_tour.services.admin import (
     set_owner,
     totals,
 )
+from padel_tour.services.admin.tables import Page, TableName, list_tables, read_table_page
 from padel_tour.services.feedback import FeedbackView
 from padel_tour.services.growth import Growth
 
 from .deps import API_PREFIX, RequiredAdmin, Session
-
-if TYPE_CHECKING:
-    from sqlalchemy import Column
 from .schemas import Group, TournamentCard
 
 router = APIRouter(prefix=f"{API_PREFIX}/admin", tags=["admin"])
@@ -56,35 +52,6 @@ router = APIRouter(prefix=f"{API_PREFIX}/admin", tags=["admin"])
 #: Page sizes. Larger than the public ones — this is a list somebody scans, not a feed.
 DEFAULT_PAGE = 50
 MAX_PAGE = 200
-
-#: Columns the table browser never returns, matched by name across every table.
-#:
-#: These are hashes, not tokens, so showing one grants nothing. They are withheld anyway:
-#: there is no question an administrator answers by reading one, and a screen that displays
-#: secret-shaped values teaches the habit of pasting them somewhere.
-REDACTED = frozenset({"token_hash"})
-
-
-class TableName(BaseModel):
-    name: str
-    rows: int
-
-
-class Page(BaseModel):
-    """One page of one table, as columns and rows rather than objects.
-
-    Deliberately untyped: the point of this screen is to show whatever is there, including a
-    column added last week that no model on this side knows about yet.
-    """
-
-    name: str
-    columns: list[str]
-    rows: list[dict[str, str | None]]
-    total: int
-    redacted: list[str] = Field(
-        default_factory=list,
-        description="Columns withheld from every row, so their absence is not a mystery",
-    )
 
 
 class OwnerChange(BaseModel):
@@ -248,9 +215,7 @@ async def remove_tournament(tournament_id: uuid.UUID, session: Session, _: Requi
 @router.get("/tables")
 async def read_tables(session: Session, _: RequiredAdmin) -> list[TableName]:
     """Every table in the schema, with how many rows it holds."""
-    return [
-        TableName(name=name, rows=rows) for name, rows in await repositories.table_sizes(session)
-    ]
+    return await list_tables(session)
 
 
 @router.get("/tables/{name}")
@@ -266,33 +231,7 @@ async def read_table(
     Read-only, and general on purpose: this is the part of the panel that still contains
     whatever broke, including a column no model here has heard of.
     """
-    table = repositories.table_named(name)
-    if table is None:
-        raise TableNotFoundError(f"no table called {name}", name=name)
-
-    shown = [column for column in table.columns if column.name not in REDACTED]
-    rows = await repositories.read_page(session, table, shown, limit=limit, offset=offset)
-
-    return Page(
-        name=name,
-        columns=[column.name for column in shown],
-        rows=[_as_text(shown, row) for row in rows],
-        total=await repositories.count_rows(session, table),
-        redacted=sorted(column.name for column in table.columns if column.name in REDACTED),
-    )
-
-
-def _as_text(columns: Sequence[Column[object]], row: Sequence[object]) -> dict[str, str | None]:
-    """One row, every value stringified.
-
-    A browser over twelve tables meets UUIDs, enums, timestamps and JSON, and typing that
-    honestly on the wire would mean describing every table twice. The screen only ever
-    displays these, so text is the true shape of what it needs.
-    """
-    return {
-        column.name: None if value is None else str(value)
-        for column, value in zip(columns, row, strict=True)
-    }
+    return await read_table_page(session, name, limit=limit, offset=offset)
 
 
 __all__ = ["router"]

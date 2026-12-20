@@ -7,8 +7,7 @@ from typing import TYPE_CHECKING
 from aiogram.filters import Command, CommandStart
 
 from padel_tour.bot import screens
-from padel_tour.bot.screen_store import remember_screen
-from padel_tour.bot.wording import say
+from padel_tour.bot.wording import say, tr
 from padel_tour.services import (
     ServiceError,
     active_tournament,
@@ -21,6 +20,7 @@ from padel_tour.services.errors import DuplicatePlayerNameError
 from padel_tour.services.feedback import CHANNEL_BOT, leave_feedback
 from padel_tour.services.groups import rename_player
 from padel_tour.services.notify import notifier_from_env
+from padel_tour.services.telegram_screens import remember_screen
 from padel_tour.settings import base_url
 
 from .shared import actor_of, current_screen, group_for, home, paint, router
@@ -67,7 +67,7 @@ async def _accept_invite(session: AsyncSession, message: Message, token: str) ->
     except ServiceError as exc:
         await message.reply(say(exc))
         return
-    await message.reply(f"Готово — теперь вы играете как <b>{player.name}</b>")
+    await message.reply(tr("start.joined", name=player.name))
 
 
 @router.message(Command("help"))
@@ -84,11 +84,11 @@ async def on_help(message: Message) -> None:
 
 @router.message(Command("add"))
 async def on_add(message: Message, session: AsyncSession, bot: Bot) -> None:
-    """``/add Аня, Боря`` — put people on the roster."""
+    """``/add Anna, Bob`` — put people on the roster."""
     _, _, rest = (message.text or "").partition(" ")
     names = [name.strip() for name in rest.split(",") if name.strip()]
     if not names:
-        await message.reply("Кого добавить? Например: <code>/add Аня, Боря</code>")
+        await message.reply(tr("add.usage"))
         return
 
     actor = await actor_of(session, message)
@@ -104,9 +104,9 @@ async def on_add(message: Message, session: AsyncSession, bot: Bot) -> None:
 
     parts = []
     if added:
-        parts.append("Добавлены: " + ", ".join(added))
+        parts.append(tr("add.added", names=", ".join(added)))
     if already:
-        parts.append("Уже были: " + ", ".join(already))
+        parts.append(tr("add.already", names=", ".join(already)))
     await message.reply("\n".join(parts))
     await paint(bot, session, message.chat.id, await current_screen(session, group_id))
 
@@ -124,33 +124,27 @@ async def on_login(message: Message, session: AsyncSession) -> None:
     entire thing an emailed link exists to do.
     """
     if message.chat.type != "private":
-        await message.reply("Напишите мне <code>/login</code> в личку — ссылка личная.")
+        await message.reply(tr("login.private"))
         return
 
     actor = await actor_of(session, message)
     token = await issue_sign_in_link(session, actor)
-    await message.reply(
-        "Ссылка для входа на сайт — она одноразовая и живёт пятнадцать минут:\n"
-        f"{base_url()}/auth/enter?token={token}"
-    )
+    await message.reply(tr("login.link", url=f"{base_url()}/auth/enter?token={token}"))
 
 
 @router.message(Command("feedback"))
 async def on_feedback(message: Message, session: AsyncSession) -> None:
-    """``/feedback текст`` — tell the people behind the bot something.
+    """``/feedback <text>`` — tell the people behind the bot something.
 
     The only way back from people we will never meet, so it asks nothing of them: any chat,
     no sign-up, one line. The chat's title goes along as context, never as an identity.
     """
     text = (message.text or "").partition(" ")[2].strip()
     if not text:
-        await message.reply(
-            "Напишите, что добавить или что не так, одним сообщением:\n"
-            "<code>/feedback хочу турнир на 10 человек</code>"
-        )
+        await message.reply(tr("feedback.usage"))
         return
 
-    origin = f"Telegram: {message.chat.title}" if message.chat.title else "Telegram: личка"
+    origin = f"Telegram: {message.chat.title or tr('feedback.private')}"
     try:
         await leave_feedback(
             session,
@@ -163,16 +157,16 @@ async def on_feedback(message: Message, session: AsyncSession) -> None:
     except ServiceError as exc:
         await message.reply(say(exc))
         return
-    await message.reply("Спасибо! Сообщение получено.")
+    await message.reply(tr("feedback.thanks"))
 
 
 @router.message(Command("rename"))
 async def on_rename(message: Message, session: AsyncSession, bot: Bot) -> None:
-    """``/rename Аня = Анна`` — fix a name without touching the history behind it."""
+    """``/rename Anna = Ann`` — fix a name without touching the history behind it."""
     _, _, rest = (message.text or "").partition(" ")
     before, sign, after = rest.partition("=")
     if not sign or not before.strip() or not after.strip():
-        await message.reply("Как переименовать? Например: <code>/rename Аня = Анна</code>")
+        await message.reply(tr("rename.usage"))
         return
 
     actor = await actor_of(session, message)
@@ -180,7 +174,7 @@ async def on_rename(message: Message, session: AsyncSession, bot: Bot) -> None:
     roster = await list_players(session, group_id)
     match = next((p for p in roster if p.name.casefold() == before.strip().casefold()), None)
     if match is None:
-        await message.reply(f"В составе нет игрока «{before.strip()}»")
+        await message.reply(tr("rename.unknown", name=before.strip()))
         return
 
     renamed = await rename_player(session, match.id, after.strip(), actor=actor)

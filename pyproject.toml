@@ -229,13 +229,6 @@ source_modules = ["padel_tour.api", "padel_tour.bot"]
 forbidden_modules = ["padel_tour.repositories"]
 # Going through a service is the point; only a direct import is a leak.
 allow_indirect_imports = true
-# Existing leaks, to be moved behind services while splitting these modules. The list only
-# shrinks: an entry that no longer matches an import fails the check.
-ignored_imports = [
-    "padel_tour.api.routes -> padel_tour.repositories",
-    "padel_tour.api.admin -> padel_tour.repositories",
-    "padel_tour.bot.screen_store -> padel_tour.repositories",
-]
 
 [[tool.importlinter.contracts]]
 name = "The engine knows nothing of settings"

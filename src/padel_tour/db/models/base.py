@@ -18,6 +18,7 @@ EXTERNAL_ID_LENGTH = 320
 
 #: Longest acquisition tag we keep: ``src_<tag>`` from a bot link, ``?src=`` on the site.
 SOURCE_LENGTH = 32
+LANGUAGE_LENGTH = 8
 
 #: Longest piece of feedback we accept. A paragraph or three; more than that is a document.
 FEEDBACK_LENGTH = 2000

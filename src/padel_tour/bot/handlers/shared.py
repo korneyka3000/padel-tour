@@ -11,8 +11,10 @@ from typing import TYPE_CHECKING
 from aiogram import Router
 
 from padel_tour.bot import screens
+from padel_tour.bot.middleware import LanguageMiddleware
 from padel_tour.bot.screen_store import show_screen
 from padel_tour.bot.setup_state import Draft, DraftStore
+from padel_tour.bot.wording import current
 from padel_tour.db import PROVIDER_TELEGRAM
 from padel_tour.services import (
     active_tournament,
@@ -42,6 +44,8 @@ if TYPE_CHECKING:
     from padel_tour.services import TournamentView
 
 router = Router(name="padel")
+router.message.middleware(LanguageMiddleware())
+router.callback_query.middleware(LanguageMiddleware())
 
 drafts = DraftStore()
 
@@ -78,12 +82,15 @@ async def group_for(
     there to answer the question.
 
     ``source`` tags a group made here with the link that brought it; an existing group keeps
-    whatever it had.
+    whatever it had. A new group also keeps the language this update is being answered in,
+    which for a chat without a group is the guess from the sender's app.
     """
     existing = await group_for_link(session, PROVIDER_TELEGRAM, str(chat_id))
     if existing is not None:
         return existing.id
-    created = await create_group(session, title or f"Chat {chat_id}", source=source)
+    created = await create_group(
+        session, title or f"Chat {chat_id}", source=source, language=current().value
+    )
     await link_group(session, created.id, PROVIDER_TELEGRAM, str(chat_id))
     return created.id
 

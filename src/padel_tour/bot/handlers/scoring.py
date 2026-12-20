@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from padel_tour.bot import screens
+from padel_tour.bot.wording import tr
 from padel_tour.services import advance_round, finish_tournament, record_score
 
 from .shared import Outcome, pending_score, require_active, round_outcome
@@ -77,7 +78,7 @@ async def points(
     # two numbers that add up correctly and has no way to know which side was called out.
     lowest = view.points_per_match // 2 + 1
     if not lowest <= value <= view.points_per_match:
-        note = f"Счёт победителя — от {lowest} до {view.points_per_match}"
+        note = tr("note.score_range", lowest=lowest, points=view.points_per_match)
         return screens.points_screen(view, court_no), view.id, note
 
     loser = view.points_per_match - value
@@ -112,17 +113,17 @@ async def _apply_score(
     pending_score.pop((chat_id, actor.id), None)
 
     if view.finished:
-        return screens.table_screen(view), view.id, "Турнир завершён"
+        return screens.table_screen(view), view.id, tr("note.finished")
 
     # A Mexicano cannot show the next round until it has been drawn from the new standing.
     if view.next_unfinished_round is None and len(view.rounds) < view.total_rounds:
         view = await advance_round(session, view.id, actor=actor)
-        return screens.round_screen(view), view.id, "Следующий раунд"
+        return screens.round_screen(view), view.id, tr("note.next_round")
 
-    return screens.round_screen(view), view.id, "Записал"
+    return screens.round_screen(view), view.id, tr("note.recorded")
 
 
 async def finish(session: AsyncSession, group_id: uuid.UUID, actor: Account) -> Outcome:
     view = await require_active(session, group_id)
     view = await finish_tournament(session, view.id, actor=actor)
-    return screens.table_screen(view), view.id, "Турнир завершён"
+    return screens.table_screen(view), view.id, tr("note.finished")

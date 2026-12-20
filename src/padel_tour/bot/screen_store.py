@@ -4,8 +4,9 @@ The bot never posts a running commentary. It owns a single message per tournamen
 rewrites it. Over an eight-player Americano that is the difference between one pinned screen
 and fifty messages with the current table buried somewhere in the middle.
 
-The message's coordinates live on the tournament row, so a restarted bot keeps redrawing the
-same message instead of starting a new conversation.
+The message's coordinates live on the tournament row (see
+:mod:`padel_tour.services.telegram_screens`), so a restarted bot keeps redrawing the same
+message instead of starting a new conversation.
 """
 
 from __future__ import annotations
@@ -16,7 +17,13 @@ from typing import TYPE_CHECKING
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import BufferedInputFile, InputMediaPhoto
 
-from padel_tour import repositories
+from padel_tour.services.telegram_screens import (
+    chart_on_show,
+    chart_slot,
+    remember_screen,
+    screen_location,
+    set_chart_message,
+)
 
 if TYPE_CHECKING:
     import uuid
@@ -32,26 +39,6 @@ logger = logging.getLogger(__name__)
 _UNCHANGED = "message is not modified"
 #: The message we were redrawing is gone — deleted, or too old for Telegram to edit.
 _GONE = ("message to edit not found", "message can't be edited", "MESSAGE_ID_INVALID")
-
-
-async def remember_screen(
-    session: AsyncSession, tournament_id: uuid.UUID, chat_id: int, message_id: int
-) -> None:
-    """Record which message belongs to this tournament."""
-    row = await repositories.tournament_row(session, tournament_id)
-    if row is not None:
-        row.screen_chat_id = chat_id
-        row.screen_message_id = message_id
-
-
-async def screen_location(
-    session: AsyncSession, tournament_id: uuid.UUID
-) -> tuple[int, int] | None:
-    """Where this tournament's live message is, if we have posted one."""
-    row = await repositories.tournament_row(session, tournament_id)
-    if row is None or row.screen_chat_id is None or row.screen_message_id is None:
-        return None
-    return row.screen_chat_id, row.screen_message_id
 
 
 async def redraw(
@@ -128,17 +115,17 @@ async def show_chart(
     and deleted the moment the chat goes anywhere else.
     """
     caption, markup = rendered
-    row = await repositories.tournament_row(session, tournament_id)
-    if row is None:
+    slot = await chart_slot(session, tournament_id)
+    if slot is None:
         return
 
     photo = BufferedInputFile(png, filename="chart.png")
-    if row.chart_message_id is not None:
+    if slot.message_id is not None:
         try:
             await bot.edit_message_media(
                 media=InputMediaPhoto(media=photo, caption=caption, parse_mode="HTML"),
                 chat_id=chat_id,
-                message_id=row.chart_message_id,
+                message_id=slot.message_id,
                 reply_markup=markup,
             )
         except TelegramBadRequest as exc:
@@ -147,12 +134,12 @@ async def show_chart(
             if not any(marker in str(exc) for marker in _GONE):
                 raise
             # Somebody deleted it. Fall through and post a new one.
-            row.chart_message_id = None
+            await set_chart_message(session, tournament_id, None)
         else:
             return
 
     sent = await bot.send_photo(chat_id=chat_id, photo=photo, caption=caption, reply_markup=markup)
-    row.chart_message_id = sent.message_id
+    await set_chart_message(session, tournament_id, sent.message_id)
 
 
 async def hide_chart(bot: Bot, session: AsyncSession, chat_id: int, group_id: uuid.UUID) -> None:
@@ -165,11 +152,11 @@ async def hide_chart(bot: Bot, session: AsyncSession, chat_id: int, group_id: uu
     Failure is ignored on purpose: the only ways deleting fails are that the message is
     already gone or too old, and both mean the job is done.
     """
-    row = await repositories.tournament_showing_chart(session, group_id)
-    if row is None or row.chart_message_id is None:
+    slot = await chart_on_show(session, group_id)
+    if slot is None or slot.message_id is None:
         return
     try:
-        await bot.delete_message(chat_id=chat_id, message_id=row.chart_message_id)
+        await bot.delete_message(chat_id=chat_id, message_id=slot.message_id)
     except TelegramBadRequest:
-        logger.info("chart message %s/%s was already gone", chat_id, row.chart_message_id)
-    row.chart_message_id = None
+        logger.info("chart message %s/%s was already gone", chat_id, slot.message_id)
+    await set_chart_message(session, slot.tournament_id, None)

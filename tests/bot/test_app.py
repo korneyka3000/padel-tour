@@ -11,6 +11,7 @@ from typer.testing import CliRunner
 from padel_tour.bot import app
 from padel_tour.bot.config import BotConfig
 from padel_tour.bot.middleware import SessionMiddleware
+from padel_tour.bot.wording import Lang, speaking
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncEngine
@@ -46,14 +47,16 @@ class FakeMe:
 @dataclass
 class FakeBot:
     session: FakeSession = field(default_factory=FakeSession)
-    commands: list[object] = field(default_factory=list)
+    commands: dict[str | None, list[object]] = field(default_factory=dict)
     dropped_pending: bool = False
 
     async def get_me(self) -> FakeMe:
         return FakeMe()
 
-    async def set_my_commands(self, commands: list[object]) -> None:
-        self.commands = commands
+    async def set_my_commands(
+        self, commands: list[object], language_code: str | None = None
+    ) -> None:
+        self.commands[language_code] = commands
 
     async def delete_webhook(self, *, drop_pending_updates: bool) -> None:
         self.dropped_pending = drop_pending_updates
@@ -99,6 +102,10 @@ async def test_polling_gives_every_update_a_session_and_cleans_up(
     assert [type(item) for item in dispatcher.update.middlewares] == [SessionMiddleware]
     assert dispatcher.routers == [app.router]
     assert dispatcher.polled_with is bot
-    assert bot.commands == app.COMMANDS
+    with speaking(Lang.EN):
+        assert bot.commands[None] == app.commands()
+    with speaking(Lang.RU):
+        assert bot.commands["ru"] == app.commands()
+    assert bot.commands[None] != bot.commands["ru"]
     assert bot.dropped_pending
     assert bot.session.closed

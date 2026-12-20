@@ -19,7 +19,7 @@ from padel_tour.bot.callbacks import (
     toggle,
 )
 from padel_tour.bot.screens.base import PLAYERS_PER_COURT, Rendered, esc, nav
-from padel_tour.bot.wording import FORMAT_LABEL, PATTERN_LABEL, plural
+from padel_tour.bot.wording import format_label, noun, pattern_label, tr
 from padel_tour.engine import COMMON_POINT_TARGETS, Format, PairingPattern
 
 if TYPE_CHECKING:
@@ -36,22 +36,23 @@ def home(group_name: str, roster: Sequence[PlayerView]) -> Rendered:
     """What the chat sees when nothing is running."""
     lines = [f"<b>{esc(group_name)}</b>", ""]
     if roster:
-        counted = plural(len(roster), "игрок", "игрока", "игроков")
-        lines.append(f"<b>{len(roster)}</b> {counted}")
+        lines.append(tr("home.count", count=len(roster), players=noun("player", len(roster))))
         lines.append("")
         # One per line. Comma-joined, eight names are a paragraph nobody reads and nobody
         # can point at; stacked, the roster is something you can check at a glance.
         lines.extend(f"· {esc(player.name)}" for player in roster[:HOME_NAME_LIMIT])
         if len(roster) > HOME_NAME_LIMIT:
             rest = len(roster) - HOME_NAME_LIMIT
-            lines.append(f"<i>…и ещё {rest}</i>")
+            lines.append(tr("home.more", rest=rest))
     else:
-        lines.append("Пока никого. Добавьте игроков: <code>/add Аня, Боря, Вика</code>")
+        lines.append(tr("home.empty"))
 
     builder = InlineKeyboardBuilder()
     if len(roster) >= PLAYERS_PER_COURT:
-        builder.row(InlineKeyboardButton(text="🎾 Новый турнир", callback_data=show(Screen.ROSTER)))
-    builder.row(*nav(("👥 Состав", show(Screen.SQUAD)), ("📜 История", show(Screen.HISTORY))))
+        builder.row(InlineKeyboardButton(text=tr("home.new"), callback_data=show(Screen.ROSTER)))
+    builder.row(
+        *nav((tr("nav.squad"), show(Screen.SQUAD)), (tr("nav.history"), show(Screen.HISTORY)))
+    )
     return "\n".join(lines), builder.as_markup()
 
 
@@ -66,24 +67,26 @@ def squad_screen(roster: Sequence[PlayerView], mine: uuid.UUID | None = None) ->
     personal history exist at all: matches are recorded against a player, so until an
     account holds one, "my statistics" has nothing to point at.
     """
-    lines = ["<b>Состав группы</b>", ""]
+    lines = [tr("squad.title"), ""]
     if not roster:
-        lines.append("Пока никого.")
+        lines.append(tr("squad.empty"))
     elif mine is None:
-        lines.append("Отметьте себя — тогда бот запомнит вашу статистику.")
+        lines.append(tr("squad.claim_hint"))
     lines.append("")
-    lines.append("Добавить: <code>/add Аня, Боря</code>")
-    lines.append("Переименовать: <code>/rename Аня = Анна</code>")
+    lines.append(tr("squad.add_hint"))
+    lines.append(tr("squad.rename_hint"))
 
     builder = InlineKeyboardBuilder()
     for player in roster:
         row = [InlineKeyboardButton(text=f"✕ {player.name}", callback_data=drop(player.id))]
         if player.id == mine:
-            row.append(InlineKeyboardButton(text="это я ✓", callback_data=release(player.id)))
+            row.append(
+                InlineKeyboardButton(text=tr("squad.me_marked"), callback_data=release(player.id))
+            )
         elif mine is None:
-            row.append(InlineKeyboardButton(text="это я", callback_data=claim(player.id)))
+            row.append(InlineKeyboardButton(text=tr("squad.me"), callback_data=claim(player.id)))
         builder.row(*row)
-    builder.row(*nav(("🏠 В начало", show(Screen.HOME))))
+    builder.row(*nav((tr("nav.home"), show(Screen.HOME))))
     return "\n".join(lines), builder.as_markup()
 
 
@@ -92,18 +95,18 @@ def roster_screen(
     selected: set[uuid.UUID],
     allowed_counts: Sequence[int],
 ) -> Rendered:
-    """Pick who is playing. 'Дальше' only appears once the count is one we can schedule."""
+    """Pick who is playing. 'Next' only appears once the count is one we can schedule."""
     chosen = len(selected)
     options = ", ".join(str(value) for value in allowed_counts)
 
-    lines = ["<b>Кто играет?</b>", ""]
-    lines.append("Все отмечены — снимите тех, кого сегодня нет.")
+    lines = [tr("roster.title"), ""]
+    lines.append(tr("roster.untick"))
     lines.append("")
-    lines.append(f"Выбрано: <b>{chosen}</b> из {len(roster)}")
+    lines.append(tr("roster.chosen", chosen=chosen, total=len(roster)))
     if chosen in allowed_counts:
-        lines.append("Можно начинать.")
+        lines.append(tr("roster.ready"))
     else:
-        lines.append(f"Нужно {options} — столько влезает в корты по четверо.")
+        lines.append(tr("roster.need", options=options))
 
     builder = InlineKeyboardBuilder()
     for player in roster:
@@ -114,8 +117,8 @@ def roster_screen(
 
     tail = []
     if chosen in allowed_counts:
-        tail.append(("Дальше →", show(Screen.SETUP)))
-    tail.append(("✖️ Отмена", show(Screen.HOME)))
+        tail.append((tr("nav.next"), show(Screen.SETUP)))
+    tail.append((tr("nav.cancel"), show(Screen.HOME)))
     builder.row(*nav(*tail))
     return "\n".join(lines), builder.as_markup()
 
@@ -129,24 +132,21 @@ def setup_screen(
 ) -> Rendered:
     """Tournament options. Every value is one tap away from changing."""
     lines = [
-        "<b>Настройки турнира</b>",
+        tr("setup.title"),
         "",
-        f"Игроков: <b>{player_count}</b>, кортов: <b>{player_count // PLAYERS_PER_COURT}</b>",
+        tr("setup.size", players=player_count, courts=player_count // PLAYERS_PER_COURT),
     ]
     if fmt is Format.AMERICANO:
-        lines.append(
-            f"Американо: {player_count - 1} "
-            + plural(player_count - 1, "раунд", "раунда", "раундов")
-            + ", каждый с каждым в паре."
-        )
+        count = player_count - 1
+        lines.append(tr("setup.americano", count=count, rounds=noun("round", count)))
     else:
-        lines.append("Мексикано: пары по таблице после каждого раунда.")
+        lines.append(tr("setup.mexicano"))
 
     builder = InlineKeyboardBuilder()
     builder.row(
         *[
             InlineKeyboardButton(
-                text=("• " if value is fmt else "") + FORMAT_LABEL[value],
+                text=("• " if value is fmt else "") + format_label(value),
                 callback_data=setting("fmt", value.value),
             )
             for value in Format
@@ -155,7 +155,7 @@ def setup_screen(
     builder.row(
         *[
             InlineKeyboardButton(
-                text=("• " if value == points_per_match else "") + f"до {value}",
+                text=("• " if value == points_per_match else "") + tr("setup.to", points=value),
                 callback_data=setting("pts", str(value)),
             )
             for value in COMMON_POINT_TARGETS
@@ -165,15 +165,17 @@ def setup_screen(
         for value in PairingPattern:
             builder.row(
                 InlineKeyboardButton(
-                    text=("• " if value is pattern else "") + PATTERN_LABEL[value],
+                    text=("• " if value is pattern else "") + pattern_label(value),
                     callback_data=setting("pat", value.value),
                 )
             )
         builder.row(
-            InlineKeyboardButton(text="−1 раунд", callback_data=setting("rnd", "-1")),
-            InlineKeyboardButton(text=f"{rounds} раундов", callback_data=setting("rnd", "0")),
-            InlineKeyboardButton(text="+1 раунд", callback_data=setting("rnd", "+1")),
+            InlineKeyboardButton(text=tr("setup.fewer"), callback_data=setting("rnd", "-1")),
+            InlineKeyboardButton(
+                text=tr("setup.rounds", rounds=rounds), callback_data=setting("rnd", "0")
+            ),
+            InlineKeyboardButton(text=tr("setup.more"), callback_data=setting("rnd", "+1")),
         )
 
-    builder.row(*nav(("🎲 Жеребьёвка", plain(Action.BEGIN)), ("←", show(Screen.ROSTER))))
+    builder.row(*nav((tr("setup.draw"), plain(Action.BEGIN)), ("←", show(Screen.ROSTER))))
     return "\n".join(lines), builder.as_markup()

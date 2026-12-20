@@ -10,7 +10,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from padel_tour.bot.callbacks import Action, Screen, confirm, court, plain, points, show, winner
 from padel_tour.bot.screens.base import Rendered, esc, nav
 from padel_tour.bot.screens.standings import table_screen
-from padel_tour.bot.wording import FORMAT_LABEL
+from padel_tour.bot.wording import format_label, tr
 from padel_tour.engine import Format
 
 if TYPE_CHECKING:
@@ -19,20 +19,22 @@ if TYPE_CHECKING:
 
 def draw_screen(view: TournamentView) -> Rendered:
     """The draw, before a single point is played."""
-    lines = [f"<b>Жеребьёвка — {FORMAT_LABEL[view.format]}</b>", ""]
+    lines = [tr("draw.title", format=format_label(view.format)), ""]
     if view.format is Format.AMERICANO:
         for rnd in view.rounds:
-            lines.append(f"<b>Раунд {rnd.number}</b>")
+            lines.append(tr("draw.round", number=rnd.number))
             lines.extend(_match_lines(rnd))
             lines.append("")
     else:
-        lines.append(f"Раундов: {view.total_rounds}")
+        lines.append(tr("draw.rounds", total=view.total_rounds))
         lines.append("")
         first = view.rounds[0]
         lines.extend(_match_lines(first))
 
     builder = InlineKeyboardBuilder()
-    builder.row(*nav(("🎲 Пересдать", plain(Action.REROLL)), ("▶️ Поехали", show(Screen.ROUND))))
+    builder.row(
+        *nav((tr("draw.reroll"), plain(Action.REROLL)), (tr("draw.go"), show(Screen.ROUND)))
+    )
     return "\n".join(lines), builder.as_markup()
 
 
@@ -42,7 +44,7 @@ def _match_lines(rnd: RoundView) -> list[str]:
         left = " + ".join(esc(name) for name in match.team_a)
         right = " + ".join(esc(name) for name in match.team_b)
         score = f"  <b>{match.score_a}:{match.score_b}</b>" if match.played else ""
-        lines.append(f"Корт {match.court}: {left} — {right}{score}")
+        lines.append(tr("match.line", court=match.court, left=left, right=right, score=score))
     return lines
 
 
@@ -61,8 +63,8 @@ def round_screen(view: TournamentView) -> Rendered:
         return _plan_done_screen(view)
 
     lines = [
-        f"<b>Раунд {rnd.number} из {view.total_rounds}</b>",
-        f"<i>матч до {view.points_per_match} очков</i>",
+        tr("round.title", number=rnd.number, total=view.total_rounds),
+        tr("round.target", points=view.points_per_match),
         "",
         *_match_lines(rnd),
     ]
@@ -73,10 +75,10 @@ def round_screen(view: TournamentView) -> Rendered:
             continue
         builder.row(
             InlineKeyboardButton(
-                text=f"✍️ Счёт — корт {match.court}", callback_data=court(match.court)
+                text=tr("round.score", court=match.court), callback_data=court(match.court)
             )
         )
-    builder.row(*nav(("📊 Таблица", show(Screen.TABLE)), ("📈 График", show(Screen.CHART))))
+    builder.row(*nav((tr("nav.table"), show(Screen.TABLE)), (tr("nav.chart"), show(Screen.CHART))))
     return "\n".join(lines), builder.as_markup()
 
 
@@ -94,15 +96,17 @@ def _plan_done_screen(view: TournamentView) -> Rendered:
     """The fork at the end of a Mexicano: one more, or that is the evening."""
     leader = view.standings[0]
     lines = [
-        f"<b>Сыграно {view.total_rounds} из {view.total_rounds}</b>",
+        tr("round.plan_done", total=view.total_rounds),
         "",
-        f"Впереди <b>{esc(leader.name)}</b> — {leader.points_for}.",
-        "Играем ещё раунд или заканчиваем?",
+        tr("round.leader", name=esc(leader.name), points=leader.points_for),
+        tr("round.more_or_done"),
     ]
 
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text="➕ Ещё раунд", callback_data=plain(Action.EXTEND)))
-    builder.row(*nav(("📊 Таблица", show(Screen.TABLE)), ("🏁 Завершить", confirm(Action.FINISH))))
+    builder.row(InlineKeyboardButton(text=tr("round.extend"), callback_data=plain(Action.EXTEND)))
+    builder.row(
+        *nav((tr("nav.table"), show(Screen.TABLE)), (tr("nav.finish"), confirm(Action.FINISH)))
+    )
     return "\n".join(lines), builder.as_markup()
 
 
@@ -113,12 +117,12 @@ def winner_screen(view: TournamentView, rnd: RoundView, court_no: int) -> Render
     right = " + ".join(esc(name) for name in match.team_b)
 
     lines = [
-        f"<b>Корт {court_no}, раунд {rnd.number}</b>",
+        tr("score.court_round", court=court_no, number=rnd.number),
         "",
         f"{left}",
         f"{right}",
         "",
-        "Кто выиграл?",
+        tr("score.who_won"),
     ]
 
     builder = InlineKeyboardBuilder()
@@ -126,8 +130,8 @@ def winner_screen(view: TournamentView, rnd: RoundView, court_no: int) -> Render
         builder.row(InlineKeyboardButton(text=f"🏆 {' + '.join(team)}", callback_data=winner(side)))
     # An odd target cannot be split evenly, so a draw is arithmetically impossible.
     if view.points_per_match % 2 == 0:
-        builder.row(InlineKeyboardButton(text="🤝 Ничья", callback_data=winner("draw")))
-    builder.row(*nav(("← Назад", plain(Action.CANCEL))))
+        builder.row(InlineKeyboardButton(text=tr("score.draw"), callback_data=winner("draw")))
+    builder.row(*nav((tr("nav.back"), plain(Action.CANCEL))))
     return "\n".join(lines), builder.as_markup()
 
 
@@ -140,14 +144,14 @@ def points_screen(view: TournamentView, court_no: int) -> Rendered:
     lowest = target // 2 + 1
 
     lines = [
-        f"<b>Корт {court_no}</b>",
+        tr("score.court", court=court_no),
         "",
-        f"Сколько очков у победителей? Матч до {target}.",
+        tr("score.how_many", points=target),
     ]
 
     builder = InlineKeyboardBuilder()
     for value in range(lowest, target + 1):
         builder.button(text=str(value), callback_data=points(value))
     builder.adjust(4)
-    builder.row(*nav(("← Назад", plain(Action.CANCEL))))
+    builder.row(*nav((tr("nav.back"), plain(Action.CANCEL))))
     return "\n".join(lines), builder.as_markup()

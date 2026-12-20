@@ -19,8 +19,7 @@ from fastapi import APIRouter, Query, Response, status
 
 # Aliased: `Tournament` in this module means the wire schema, and the two would
 # otherwise shadow each other with the row losing.
-from padel_tour import repositories
-from padel_tour.db import Account, Base
+from padel_tour.db import Account
 from padel_tour.services import (
     active_tournament,
     get_tournament,
@@ -32,6 +31,7 @@ from padel_tour.services import (
     viewing,
 )
 from padel_tour.services.groups import get_group, get_player
+from padel_tour.services.health import database_state
 from padel_tour.services.permissions import Anonymous
 from padel_tour.services.stats import player_stats
 
@@ -83,45 +83,8 @@ async def health(session: Session) -> Health:
     forever, and a process that saw a gap keeps looking until the migration lands and it
     can stop.
     """
-    try:
-        await repositories.ping(session)
-    except Exception:  # any failure here means the same thing to a caller
-        return Health(status="degraded", database="unreachable")
-
-    missing = await _schema_gap(session)
-    if missing is None:
-        return Health(status="degraded", database="unreachable")
-    if missing:
-        # Named, because "degraded" sends somebody to the logs and this sends them to the
-        # migration that has not run.
-        return Health(status="degraded", database=f"schema behind code: {', '.join(missing)}")
-    return Health(status="ok", database="ok")
-
-
-#: Set once the schema has been seen to match, and never unset. See :func:`health`.
-_schema_verified = False
-
-
-async def _schema_gap(session: Session) -> list[str] | None:
-    """Columns the code maps and the database has not got. ``None`` if we could not look."""
-    global _schema_verified  # noqa: PLW0603 - one flag, one writer, and it only ever latches
-    if _schema_verified:
-        return []
-
-    try:
-        present = await repositories.present_columns(session)
-    except Exception:
-        return None
-
-    missing = sorted(
-        f"{table.name}.{column.name}"
-        for table in Base.metadata.sorted_tables
-        for column in table.columns
-        if (table.name, column.name) not in present
-    )
-    if not missing:
-        _schema_verified = True
-    return missing
+    database = await database_state(session)
+    return Health(status="ok" if database == "ok" else "degraded", database=database)
 
 
 @router.get("/groups")
