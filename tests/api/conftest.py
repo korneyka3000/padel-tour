@@ -11,9 +11,9 @@ from typing import TYPE_CHECKING
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from padel_tour.api import create_app, routes
+from padel_tour.api import create_app
 from padel_tour.engine import Format, PairingPattern, TournamentConfig
-from padel_tour.services import add_player, create_group, record_score, start_tournament
+from padel_tour.services import add_player, create_group, health, record_score, start_tournament
 from padel_tour.services.mail import InMemoryMailer
 
 if TYPE_CHECKING:
@@ -35,7 +35,7 @@ def _unverified_schema() -> None:
     Right for production, where a migration means a new process anyway; wrong for a suite
     where one test drops a column after another has already declared the schema fine.
     """
-    routes._schema_verified = False
+    health._schema_verified = False
 
 
 @pytest.fixture
