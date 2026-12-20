@@ -49,11 +49,11 @@ def webhook_secret() -> str:
 def _bot_and_dispatcher() -> tuple[Bot, Dispatcher]:
     """Built once per instance and reused, like the database pool."""
     from aiogram import Bot, Dispatcher  # noqa: PLC0415 - see the module docstring
-    from aiogram.client.default import DefaultBotProperties  # noqa: PLC0415
-    from aiogram.enums import ParseMode  # noqa: PLC0415
+    from aiogram.client.default import DefaultBotProperties  # noqa: PLC0415 - see the module docstring
+    from aiogram.enums import ParseMode  # noqa: PLC0415 - see the module docstring
 
-    from padel_tour.bot.handlers import router as bot_router  # noqa: PLC0415
-    from padel_tour.bot.middleware import SessionMiddleware  # noqa: PLC0415
+    from padel_tour.bot.handlers import router as bot_router  # noqa: PLC0415 - see the module docstring
+    from padel_tour.bot.middleware import SessionMiddleware  # noqa: PLC0415 - see the module docstring
 
     config = load_config()
     bot = Bot(token=config.token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))

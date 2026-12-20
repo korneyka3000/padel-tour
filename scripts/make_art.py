@@ -152,4 +152,4 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     icon()
     card()
-    print(f"wrote {OUT / 'apple-touch-icon.png'} and {OUT / 'og.png'}")  # noqa: T201
+    print(f"wrote {OUT / 'apple-touch-icon.png'} and {OUT / 'og.png'}")

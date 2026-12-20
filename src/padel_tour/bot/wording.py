@@ -34,9 +34,9 @@ def plural(count: int, one: str, few: str, many: str) -> str:
     """Russian noun agreement: 1 игрок, 2 игрока, 5 игроков, and the teens exception."""
     last_two = count % 100
     last = count % 10
-    if last == 1 and last_two != 11:  # noqa: PLR2004
+    if last == 1 and last_two != 11:  # noqa: PLR2004 - the rule is in the numbers
         return one
-    if 2 <= last <= 4 and not 12 <= last_two <= 14:  # noqa: PLR2004
+    if 2 <= last <= 4 and not 12 <= last_two <= 14:  # noqa: PLR2004 - the rule is in the numbers
         return few
     return many
 

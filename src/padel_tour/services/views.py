@@ -22,8 +22,8 @@ from __future__ import annotations
 # ruff would move these into a type-checking block, and they cannot go there: Pydantic
 # resolves annotations when the class is built, and a name it cannot see turns into
 # "PlayerView is not fully defined" at the first call rather than at import.
-import uuid  # noqa: TC003
-from datetime import datetime  # noqa: TC003
+import uuid  # noqa: TC003 - see above
+from datetime import datetime  # noqa: TC003 - see above
 
 from pydantic import BaseModel, ConfigDict, Field, InstanceOf, computed_field
 

@@ -35,7 +35,7 @@ class SessionMiddleware(BaseMiddleware):
         handler: Callable[[TelegramObject, dict[str, Any]], Awaitable[Any]],
         event: TelegramObject,
         data: dict[str, Any],
-    ) -> Any:  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401 - aiogram's contract, see above
         async with self._factory() as session:
             data["session"] = session
             try:

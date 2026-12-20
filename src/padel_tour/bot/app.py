@@ -15,7 +15,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import secrets
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 from aiogram import Bot, Dispatcher
@@ -32,6 +32,9 @@ from padel_tour.db import (
 from .config import MissingTokenError, load_config
 from .handlers import router
 from .middleware import SessionMiddleware
+
+if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncEngine
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +66,7 @@ def make_bot(token: str) -> Bot:
     return Bot(token=token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 
 
-async def _open_database() -> object:
+async def _open_database() -> AsyncEngine:
     return create_engine(database_url())
 
 
@@ -73,7 +76,7 @@ async def _poll() -> None:
 
     bot = make_bot(config.token)
     dispatcher = Dispatcher()
-    dispatcher.update.middleware(SessionMiddleware(create_session_factory(engine)))  # ty: ignore[invalid-argument-type]
+    dispatcher.update.middleware(SessionMiddleware(create_session_factory(engine)))
     dispatcher.include_router(router)
 
     try:
@@ -86,7 +89,7 @@ async def _poll() -> None:
         await dispatcher.start_polling(bot)
     finally:
         await bot.session.close()
-        await engine.dispose()  # ty: ignore[missing-attribute]
+        await engine.dispose()
 
 
 @cli.command()
@@ -131,7 +134,7 @@ def set_webhook(
     try:
         asyncio.run(run())
     except MissingTokenError as exc:
-        logger.error("%s", exc)  # noqa: TRY400
+        logger.error("%s", exc)  # noqa: TRY400 - a config mistake, not a crash to trace
         raise typer.Exit(1) from None
 
     typer.echo(f"Webhook set to {url}")
@@ -160,7 +163,7 @@ def webhook_info() -> None:
     try:
         asyncio.run(run())
     except MissingTokenError as exc:
-        logger.error("%s", exc)  # noqa: TRY400
+        logger.error("%s", exc)  # noqa: TRY400 - a config mistake, not a crash to trace
         raise typer.Exit(1) from None
 
 
@@ -180,7 +183,7 @@ def drop_webhook() -> None:
     try:
         asyncio.run(run())
     except MissingTokenError as exc:
-        logger.error("%s", exc)  # noqa: TRY400
+        logger.error("%s", exc)  # noqa: TRY400 - a config mistake, not a crash to trace
         raise typer.Exit(1) from None
     typer.echo("Webhook removed; polling will work again.")
 

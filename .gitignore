@@ -22,3 +22,5 @@ web/dist/
 web/*.tsbuildinfo
 .vercel
 .env*
+coverage.xml
+.coverage

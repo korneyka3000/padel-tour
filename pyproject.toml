@@ -60,6 +60,10 @@ dev = [
     "pytest-asyncio>=1.5",
     "httpx>=0.29",
     "testcontainers[postgres]>=4.9",
+    # Layer contracts, coverage of the lines a PR changes: see Р-048.
+    "import-linter>=2.18",
+    "pytest-cov>=7.1",
+    "diff-cover>=12.0",
 ]
 
 [tool.pytest.ini_options]
@@ -95,6 +99,7 @@ select = [
     "LOG",   # logging misuse
     "N",     # naming
     "PERF",  # obvious inefficiencies
+    "PGH",   # a suppression names the rule it suppresses
     "PIE",
     "PL",    # pylint
     "PT",    # pytest style
@@ -146,6 +151,8 @@ ignore = [
 "src/padel_tour/cli.py" = ["S311"]
 # Load-test tools: they print a report, pick random scores and status codes are the data.
 "scripts/load/*" = ["S311", "T201", "PLR2004"]
+# One-off tools run by hand: printing what they did is their whole interface.
+"scripts/*.py" = ["T201"]
 "tests/**" = [
     "S101",    # asserts are the point of a test
     "S311",    # see above
@@ -169,3 +176,60 @@ include = ["src", "tests"]
 [tool.ty.rules]
 # The engine is fully annotated; keep it that way.
 possibly-unresolved-reference = "error"
+# A suppression that no longer suppresses anything is noise that hides the ones that do.
+unused-ignore-comment = "error"
+
+[tool.ty.terminal]
+# A warning is a finding, not a suggestion. Nothing reaches main with one.
+error-on-warning = true
+
+[tool.coverage.run]
+source = ["padel_tour"]
+branch = true
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]
+
+# Layers, checked on the import graph (CLAUDE.md, "Where code goes"). tests/test_layering.py
+# still guards third-party packages at runtime; these contracts guard our own modules.
+[tool.importlinter]
+root_package = "padel_tour"
+
+[[tool.importlinter.contracts]]
+name = "Layers point inward"
+type = "layers"
+layers = [
+    "padel_tour.api | padel_tour.bot | padel_tour.cli",
+    "padel_tour.services",
+    "padel_tour.repositories",
+    "padel_tour.db",
+    "padel_tour.engine",
+    "padel_tour.faults",
+]
+ignored_imports = [
+    # The Telegram webhook is served by the API: it feeds updates to the bot's router.
+    "padel_tour.api.telegram -> padel_tour.bot.config",
+    "padel_tour.api.telegram -> padel_tour.bot.handlers",
+    "padel_tour.api.telegram -> padel_tour.bot.middleware",
+]
+
+[[tool.importlinter.contracts]]
+name = "Interfaces reach the database only through services"
+type = "forbidden"
+source_modules = ["padel_tour.api", "padel_tour.bot", "padel_tour.cli"]
+forbidden_modules = ["padel_tour.repositories"]
+# Going through a service is the point; only a direct import is a leak.
+allow_indirect_imports = true
+# Existing leaks, to be moved behind services while splitting these modules. The list only
+# shrinks: an entry that no longer matches an import fails the check.
+ignored_imports = [
+    "padel_tour.api.routes -> padel_tour.repositories",
+    "padel_tour.api.admin -> padel_tour.repositories",
+    "padel_tour.bot.screen_store -> padel_tour.repositories",
+]
+
+[[tool.importlinter.contracts]]
+name = "The engine knows nothing of settings"
+type = "forbidden"
+source_modules = ["padel_tour.engine"]
+forbidden_modules = ["padel_tour.settings"]

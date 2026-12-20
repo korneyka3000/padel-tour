@@ -37,8 +37,20 @@ jobs:
       - name: Types
         run: uv run ty check
 
+      - name: Layers
+        run: uv run lint-imports
+
       - name: Tests
-        run: uv run pytest
+        run: uv run pytest --cov --cov-report=xml --cov-report=term:skip-covered
+
+      # Coverage of the lines this PR adds or changes, not of the whole tree: an overall
+      # percentage either means nothing or makes every PR pay for old code.
+      - name: Coverage of changed lines
+        if: github.event_name == 'pull_request'
+        run: >
+          uv run diff-cover coverage.xml
+          --compare-branch=origin/${{ github.base_ref }}
+          --fail-under=90
 
   web:
     runs-on: ubuntu-latest
