@@ -32,6 +32,7 @@ from padel_tour.db import (
 from .config import MissingTokenError, load_config
 from .handlers import router
 from .middleware import SessionMiddleware
+from .wording import tr
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncEngine
@@ -50,13 +51,8 @@ cli = typer.Typer(
 #: Only a menu — an unlisted command still reaches its handler — but a command nobody can
 #: discover is a command nobody uses, and /login was exactly that.
 COMMANDS = [
-    BotCommand(command="start", description="Начать и показать текущий экран"),
-    BotCommand(command="help", description="Что это и как играть"),
-    BotCommand(command="add", description="Добавить игроков: /add Аня, Боря"),
-    BotCommand(command="rename", description="Переименовать: /rename Аня = Анна"),
-    BotCommand(command="tournament", description="Показать экран турнира заново"),
-    BotCommand(command="login", description="Ссылка для входа на сайт (в личке)"),
-    BotCommand(command="feedback", description="Написать нам: идея, ошибка, пожелание"),
+    BotCommand(command=name, description=tr(f"command.{name}"))
+    for name in ("start", "help", "add", "rename", "tournament", "login", "feedback")
 ]
 
 #: Length of a generated webhook secret, in bytes before hex encoding.

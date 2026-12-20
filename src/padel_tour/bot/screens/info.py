@@ -9,7 +9,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from padel_tour.bot.callbacks import Screen, show
 from padel_tour.bot.screens.base import MEDALS, PODIUM, Rendered, esc, nav
-from padel_tour.bot.wording import FORMAT_LABEL, plural
+from padel_tour.bot.wording import format_label, noun, tr
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -25,28 +25,9 @@ def help_screen(site: str) -> Rendered:
     formats and the rules behind the table live on the site, where there is room and where
     somebody reading them is sitting down.
     """
-    lines = [
-        "<b>Padel Tour</b> — турниры прямо в чате.",
-        "",
-        "Добавьте бота в чат вашей компании, соберите состав, и он сам разложит,",
-        "кто с кем играет каждый раунд, посчитает очки и покажет таблицу.",
-        "",
-        "<b>С чего начать</b>",
-        "1. <code>/add Аня, Боря, Вика</code> — соберите состав",
-        "2. «🎾 Новый турнир» — выберите, кто сегодня играет, и формат",
-        "3. После каждого матча жмите счёт — таблица пересчитается сама",
-        "",
-        "<b>Команды</b>",
-        "· <code>/add</code> — добавить игроков",
-        "· <code>/rename Аня = Анна</code> — исправить имя",
-        "· <code>/tournament</code> — показать турнир заново",
-        "· <code>/login</code> — ссылка на сайт (только в личке)",
-        "· <code>/feedback текст</code> — написать нам, чего не хватает",
-        "",
-        "Чем американо отличается от мексикано и как считается таблица — в руководстве.",
-    ]
+    lines = [tr("help.body")]
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text="📖 Руководство", url=f"{site}/guide"))
+    builder.row(InlineKeyboardButton(text=tr("help.guide"), url=f"{site}/guide"))
     return "\n".join(lines), builder.as_markup()
 
 
@@ -57,14 +38,14 @@ def history_screen(entries: Sequence[TournamentSummary]) -> Rendered:
     people into a record of one. The podium goes in, and the rest are counted rather than
     reduced to a number with no faces attached.
     """
-    lines = ["<b>Прошедшие турниры</b>", ""]
+    lines = [tr("history.title"), ""]
     if not entries:
-        lines.append("Пока ни одного.")
+        lines.append(tr("history.empty"))
 
     for entry in entries:
         when = entry.created_at.strftime("%d.%m")
-        status = " <i>(идёт)</i>" if not entry.finished else ""
-        lines.append(f"<b>{when}</b> · {FORMAT_LABEL[entry.format]}{status}")
+        status = tr("history.running") if not entry.finished else ""
+        lines.append(f"<b>{when}</b> · {format_label(entry.format)}{status}")
 
         podium = entry.placings[:PODIUM]
         if podium:
@@ -74,11 +55,11 @@ def history_screen(entries: Sequence[TournamentSummary]) -> Rendered:
             )
             rest = entry.player_count - len(podium)
             if rest > 0:
-                lines.append(f"  <i>и ещё {rest} {plural(rest, 'игрок', 'игрока', 'игроков')}</i>")
+                lines.append(tr("history.rest", count=rest, players=noun("player", rest)))
         else:
-            lines.append("  <i>ещё не сыграно ни одного раунда</i>")
+            lines.append(tr("history.unplayed"))
         lines.append("")
 
     builder = InlineKeyboardBuilder()
-    builder.row(*nav(("🏠 В начало", show(Screen.HOME))))
+    builder.row(*nav((tr("nav.home"), show(Screen.HOME))))
     return "\n".join(lines), builder.as_markup()

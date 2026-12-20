@@ -12,7 +12,7 @@ from aiogram.types import BufferedInputFile, CallbackQuery, Message
 from padel_tour.bot import chart, podium, screens
 from padel_tour.bot.callbacks import Action, Callback, Screen, parse_number
 from padel_tour.bot.screen_store import hide_chart, show_chart
-from padel_tour.bot.wording import say
+from padel_tour.bot.wording import say, tr
 from padel_tour.engine import PadelEngineError
 from padel_tour.services import (
     ServiceError,
@@ -213,7 +213,7 @@ async def _lifecycle_action(
             active = await require_active(session, group_id)
             view = await extend_tournament(session, active.id, actor=actor)
             view = await advance_round(session, view.id, actor=actor)
-            return screens.round_screen(view), view.id, "Ещё раунд"
+            return screens.round_screen(view), view.id, tr("note.extended")
     return None
 
 
@@ -237,7 +237,7 @@ async def _celebrate(
         await bot.send_photo(
             chat_id=chat_id,
             photo=BufferedInputFile(card, filename="podium.png"),
-            caption=f"🏆 <b>{screens.esc(view.standings[0].name)}</b> берёт турнир",
+            caption=tr("podium.caption", name=screens.esc(view.standings[0].name)),
         )
     except TelegramBadRequest:
         logger.info("could not post the final card to %s", chat_id)
@@ -264,7 +264,7 @@ async def _chart(
 
     png = chart.render(view)
     if png is None:
-        await query.answer("Сыграйте раунд — тогда будет что показать", show_alert=True)
+        await query.answer(tr("chart.nothing"), show_alert=True)
         return
 
     await query.answer()

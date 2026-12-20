@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 from PIL import Image, ImageDraw
 
 from .paint import COURT, COURT_LIT, GLASS, INK, INK_DIM, NIGHT, SIGN, WIDTH, as_png, font
-from .wording import FORMAT_LABEL, plural
+from .wording import format_label, noun, tr
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -72,12 +72,15 @@ def _title(draw: ImageDraw.ImageDraw, view: TournamentView) -> None:
     the card about one person, which is the thing the podium is there to avoid.
     """
     draw.text(
-        (WIDTH // 2, TITLE_TOP), "ТУРНИР ЗАВЕРШЁН", font=font(34, "Bold"), fill=GLASS, anchor="mm"
+        (WIDTH // 2, TITLE_TOP), tr("podium.title"), font=font(34, "Bold"), fill=GLASS, anchor="mm"
     )
     people = len(view.standings)
-    subtitle = (
-        f"{FORMAT_LABEL[view.format]} · {people} {plural(people, 'игрок', 'игрока', 'игроков')}"
-        f" · до {view.points_per_match}"
+    subtitle = tr(
+        "podium.subtitle",
+        format=format_label(view.format),
+        count=people,
+        players=noun("player", people),
+        points=view.points_per_match,
     )
     draw.text(
         (WIDTH // 2, TITLE_TOP + 44), subtitle, font=font(26, "Medium"), fill=INK_DIM, anchor="mm"

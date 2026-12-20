@@ -9,6 +9,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from padel_tour.bot.callbacks import Action, Screen, confirm, plain, show
 from padel_tour.bot.screens.base import MEDALS, PODIUM, Rendered, esc, nav
+from padel_tour.bot.wording import tr
 from padel_tour.settings import mini_app_url
 
 if TYPE_CHECKING:
@@ -47,7 +48,8 @@ def _standing_lines(view: TournamentView) -> list[str]:
 
 def _table_header() -> str:
     """Column names, in the same monospaced grid as the rows underneath them."""
-    return f"<code>{'':>2}  {'игрок':<{NAME_WIDTH}} {'очки':>4} {'разн':>5}</code>"
+    player, points, diff = tr("table.player"), tr("table.points"), tr("table.diff")
+    return f"<code>{'':>2}  {player:<{NAME_WIDTH}} {points:>4} {diff:>5}</code>"
 
 
 def table_screen(view: TournamentView) -> Rendered:
@@ -57,15 +59,17 @@ def table_screen(view: TournamentView) -> Rendered:
 
     played = sum(1 for rnd in view.rounds if rnd.complete)
     lines = [
-        f"<b>Таблица</b> · сыграно {played} из {view.total_rounds}",
+        tr("table.title", played=played, total=view.total_rounds),
         "",
         _table_header(),
         *_standing_lines(view),
     ]
 
     builder = InlineKeyboardBuilder()
-    builder.row(*nav(("🎾 К раунду", show(Screen.ROUND)), ("📈 График", show(Screen.CHART))))
-    builder.row(*nav(("🏁 Завершить", confirm(Action.FINISH))))
+    builder.row(
+        *nav((tr("nav.to_round"), show(Screen.ROUND)), (tr("nav.chart"), show(Screen.CHART)))
+    )
+    builder.row(*nav((tr("nav.finish"), confirm(Action.FINISH))))
     return "\n".join(lines), builder.as_markup()
 
 
@@ -77,11 +81,11 @@ def finish_screen(view: TournamentView) -> Rendered:
     everybody else is still listed — seven of the eight also turned up.
     """
     table = view.standings
-    lines = ["🏆 <b>Турнир завершён</b>", ""]
+    lines = [tr("finish.title"), ""]
 
     if table:
         champion = table[0]
-        lines.append(f"Победитель — <b>{esc(champion.name)}</b>, {champion.points_for} очков")
+        lines.append(tr("finish.winner", name=esc(champion.name), points=champion.points_for))
         lines.append("")
 
     lines.append(_table_header())
@@ -90,11 +94,13 @@ def finish_screen(view: TournamentView) -> Rendered:
     if len(table) > PODIUM:
         # The people who did not make the podium are the reason there was a tournament.
         lines.append("")
-        lines.append(f"<i>Сыграли все {len(table)}. Спасибо каждому.</i>")
+        lines.append(tr("finish.thanks", count=len(table)))
 
     builder = InlineKeyboardBuilder()
-    builder.row(*nav(("📈 График", show(Screen.CHART)), ("📜 История", show(Screen.HISTORY))))
-    builder.row(*nav(("🏠 В начало", show(Screen.HOME))))
+    builder.row(
+        *nav((tr("nav.chart"), show(Screen.CHART)), (tr("nav.history"), show(Screen.HISTORY)))
+    )
+    builder.row(*nav((tr("nav.home"), show(Screen.HOME))))
     return "\n".join(lines), builder.as_markup()
 
 
@@ -102,12 +108,14 @@ def confirm_finish(view: TournamentView) -> Rendered:
     """Ending a tournament early is fine, but it should not happen by a stray tap."""
     played = sum(1 for rnd in view.rounds if rnd.complete)
     lines = [
-        "<b>Завершить турнир?</b>",
+        tr("finish.confirm_title"),
         "",
-        f"Сыграно {played} из {view.total_rounds}. Таблица останется как есть.",
+        tr("finish.confirm_body", played=played, total=view.total_rounds),
     ]
     builder = InlineKeyboardBuilder()
-    builder.row(*nav(("🏁 Да, завершить", plain(Action.FINISH)), ("← Нет", show(Screen.TABLE))))
+    builder.row(
+        *nav((tr("finish.yes"), plain(Action.FINISH)), (tr("finish.no"), show(Screen.TABLE)))
+    )
     return "\n".join(lines), builder.as_markup()
 
 
@@ -120,16 +128,20 @@ def chart_caption(view: TournamentView) -> Rendered:
     points at the full table, which is one button away.
     """
     medals = {1: "🥇", 2: "🥈", 3: "🥉"}
-    lines = ["<b>Ход турнира</b>", "", "Места по раундам.", ""]
+    lines = [tr("chart.title"), "", tr("chart.subtitle"), ""]
     lines.extend(
         f"{medals.get(row.rank, row.rank)} {esc(row.name)} — {row.points_for}"
         for row in view.standings[:PODIUM]
     )
 
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text="📊 Открыть график", url=mini_app_url(f"t_{view.id}")))
+    builder.row(InlineKeyboardButton(text=tr("chart.open"), url=mini_app_url(f"t_{view.id}")))
     if view.finished:
-        builder.row(*nav(("📊 Таблица", show(Screen.TABLE)), ("🏠 В начало", show(Screen.HOME))))
+        builder.row(
+            *nav((tr("nav.table"), show(Screen.TABLE)), (tr("nav.home"), show(Screen.HOME)))
+        )
     else:
-        builder.row(*nav(("🎾 К раунду", show(Screen.ROUND)), ("📊 Таблица", show(Screen.TABLE))))
+        builder.row(
+            *nav((tr("nav.to_round"), show(Screen.ROUND)), (tr("nav.table"), show(Screen.TABLE)))
+        )
     return "\n".join(lines), builder.as_markup()
