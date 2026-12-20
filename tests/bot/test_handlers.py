@@ -146,10 +146,10 @@ async def press(
     assert parsed is not None
 
     chat_id = CHAT_ID
-    group_id = await handlers._group_for(session, chat_id, "Вторничный падел")
-    actor = await handlers._account_for(session, user_id)
+    group_id = await handlers.group_for(session, chat_id, "Вторничный падел")
+    actor = await handlers.account_for(session, user_id)
     try:
-        rendered, tournament_id, note = await handlers._dispatch(
+        rendered, tournament_id, note = await handlers.dispatch(
             session, parsed, chat_id, group_id, actor
         )
     except CodedError as exc:
@@ -160,7 +160,7 @@ async def press(
 
     await query.answer(note or None)
     if rendered is not None:
-        await handlers._paint(
+        await handlers.paint(
             # FakeBot is a stand-in: it implements the two calls the painter makes and
             # nothing else, which is the point of using one.
             cast("Bot", bot),
@@ -177,7 +177,7 @@ async def press(
 def _clean_drafts() -> None:
     """Drafts are module-level state; one test must not leak into the next."""
     handlers.drafts.clear(CHAT_ID)
-    handlers._pending_score.clear()
+    handlers.pending_score.clear()
 
 
 @pytest.fixture
@@ -641,7 +641,7 @@ async def test_saying_which_player_you_are_makes_a_history_yours(
 
     await press(session, bot, Callback(Action.CLAIM, roster[0].id.hex).pack())
 
-    actor = await handlers._account_for(session, ORGANISER)
+    actor = await handlers.account_for(session, ORGANISER)
     mine = await player_for_account(session, group_id, actor)
     assert mine is not None
     assert mine.name == roster[0].name
@@ -661,7 +661,7 @@ async def test_a_player_somebody_else_holds_cannot_be_taken(
     )
 
     assert refused.answers[-1].alert
-    actor = await handlers._account_for(session, ORGANISER)
+    actor = await handlers.account_for(session, ORGANISER)
     mine = await player_for_account(session, group_id, actor)
     assert mine is not None
     assert mine.name == roster[0].name
@@ -675,7 +675,7 @@ async def test_nobody_plays_as_two_people_in_one_group(session: AsyncSession, bo
     refused = await press(session, bot, Callback(Action.CLAIM, roster[1].id.hex).pack())
 
     assert refused.answers[-1].alert
-    actor = await handlers._account_for(session, ORGANISER)
+    actor = await handlers.account_for(session, ORGANISER)
     mine = await player_for_account(session, group_id, actor)
     assert mine is not None
     assert mine.name == roster[0].name
@@ -689,7 +689,7 @@ async def test_a_mistap_can_be_undone(session: AsyncSession, bot: FakeBot) -> No
 
     await press(session, bot, Callback(Action.RELEASE, roster[0].id.hex).pack())
 
-    actor = await handlers._account_for(session, ORGANISER)
+    actor = await handlers.account_for(session, ORGANISER)
     assert await player_for_account(session, group_id, actor) is None
     assert "это я" in bot.edited[-1].buttons
 
@@ -706,5 +706,5 @@ async def test_you_cannot_release_somebody_you_do_not_hold(
     )
 
     assert refused.answers[-1].alert
-    actor = await handlers._account_for(session, ORGANISER)
+    actor = await handlers.account_for(session, ORGANISER)
     assert await player_for_account(session, group_id, actor) is not None

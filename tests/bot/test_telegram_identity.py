@@ -20,6 +20,7 @@ from padel_tour.services import (
     create_group,
     create_invite,
     ensure_identity,
+    group_for_link,
     list_feedback,
     redeem_magic_link,
 )
@@ -85,7 +86,7 @@ async def send(session: AsyncSession, message: FakeStartMessage) -> FakeStartMes
 
 async def test_an_unfamiliar_telegram_id_mints_an_account(session: AsyncSession) -> None:
     """No sign-up step: the bot already knows it is talking to a stable person."""
-    account = await handlers._account_for(session, ANYA_TELEGRAM)
+    account = await handlers.account_for(session, ANYA_TELEGRAM)
 
     assert account.id is not None
     found = await account_for_identity(session, PROVIDER_TELEGRAM, str(ANYA_TELEGRAM))
@@ -94,8 +95,8 @@ async def test_an_unfamiliar_telegram_id_mints_an_account(session: AsyncSession)
 
 
 async def test_a_familiar_telegram_id_is_the_same_person(session: AsyncSession) -> None:
-    first = await handlers._account_for(session, ANYA_TELEGRAM)
-    second = await handlers._account_for(session, ANYA_TELEGRAM)
+    first = await handlers.account_for(session, ANYA_TELEGRAM)
+    second = await handlers.account_for(session, ANYA_TELEGRAM)
     assert first.id == second.id
 
 
@@ -111,7 +112,7 @@ async def test_a_deep_link_claims_the_player_it_names(session: AsyncSession) -> 
     message = await send(session, start(token))
 
     assert "Аня" in message.replies[-1]
-    account = await handlers._account_for(session, ANYA_TELEGRAM)
+    account = await handlers.account_for(session, ANYA_TELEGRAM)
     claimed = await session.get(Player, anya.id)
     assert claimed is not None
     assert claimed.account_id == account.id
@@ -215,7 +216,7 @@ def feedback(text: str, *, chat_type: str = "group") -> FakeStartMessage:
 @pytest.fixture
 def notifier(monkeypatch: pytest.MonkeyPatch) -> InMemoryNotifier:
     remembered = InMemoryNotifier()
-    monkeypatch.setattr(handlers, "notifier_from_env", lambda: remembered)
+    monkeypatch.setattr(handlers.commands, "notifier_from_env", lambda: remembered)
     return remembered
 
 
@@ -263,7 +264,7 @@ async def test_too_much_feedback_is_answered_in_words(
 
 
 async def test_a_tagged_start_tags_the_group_it_creates(session: AsyncSession) -> None:
-    group_id = await handlers._group_for(session, CHAT_ID, "Вторничный падел", source="podium")
+    group_id = await handlers.group_for(session, CHAT_ID, "Вторничный падел", source="podium")
 
     row = await session.get(Group, group_id)
     assert row is not None
@@ -271,8 +272,8 @@ async def test_a_tagged_start_tags_the_group_it_creates(session: AsyncSession) -
 
 
 async def test_a_tag_never_rewrites_where_a_group_came_from(session: AsyncSession) -> None:
-    first = await handlers._group_for(session, CHAT_ID, "Вторничный падел", source="podium")
-    again = await handlers._group_for(session, CHAT_ID, "Вторничный падел", source="ads")
+    first = await handlers.group_for(session, CHAT_ID, "Вторничный падел", source="podium")
+    again = await handlers.group_for(session, CHAT_ID, "Вторничный падел", source="ads")
 
     assert again == first
     row = await session.get(Group, first)
@@ -291,12 +292,12 @@ async def test_a_tag_is_not_mistaken_for_an_invitation(session: AsyncSession) ->
 
     message = start("src_podium")
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(handlers, "_paint", paint)
+        patch.setattr(handlers.commands, "paint", paint)
         with pytest.raises(PaintedError):
             await send(session, message)
 
     assert message.replies == []
-    group = await handlers.group_for_link(session, PROVIDER_TELEGRAM, str(CHAT_ID))
+    group = await group_for_link(session, PROVIDER_TELEGRAM, str(CHAT_ID))
     assert group is not None
     row = await session.get(Group, group.id)
     assert row is not None
