@@ -31,7 +31,11 @@ def loaded() -> tuple[ExecutableOption, ...]:
 
 
 async def tournament_by_id(
-    session: AsyncSession, tournament_id: uuid.UUID, *, fresh: bool = False
+    session: AsyncSession,
+    tournament_id: uuid.UUID,
+    *,
+    fresh: bool = False,
+    for_update: bool = False,
 ) -> Tournament | None:
     """One tournament, loaded whole.
 
@@ -39,9 +43,23 @@ async def tournament_by_id(
     a Mexicano round created in this transaction, or the entries a reroll rebuilt, have
     nothing loaded behind them, and reaching through to a player's name would be the lazy
     load that ``raise_on_sql`` forbids.
+
+    ``for_update`` takes the tournament's row lock before anything is read, so writers to
+    one tournament queue up instead of each deciding against a copy the other is about to
+    make stale. Every write here is read-modify-write through the engine; without the lock,
+    two phones scoring the same court both succeed and the first score silently vanishes,
+    and two presses of "next round" collide on the unique round number as a 500.
+
+    Only the tournament row is locked — the eager loads that follow are separate SELECTs
+    and need none: holding the parent row is enough, because nothing writes rounds or
+    matches without going through it. They run after the lock is granted, so under READ
+    COMMITTED they see whatever the previous writer committed. Implies ``fresh``: a row the
+    session already holds may predate that commit.
     """
     query = select(Tournament).where(Tournament.id == tournament_id).options(*loaded())
-    if fresh:
+    if for_update:
+        query = query.with_for_update(of=Tournament)
+    if fresh or for_update:
         query = query.execution_options(populate_existing=True)
     return await session.scalar(query)
 

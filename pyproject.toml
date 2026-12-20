@@ -144,6 +144,8 @@ ignore = [
 # tokens, invite links) lives outside these paths and stays checked.
 "src/padel_tour/engine/*" = ["S311"]
 "src/padel_tour/cli.py" = ["S311"]
+# Load-test tools: they print a report, pick random scores and status codes are the data.
+"scripts/load/*" = ["S311", "T201", "PLR2004"]
 "tests/**" = [
     "S101",    # asserts are the point of a test
     "S311",    # see above
