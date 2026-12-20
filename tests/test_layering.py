@@ -74,3 +74,12 @@ def test_the_bot_package_does_not_import_its_command_line() -> None:
         "padel_tour.bot must not import its CLI module; anything reading the bot's config "
         "would then need typer"
     )
+
+
+def test_the_api_starts_without_telegram() -> None:
+    """aiogram is most of a cold start; only the webhook needs it, and loads it itself."""
+    loaded = imported_modules("padel_tour.api.app")
+    assert "aiogram" not in loaded, (
+        "importing the API pulled in aiogram; every cold start of every page then pays for "
+        "building its types — import it inside the webhook instead"
+    )
