@@ -158,6 +158,11 @@ ignore = [
     "SLF001",  # tests may reach into internals
 ]
 
+[tool.ruff.lint.flake8-type-checking]
+# SQLAlchemy resolves `Mapped[...]` annotations when it maps a model, so names used only in
+# a model's annotations are still needed at runtime.
+runtime-evaluated-base-classes = ["padel_tour.db.models.base.Base"]
+
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "parents"
 

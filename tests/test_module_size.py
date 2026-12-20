@@ -21,7 +21,6 @@ LIMITS = {ROOT / "src": 300, ROOT / "tests": 500}
 #: (docs/superpowers/specs/2026-12-20-coding-rules-design.md).
 GRANDFATHERED = frozenset(
     {
-        "src/padel_tour/db/models.py",
         "src/padel_tour/services/admin.py",
         "src/padel_tour/services/views.py",
         "tests/bot/test_handlers.py",
