@@ -19,15 +19,15 @@ second serialisation method would be a second opinion about the same question.
 
 from __future__ import annotations
 
-# ruff would move these into a type-checking block, and they cannot go there: Pydantic
-# resolves annotations when the class is built, and a name it cannot see turns into
-# "PlayerView is not fully defined" at the first call rather than at import.
-import uuid  # noqa: TC003 - see above
-from datetime import datetime  # noqa: TC003 - see above
+# Runtime imports on purpose: Pydantic resolves annotations when the class is built, and a
+# name it cannot see turns into "PlayerView is not fully defined" at the first call rather
+# than at import. `runtime-evaluated-base-classes` in pyproject.toml tells ruff so.
+import uuid
+from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, InstanceOf, computed_field
 
-from padel_tour.engine import (  # noqa: TC001 - see above
+from padel_tour.engine import (
     Format,
     PairingPattern,
     TournamentState,

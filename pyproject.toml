@@ -159,9 +159,14 @@ ignore = [
 ]
 
 [tool.ruff.lint.flake8-type-checking]
-# SQLAlchemy resolves `Mapped[...]` annotations when it maps a model, so names used only in
-# a model's annotations are still needed at runtime.
-runtime-evaluated-base-classes = ["padel_tour.db.models.base.Base"]
+# SQLAlchemy and Pydantic both resolve annotations at runtime (when a model is mapped or
+# built), so names used only in a model's annotations are still needed at runtime. Ruff
+# follows bases only within one file, hence the project's own bases are listed too.
+runtime-evaluated-base-classes = [
+    "padel_tour.db.models.base.Base",
+    "pydantic.BaseModel",
+    "padel_tour.services.views.View",
+]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "parents"

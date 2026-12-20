@@ -7,7 +7,7 @@ Telegram (``services.notify``).
 
 from __future__ import annotations
 
-import uuid  # noqa: TC003 - Pydantic resolves annotations when the class is built
+import uuid
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
