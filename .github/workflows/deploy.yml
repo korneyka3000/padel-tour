@@ -34,7 +34,7 @@ jobs:
     environment: production
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
@@ -50,7 +50,7 @@ jobs:
 
       - name: Install uv
         if: steps.armed.outputs.ready == 'true'
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
