@@ -10,13 +10,17 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from padel_tour.bot.callbacks import Action, Screen, confirm, plain, show
 from padel_tour.bot.screens.base import MEDALS, PODIUM, Rendered, esc, nav
 from padel_tour.bot.wording import tr
-from padel_tour.settings import mini_app_url
+from padel_tour.settings import base_url, invite_url, mini_app_url
 
 if TYPE_CHECKING:
     from padel_tour.services import TournamentView
 
 #: Longest name the table shows in full. Wider and the columns stop fitting a phone.
 NAME_WIDTH = 11
+
+#: Tags on the links the ending carries, so the admin funnel can count what each brings in.
+PODIUM_SOURCE = "podium"
+RESULTS_SOURCE = "results"
 
 
 def _standing_lines(view: TournamentView) -> list[str]:
@@ -101,6 +105,9 @@ def finish_screen(view: TournamentView) -> Rendered:
         *nav((tr("nav.chart"), show(Screen.CHART)), (tr("nav.history"), show(Screen.HISTORY)))
     )
     builder.row(*nav((tr("nav.home"), show(Screen.HOME))))
+    # The people who just played are the likeliest to run one for another crowd. Tagged
+    # apart from the card, so the funnel can tell the two channels apart.
+    builder.row(InlineKeyboardButton(text=tr("podium.invite"), url=invite_url(RESULTS_SOURCE)))
     return "\n".join(lines), builder.as_markup()
 
 
@@ -145,3 +152,21 @@ def chart_caption(view: TournamentView) -> Rendered:
             *nav((tr("nav.to_round"), show(Screen.ROUND)), (tr("nav.table"), show(Screen.TABLE)))
         )
     return "\n".join(lines), builder.as_markup()
+
+
+def podium_caption(view: TournamentView) -> Rendered:
+    """What goes under the final card: who won, and two ways out of this chat.
+
+    The card is what gets forwarded, so its buttons are written for whoever receives it: the
+    full table on the site, which opens for anyone holding the link, and the bot for a group
+    of their own. Both carry a tag, which is how the funnel tells this channel apart.
+    """
+    text = tr("podium.caption", name=esc(view.standings[0].name))
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(
+            text=tr("podium.table"), url=f"{base_url()}/t/{view.id}?src={PODIUM_SOURCE}"
+        )
+    )
+    builder.row(InlineKeyboardButton(text=tr("podium.invite"), url=invite_url(PODIUM_SOURCE)))
+    return text, builder.as_markup()

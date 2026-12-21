@@ -21,6 +21,7 @@ from padel_tour.bot.screens.standings import (
     chart_caption,
     confirm_finish,
     finish_screen,
+    podium_caption,
     table_screen,
 )
 
@@ -38,6 +39,7 @@ __all__ = [
     "help_screen",
     "history_screen",
     "home",
+    "podium_caption",
     "points_screen",
     "roster_screen",
     "round_screen",

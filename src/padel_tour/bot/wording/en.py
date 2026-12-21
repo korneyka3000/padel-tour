@@ -88,6 +88,9 @@ TEXTS: dict[str, str] = {
     "podium.title": "TOURNAMENT OVER",
     "podium.subtitle": "{format} · {count} {players} · to {points}",
     "podium.caption": "🏆 <b>{name}</b> takes the tournament",
+    "podium.footer": "Run your own tournament in a chat: {address}",
+    "podium.table": "📊 Full table",
+    "podium.invite": "🎾 Run your own tournament",
     # history
     "history.title": "<b>Past tournaments</b>",
     "history.empty": "None yet.",

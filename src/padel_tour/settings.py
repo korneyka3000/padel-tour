@@ -170,6 +170,26 @@ def mini_app_url(start_param: str = "") -> str:
     return f"https://t.me/{bot}{suffix}"
 
 
+def invite_url(source: str) -> str:
+    """A link that adds the bot to a chat, tagged with where the link was seen.
+
+    ``startgroup`` rather than ``start``: the people who follow it run tournaments for a
+    group, and the bot is only useful in one. Telegram hands ``src_<source>`` back to
+    ``/start``, which tags the group it creates (see ``bot.handlers.commands``). Without a
+    configured username the site, with the same tag, is the next best thing.
+    """
+    bot = settings().bot_username.strip().lstrip("@")
+    if not bot:
+        return f"{base_url()}/?src={source}"
+    return f"https://t.me/{bot}?startgroup=src_{source}"
+
+
+def bot_address() -> str:
+    """How to find the bot, short enough to print on a picture: ``t.me/<bot>``."""
+    bot = settings().bot_username.strip().lstrip("@")
+    return f"t.me/{bot}" if bot else base_url().removeprefix("https://")
+
+
 __all__ = [
     "DEFAULT_BASE_URL",
     "DEFAULT_SMTP_PORT",
@@ -177,6 +197,8 @@ __all__ = [
     "ENV_FILE",
     "Settings",
     "base_url",
+    "bot_address",
+    "invite_url",
     "mini_app_url",
     "settings",
 ]
