@@ -27,6 +27,31 @@ export function useSession(): Session {
 }
 
 /**
+ * Whether this browser was signed in last time, which is a guess and nothing more.
+ *
+ * It decides what to show during the second before the server answers. Being wrong costs a
+ * flash of the other screen, never access.
+ */
+const SIGNED_IN = 'padel:signed-in'
+
+export function rememberSignedIn(signedIn: boolean): void {
+  try {
+    if (signedIn) localStorage.setItem(SIGNED_IN, '1')
+    else localStorage.removeItem(SIGNED_IN)
+  } catch {
+    // Storage switched off: everybody gets the front page first, which is fine.
+  }
+}
+
+export function wasSignedIn(): boolean {
+  try {
+    return localStorage.getItem(SIGNED_IN) !== null
+  } catch {
+    return false
+  }
+}
+
+/**
  * Where to go once signed in.
  *
  * A sign-in link arrives by email and lands on a page of its own, which loses whatever the

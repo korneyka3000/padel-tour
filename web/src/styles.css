@@ -18,8 +18,10 @@
   --sign: #ffb454;
 
   --ink: var(--line);
-  --ink-dim: color-mix(in oklab, var(--line) 62%, var(--court));
-  --ink-faint: color-mix(in oklab, var(--line) 34%, var(--court));
+  --ink-dim: color-mix(in oklab, var(--line) 74%, var(--court));
+  /* The quietest text on the page is still text: 4.5:1 or better on the night background,
+     where 34% used to give 2.6:1 at the lit top of the page. */
+  --ink-faint: color-mix(in oklab, var(--line) 58%, var(--court));
 
   --edge: color-mix(in oklab, var(--glass) 22%, transparent);
   --edge-strong: color-mix(in oklab, var(--glass) 42%, transparent);
@@ -717,7 +719,6 @@ a.card:focus-visible {
 .topbar {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: 1rem;
   padding-bottom: 1.5rem;
 }
@@ -728,6 +729,8 @@ a.card:focus-visible {
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink);
+  /* Everything else sits together on the right, however many links there are. */
+  margin-right: auto;
 }
 
 .brand span {
@@ -1439,4 +1442,115 @@ a.card:focus-visible {
 /* A message reads top to bottom: who and when, then what they said. */
 .card.feedback-item {
   display: block;
+}
+
+/* ─────────────────────────────────────────────────────────── front page */
+
+.landing-title {
+  font-size: clamp(1.6rem, 7.2vw, 2.9rem);
+  line-height: 1.1;
+  text-wrap: balance;
+  margin-block: clamp(1rem, 5vw, 2.25rem) 1rem;
+}
+
+.landing-lede {
+  max-width: 34rem;
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+
+.landing-heading {
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-bottom: 0.5rem;
+}
+
+.landing-heading + .steps {
+  margin-top: 1rem;
+}
+
+.landing-more {
+  margin-top: 1.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.button-large {
+  padding: 0.8rem 1.3rem;
+  font-size: 1rem;
+}
+
+.text-link {
+  color: var(--glass);
+  text-decoration: underline;
+  text-decoration-color: var(--edge-strong);
+  text-underline-offset: 0.2em;
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.signin-telegram {
+  max-width: 34rem;
+  margin-top: 2rem;
+}
+
+.demo-rounds {
+  display: flex;
+  gap: 0.4rem;
+  margin-block: 1.25rem 0.75rem;
+}
+
+.demo-round {
+  padding: 0.55rem 0.9rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-dim);
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.demo-round:hover {
+  border-color: var(--edge-strong);
+}
+
+.demo-round[aria-pressed='true'] {
+  color: var(--night);
+  background: var(--line);
+  border-color: var(--line);
+}
+
+.demo {
+  display: grid;
+  gap: var(--gap);
+}
+
+.demo-caption {
+  padding-bottom: 0.4rem;
+  font-size: 0.85rem;
+  text-align: left;
+  color: var(--ink-faint);
+}
+
+@media (min-width: 40rem) {
+  .demo {
+    grid-template-columns: 1.7fr 1fr;
+    align-items: start;
+  }
+}
+
+/* One court, so its number says nothing. */
+.demo .court-tag {
+  display: none;
 }

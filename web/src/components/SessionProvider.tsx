@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { ApiError, api, type Me } from '../lib/api'
-import { SessionContext } from '../lib/auth'
+import { SessionContext, rememberSignedIn } from '../lib/auth'
 import { insideTelegram, settle, webApp } from '../lib/telegram'
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
@@ -53,6 +53,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       }
     })()
   }, [enterFromTelegram])
+
+  useEffect(() => {
+    if (!loading) rememberSignedIn(me !== null)
+  }, [me, loading])
 
   const value = useMemo(() => ({ me, loading, refresh }), [me, loading, refresh])
   return <SessionContext value={value}>{children}</SessionContext>

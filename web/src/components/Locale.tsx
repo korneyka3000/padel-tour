@@ -6,7 +6,7 @@
  * office can reasonably disagree.
  */
 
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 import { ApiError } from '../lib/api'
 import type { Key, Locale, Translate } from '../lib/i18n'
@@ -39,6 +39,11 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>(() =>
     preferredLocale(stored(), telegramLanguage() ?? navigator.language),
   )
+
+  // Screen readers pick a voice by this and browsers decide whether to offer a translation.
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
 
   const choose = useCallback((next: Locale) => {
     setLocale(next)

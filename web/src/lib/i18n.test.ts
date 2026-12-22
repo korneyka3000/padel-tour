@@ -71,3 +71,13 @@ describe('choosing a language', () => {
     expect(preferredLocale('klingon', 'en-US')).toBe('en')
   })
 })
+
+/**
+ * Facts the guide states about the engine. Each of these was once wrong on the page while the
+ * code was right, and no type notices that.
+ */
+describe('what the guide promises', () => {
+  it.each([ru, en])('does not list the point difference as a tie-break (Р-001)', (words) => {
+    expect(words['guide.tieBreak']).not.toMatch(/разниц|difference/i)
+  })
+})
