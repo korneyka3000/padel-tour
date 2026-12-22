@@ -18,6 +18,7 @@ from padel_tour.bot.callbacks import (
     show,
     toggle,
 )
+from padel_tour.bot.callbacks import access as switch_access
 from padel_tour.bot.screens.base import PLAYERS_PER_COURT, Rendered, esc, nav
 from padel_tour.bot.wording import format_label, noun, pattern_label, tr
 from padel_tour.engine import COMMON_POINT_TARGETS, Format, PairingPattern
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from padel_tour.services import PlayerView
+    from padel_tour.services.groups import RosterAccess
 
 #: Names listed on the home screen before it collapses into "…and N more".
 HOME_NAME_LIMIT = 12
@@ -56,7 +58,11 @@ def home(group_name: str, roster: Sequence[PlayerView]) -> Rendered:
     return "\n".join(lines), builder.as_markup()
 
 
-def squad_screen(roster: Sequence[PlayerView], mine: uuid.UUID | None = None) -> Rendered:
+def squad_screen(
+    roster: Sequence[PlayerView],
+    mine: uuid.UUID | None = None,
+    access: RosterAccess | None = None,
+) -> Rendered:
     """The group's roster, and the three things done to it.
 
     Removing hides rather than deletes — the row carries every match that person played —
@@ -66,6 +72,8 @@ def squad_screen(roster: Sequence[PlayerView], mine: uuid.UUID | None = None) ->
     Saying which of these names is you is the other tap, and it is the one that makes a
     personal history exist at all: matches are recorded against a player, so until an
     account holds one, "my statistics" has nothing to point at.
+
+    ``access`` adds who may edit this list, and the switch for whoever may flip it.
     """
     lines = [tr("squad.title"), ""]
     if not roster:
@@ -75,6 +83,9 @@ def squad_screen(roster: Sequence[PlayerView], mine: uuid.UUID | None = None) ->
     lines.append("")
     lines.append(tr("squad.add_hint"))
     lines.append(tr("squad.rename_hint"))
+    if access is not None:
+        lines.append("")
+        lines.append(tr("squad.open") if access.is_open else tr("squad.closed"))
 
     builder = InlineKeyboardBuilder()
     for player in roster:
@@ -86,6 +97,10 @@ def squad_screen(roster: Sequence[PlayerView], mine: uuid.UUID | None = None) ->
         elif mine is None:
             row.append(InlineKeyboardButton(text=tr("squad.me"), callback_data=claim(player.id)))
         builder.row(*row)
+    if access is not None and access.may_change:
+        label = tr("squad.do_close") if access.is_open else tr("squad.do_open")
+        switch = switch_access(is_open=not access.is_open)
+        builder.row(InlineKeyboardButton(text=label, callback_data=switch))
     builder.row(*nav((tr("nav.home"), show(Screen.HOME))))
     return "\n".join(lines), builder.as_markup()
 

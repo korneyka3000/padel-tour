@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from padel_tour.bot import screens
-from padel_tour.bot.callbacks import Callback, parse_number, parse_player_id
+from padel_tour.bot.callbacks import OPEN_TO_ALL, Callback, parse_number, parse_player_id
 from padel_tour.bot.wording import tr
 from padel_tour.engine import Format, PairingPattern
 from padel_tour.services import (
@@ -16,7 +16,7 @@ from padel_tour.services import (
     reroll_tournament,
     start_tournament,
 )
-from padel_tour.services.groups import deactivate_player
+from padel_tour.services.groups import deactivate_player, roster_access, set_roster_open
 
 from .shared import NOTHING, Outcome, drafts, home, require_active, setup_view
 
@@ -65,9 +65,24 @@ async def who_plays(session: AsyncSession, chat_id: int, group_id: uuid.UUID) ->
 
 async def squad(session: AsyncSession, group_id: uuid.UUID, actor: ChatMember) -> Outcome:
     """The roster, and which of these names the person tapping already holds."""
+    return await _squad(session, group_id, actor), None, ""
+
+
+async def _squad(session: AsyncSession, group_id: uuid.UUID, actor: ChatMember) -> screens.Rendered:
     roster = await list_players(session, group_id)
     mine = await player_for_account(session, group_id, actor.account)
-    return screens.squad_screen(roster, None if mine is None else mine.id), None, ""
+    access = await roster_access(session, group_id, actor=actor)
+    return screens.squad_screen(roster, None if mine is None else mine.id, access)
+
+
+async def open_roster(
+    session: AsyncSession, raw: str, group_id: uuid.UUID, actor: ChatMember
+) -> Outcome:
+    """Let the whole chat edit the roster, or only its keeper again."""
+    is_open = raw == OPEN_TO_ALL
+    await set_roster_open(session, group_id, is_open=is_open, actor=actor)
+    note = tr("note.roster_opened") if is_open else tr("note.roster_closed")
+    return await _squad(session, group_id, actor), None, note
 
 
 async def claim(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: ChatMember) -> Outcome:
@@ -80,8 +95,7 @@ async def claim(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Cha
     if player_id is None:
         return NOTHING
     player = await claim_player(session, player_id, actor.account, group_id=group_id)
-    roster = await list_players(session, group_id)
-    return screens.squad_screen(roster, player.id), None, tr("note.claimed", name=player.name)
+    return await _squad(session, group_id, actor), None, tr("note.claimed", name=player.name)
 
 
 async def release(
@@ -92,8 +106,7 @@ async def release(
     if player_id is None:
         return NOTHING
     player = await release_player(session, player_id, actor.account)
-    roster = await list_players(session, group_id)
-    return screens.squad_screen(roster, None), None, tr("note.released", name=player.name)
+    return await _squad(session, group_id, actor), None, tr("note.released", name=player.name)
 
 
 async def drop(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: ChatMember) -> Outcome:
@@ -107,11 +120,7 @@ async def drop(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Chat
     if player_id is None:
         return NOTHING
     player = await deactivate_player(session, player_id, actor=actor)
-    return (
-        screens.squad_screen(await list_players(session, group_id)),
-        None,
-        tr("note.dropped", name=player.name),
-    )
+    return await _squad(session, group_id, actor), None, tr("note.dropped", name=player.name)
 
 
 def setting(press: Callback, chat_id: int) -> Outcome:

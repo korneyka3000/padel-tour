@@ -33,6 +33,10 @@ TEXTS: dict[str, str] = {
     "squad.rename_hint": "Rename: <code>/rename Anna = Ann</code>",
     "squad.me": "that's me",
     "squad.me_marked": "that's me ✓",
+    "squad.open": "Anybody in this chat can edit the roster.",
+    "squad.closed": "Whoever started the latest tournament edits the roster.",
+    "squad.do_open": "🔓 Let the whole chat edit",
+    "squad.do_close": "🔒 Only whoever starts the tournament",
     # who plays
     "roster.title": "<b>Who's playing?</b>",
     "roster.untick": "Everyone is ticked: untick whoever isn't here today.",
@@ -104,6 +108,8 @@ TEXTS: dict[str, str] = {
     "note.recorded": "Saved",
     "note.score_range": "The winners' score is {lowest} to {points}",
     "note.claimed": "You are now {name}",
+    "note.roster_opened": "Now anybody in the chat can edit the roster",
+    "note.roster_closed": "Now only whoever started the tournament edits the roster",
     "note.released": "No longer {name}",
     "note.dropped": "{name} removed",
     "note.roster_changed": "The players no longer fit the format: go back a screen to fix it",
@@ -178,6 +184,10 @@ ERRORS: dict[str, str] = {
         "Only the group owner can do this — in a chat group, whoever started the latest tournament"
     ),
     "not_the_organiser": "Only whoever started this tournament can do this",
+    "finish_too_soon": (
+        "Whoever started the tournament can end it; "
+        "12 hours after the start, anybody in the chat can"
+    ),
     "not_on_this_court": "Scores are entered by whoever played the match, or the organiser",
     "group_not_found": "No such group",
     "player_not_found": "No such player",

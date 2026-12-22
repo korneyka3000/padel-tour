@@ -249,6 +249,8 @@ export const ru = {
     'Организатор турнира — тот, кто его начал. Он может пересдать сетку до первого результата, добавить раунд в мексикано и завершить турнир. То же может владелец группы.',
   'guide.whoPlayer':
     'Счёт вводит любой из четверых, кто играл на этом корте, или организатор. Пока игрок не принял приглашение, бот не знает, кто он, и принимает счёт от любого в чате.',
+  'guide.whoAway':
+    'В чате начавший турнир может открыть состав для всех: раздел «Состав», кнопка внизу. Если он пропал и турнир остался незавершённым, через 12 часов после начала его может завершить любой участник чата.',
   'guide.invites': 'Приглашения',
   'guide.invitesBody': 'Игрок в составе — это имя, которое кто-то напечатал. Оно копит историю, но никому не принадлежит. Приглашение связывает имя с человеком: тот, кто откроет ссылку, станет этим игроком, и статистика станет его. Ссылка одноразовая и живёт семь дней.',
   'guide.data': 'Данные',
@@ -339,6 +341,7 @@ export const ru = {
   'error.not_a_member': 'Вы не состоите в этой группе',
   'error.not_the_owner': 'Это может сделать только владелец группы, а в группе из чата — тот, кто начал последний турнир',
   'error.not_the_organiser': 'Это может сделать только тот, кто начал турнир',
+  'error.finish_too_soon': 'Завершить турнир может тот, кто его начал, а через 12 часов после начала — любой в чате',
   'error.not_on_this_court': 'Счёт вносит тот, кто играл этот матч, или организатор',
   'error.group_not_found': 'Такой группы нет',
   'error.player_not_found': 'Такого игрока нет',
@@ -606,6 +609,8 @@ export const en: Record<Key, string> = {
     'The tournament organiser is whoever started it. They can redraw before the first result, add a round to a Mexicano, and finish it. So can the group owner.',
   'guide.whoPlayer':
     'Any of the four who played a court may enter its score, and so may the organiser. Until a player accepts an invitation the bot cannot tell who they are, and takes a score from anybody in the chat.',
+  'guide.whoAway':
+    'In a chat, whoever started the tournament can open the roster to everybody: the Players screen, the button at the bottom. If they are gone and the tournament was left running, anybody in the chat can end it 12 hours after the start.',
   'guide.invites': 'Invitations',
   'guide.invitesBody': 'A player on the roster is a name somebody typed. It carries the history and belongs to nobody. An invitation binds the name to a person: whoever opens the link becomes that player, and the record becomes theirs. The link works once and lasts seven days.',
   'guide.data': 'Data',
@@ -692,6 +697,7 @@ export const en: Record<Key, string> = {
   'error.not_a_member': 'You are not a member of this group',
   'error.not_the_owner': 'Only the group owner can do this — in a chat group, whoever started the latest tournament',
   'error.not_the_organiser': 'Only whoever started this tournament can do this',
+  'error.finish_too_soon': 'Whoever started the tournament can end it; 12 hours after the start, anybody in the chat can',
   'error.not_on_this_court': 'Scores are entered by whoever played the match, or the organiser',
   'error.group_not_found': 'No such group',
   'error.player_not_found': 'No such player',

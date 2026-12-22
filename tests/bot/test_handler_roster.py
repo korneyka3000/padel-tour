@@ -18,7 +18,7 @@ from press_kit import (
 
 from conftest import NAMES
 from padel_tour.bot import app, handlers, screens
-from padel_tour.bot.callbacks import Action, Callback, Screen, plain, show, toggle
+from padel_tour.bot.callbacks import Action, Callback, Screen, access, drop, plain, show, toggle
 from padel_tour.services import (
     add_player,
     list_players,
@@ -106,6 +106,48 @@ async def test_somebody_taken_off_can_be_added_back(session: AsyncSession, bot: 
 
     back = await list_players(session, group_id)
     assert roster[0].name in [player.name for player in back]
+
+
+async def test_whoever_started_it_can_open_the_roster_to_the_chat(
+    session: AsyncSession, bot: FakeBot
+) -> None:
+    group_id = await start_from_buttons(session, bot, user_id=ORGANISER)
+    anya = (await list_players(session, group_id))[0]
+
+    await press(session, bot, show(Screen.SQUAD), user_id=ORGANISER)
+    assert "тот, кто начал последний турнир" in bot.edited[-1].text
+    assert "🔓 Разрешить менять всем в чате" in bot.edited[-1].buttons
+
+    opened = await press(session, bot, access(is_open=True), user_id=ORGANISER)
+    assert opened.answers[-1].text == "Теперь состав может менять любой в чате"
+    assert "🔒 Оставить только начавшему турнир" in bot.edited[-1].buttons
+
+    await press(session, bot, drop(anya.id), user_id=BYSTANDER)
+    assert anya not in await list_players(session, group_id)
+
+
+async def test_the_switch_is_offered_only_to_whoever_may_use_it(
+    session: AsyncSession, bot: FakeBot
+) -> None:
+    await start_from_buttons(session, bot, user_id=ORGANISER)
+
+    await press(session, bot, show(Screen.SQUAD), user_id=BYSTANDER)
+    assert "тот, кто начал последний турнир" in bot.edited[-1].text
+    assert "🔓 Разрешить менять всем в чате" not in bot.edited[-1].buttons
+
+    # The keeper's own screen is in the same chat, so the button can still be pressed.
+    refused = await press(session, bot, access(is_open=True), user_id=BYSTANDER)
+    assert refused.answers[-1].alert
+
+
+async def test_before_the_first_tournament_there_is_nothing_to_switch(
+    session: AsyncSession, bot: FakeBot
+) -> None:
+    await seeded_group(session)
+
+    await press(session, bot, show(Screen.SQUAD))
+
+    assert "Состав меняет" not in bot.edited[-1].text
 
 
 async def test_the_home_screen_stacks_the_roster(session: AsyncSession, bot: FakeBot) -> None:

@@ -16,6 +16,7 @@ on a route — the bot calls those functions directly and must not be able to sk
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from padel_tour import repositories
@@ -24,6 +25,7 @@ from padel_tour.settings import settings
 
 from .actors import Anonymous, System, identified, in_chat_of
 from .errors import (
+    FinishTooSoonError,
     ForbiddenError,
     GroupNotFoundError,
     NotAMemberError,
@@ -37,13 +39,19 @@ from .views import Viewing
 
 if TYPE_CHECKING:
     import uuid
+    from datetime import datetime
 
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from padel_tour.db import Account
+    from padel_tour.db import Account, Group
 
     from .actors import Actor
     from .views import TournamentView
+
+
+#: How old a running tournament is before anybody in its chat may end it. Longer than any
+#: evening of padel, short enough that the next one is not held up.
+ABANDONED_AFTER = timedelta(hours=12)
 
 
 async def is_admin(session: AsyncSession, actor: Account) -> bool:
@@ -101,11 +109,25 @@ async def require_member(session: AsyncSession, actor: Actor, group_id: uuid.UUI
         raise NotAMemberError("you are not a member of this group")
 
 
-async def require_owner(session: AsyncSession, actor: Actor, group_id: uuid.UUID) -> None:
-    """Whoever keeps this roster.
+async def keeper_of(session: AsyncSession, group: Group) -> uuid.UUID | None:
+    """The account that keeps this roster: the owner on record, or else whoever started the
+    latest tournament. ``None`` before the first one."""
+    return group.owner_account_id or await repositories.latest_organiser_of(session, group.id)
 
-    The owner on record, if there is one. Otherwise whoever started the latest tournament;
-    and before the first one, anybody in the chat, since somebody has to type the names in.
+
+async def require_owner(session: AsyncSession, actor: Actor, group_id: uuid.UUID) -> None:
+    """Whoever may edit this roster: its keeper, or the whole chat if the keeper said so."""
+    group = await repositories.group_by_id(session, group_id)
+    if group is not None and group.roster_open and in_chat_of(actor, group_id):
+        return
+    await require_keeper(session, actor, group_id)
+
+
+async def require_keeper(session: AsyncSession, actor: Actor, group_id: uuid.UUID) -> None:
+    """Whoever keeps this roster, however widely they have opened it.
+
+    Before the first tournament that is anybody in the chat, since somebody has to type the
+    names in.
     """
     if actor is System:
         return
@@ -113,7 +135,7 @@ async def require_owner(session: AsyncSession, actor: Actor, group_id: uuid.UUID
     group = await repositories.group_by_id(session, group_id)
     if group is None:
         raise GroupNotFoundError(f"no group with id {group_id}")
-    keeper = group.owner_account_id or await repositories.latest_organiser_of(session, group_id)
+    keeper = await keeper_of(session, group)
     if keeper == account.id or (keeper is None and in_chat_of(actor, group_id)):
         return
     if not await is_admin(session, account):
@@ -141,6 +163,27 @@ async def require_organiser(session: AsyncSession, actor: Actor, tournament_id: 
     if await is_admin(session, account):
         return
     raise NotTheOrganiserError("only whoever started this tournament can do this")
+
+
+async def require_can_finish(
+    session: AsyncSession, actor: Actor, tournament_id: uuid.UUID, *, now: datetime
+) -> None:
+    """The organiser; or anybody in the chat, once the tournament is clearly abandoned.
+
+    A group runs one tournament at a time, so an organiser who left the chat would otherwise
+    leave it unable to start another. Age is the test because the bot is not reliably told
+    who has left.
+    """
+    try:
+        await require_organiser(session, actor, tournament_id)
+    except NotTheOrganiserError:
+        tournament = await repositories.tournament_row(session, tournament_id)
+        if tournament is None or not in_chat_of(actor, tournament.group_id):
+            raise
+        if now - tournament.created_at < ABANDONED_AFTER:
+            raise FinishTooSoonError(
+                "only whoever started this tournament can end it yet"
+            ) from None
 
 
 async def require_can_score(
@@ -205,9 +248,9 @@ async def can_see(session: AsyncSession, actor: Actor, group_id: uuid.UUID) -> b
 
 
 async def can_keep_roster(session: AsyncSession, actor: Actor, group_id: uuid.UUID) -> bool:
-    """:func:`require_owner` asked as a question."""
+    """:func:`require_keeper` asked as a question."""
     try:
-        await require_owner(session, actor, group_id)
+        await require_keeper(session, actor, group_id)
     except ForbiddenError, NotSignedInError:
         return False
     return True

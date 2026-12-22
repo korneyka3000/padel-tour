@@ -54,7 +54,7 @@ async def test_only_the_organiser_may_finish(session: AsyncSession, bot: FakeBot
 
     refused = await press(session, bot, plain(Action.FINISH), user_id=BYSTANDER)
     assert refused.answers[-1].alert
-    assert "начал турнир" in (refused.answers[-1].text or "")
+    assert "через 12 часов" in (refused.answers[-1].text or "")
 
     allowed = await press(session, bot, plain(Action.FINISH), user_id=ORGANISER)
     assert not allowed.answers[-1].alert

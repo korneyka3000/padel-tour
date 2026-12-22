@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from padel_tour import repositories
@@ -14,7 +15,7 @@ from .errors import (
     PlayerNotFoundError,
 )
 from .growth import clean_source
-from .permissions import is_admin, require_owner
+from .permissions import can_keep_roster, is_admin, keeper_of, require_keeper, require_owner
 from .views import GroupView, PlayerView
 
 #: What the bot can speak. A plain tuple rather than an enum: the words live in ``bot``.
@@ -29,6 +30,16 @@ if TYPE_CHECKING:
     from padel_tour.db import Account
 
     from .actors import Caller
+
+
+@dataclass(frozen=True, slots=True)
+class RosterAccess:
+    """Who may edit a chat group's roster, as told to one person looking at it."""
+
+    #: Anybody in the chat, rather than whoever started the latest tournament.
+    is_open: bool
+    #: Whether the person asking may switch it.
+    may_change: bool
 
 
 def _to_group_view(group: Group, player_count: int) -> GroupView:
@@ -136,6 +147,32 @@ async def set_group_language(
     await require_owner(session, actor, group_id)
     group.language = _checked_language(language)
     await session.flush()
+
+
+async def set_roster_open(
+    session: AsyncSession, group_id: uuid.UUID, *, is_open: bool, actor: Caller = None
+) -> None:
+    """Let the whole chat edit the roster, or only its keeper again.
+
+    The keeper's alone even while the roster is open: otherwise the first person to object
+    could close it on everybody else.
+    """
+    group = await get_group(session, group_id)
+    await require_keeper(session, actor, group_id)
+    group.roster_open = is_open
+    await session.flush()
+
+
+async def roster_access(
+    session: AsyncSession, group_id: uuid.UUID, *, actor: Caller
+) -> RosterAccess | None:
+    """Who may edit the roster, or ``None`` while nobody keeps it and the question is moot."""
+    group = await get_group(session, group_id)
+    if not group.roster_open and await keeper_of(session, group) is None:
+        return None
+    return RosterAccess(
+        is_open=group.roster_open, may_change=await can_keep_roster(session, actor, group_id)
+    )
 
 
 def _checked_language(language: str) -> str:

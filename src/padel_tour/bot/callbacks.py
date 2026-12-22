@@ -71,6 +71,8 @@ class Action(StrEnum):
     CONFIRM = "ask"
     #: Back out of a partially entered score.
     CANCEL = "esc"
+    #: Who may edit the roster: ``who:all`` / ``who:keeper``
+    ACCESS = "who"
     #: Switch the chat's language: ``lang:en``
     LANGUAGE = "lang"
 
@@ -149,6 +151,14 @@ def points(value: int) -> str:
 
 def language(code: str) -> str:
     return Callback(Action.LANGUAGE, code).pack()
+
+
+#: The argument of :attr:`Action.ACCESS` that opens the roster; anything else closes it.
+OPEN_TO_ALL = "all"
+
+
+def access(*, is_open: bool) -> str:
+    return Callback(Action.ACCESS, OPEN_TO_ALL if is_open else "keeper").pack()
 
 
 def plain(action: Action) -> str:
