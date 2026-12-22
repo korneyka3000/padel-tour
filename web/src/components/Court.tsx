@@ -193,7 +193,10 @@ export function CourtBox({
         <Side players={match.team_b} score={match.score_b} />
       </figure>
       {scoring && mine && (
+        // The page updates itself, so the match can change under an open form: redrawn with
+        // other names, or scored from another phone. A half-typed number belongs to the old one.
         <ScoreEntry
+          key={[...match.team_a_ids, ...match.team_b_ids, match.score_a].join()}
           match={match}
           points={scoring.points}
           onSubmit={(a, b) => scoring.submit(match.court, a, b)}

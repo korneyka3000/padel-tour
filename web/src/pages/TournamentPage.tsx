@@ -1,6 +1,6 @@
 /** One tournament: where play has got to, the table, the climb — and running it. */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { Failed, Loading, useAsync } from '../components/Async'
@@ -14,6 +14,7 @@ import type { Tournament } from '../lib/api'
 import { useT } from '../components/Locale'
 import { api, canScore } from '../lib/api'
 import { useSession } from '../lib/auth'
+import { follow } from '../lib/follow'
 import { useTitle } from '../lib/title'
 
 export function TournamentPage() {
@@ -32,6 +33,13 @@ export function TournamentPage() {
   // order next render, which React refuses to survive.
   const loaded = live ?? data
   useTitle(loaded ? `${t(`format.${loaded.format}`)} · ${t.date(loaded.created_at)}` : null)
+
+  // Somebody else may be entering the scores. Restarted by every new copy, whether it came
+  // from here or from the server, so a read sent before a write can never undo it.
+  useEffect(() => {
+    if (!loaded || loaded.finished) return undefined
+    return follow(loaded, () => api.tournament(loaded.id), setLive)
+  }, [loaded])
 
   if (loading) return <Loading />
   if (error) return <Failed failure={error} />
