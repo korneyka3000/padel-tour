@@ -26,6 +26,7 @@ from padel_tour.services import (
     list_players,
     list_tournaments,
 )
+from padel_tour.services.actors import ChatMember
 from padel_tour.services.errors import (
     NoActiveTournamentError,
     NoTournamentsYetError,
@@ -75,11 +76,10 @@ async def group_for(
     Resolving a chat id to a group is the adapter's job. Below this line nothing knows
     that Telegram exists.
 
-    A group made this way is left **without an owner**, which the service layer reads as
-    open. That is deliberate: the chat is the membership list. Telegram already decides who
-    can see these buttons, and naming one of them owner would only mean the other seven
-    cannot add a player. Groups created on the web do get an owner — there the chat is not
-    there to answer the question.
+    A group made this way is left **without an owner**: whoever adds the bot is not
+    necessarily the person who runs the evening. The service layer lets the whole chat type
+    the first roster in, and from then on it is kept by whoever started the latest
+    tournament. Groups created on the web get an owner straight away.
 
     ``source`` tags a group made here with the link that brought it; an existing group keeps
     whatever it had. A new group also keeps the language this update is being answered in,
@@ -125,6 +125,11 @@ async def actor_of(session: AsyncSession, message: Message) -> Account:
     return await account_for(
         session, message.from_user.id, display_name=message.from_user.full_name
     )
+
+
+async def member_of(session: AsyncSession, message: Message, group_id: uuid.UUID) -> ChatMember:
+    """Who sent this, vouched for by the chat they sent it in."""
+    return ChatMember(await actor_of(session, message), group_id)
 
 
 async def group_name(session: AsyncSession, group_id: uuid.UUID) -> str:

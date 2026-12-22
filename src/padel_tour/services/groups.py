@@ -28,6 +28,8 @@ if TYPE_CHECKING:
 
     from padel_tour.db import Account
 
+    from .actors import Caller
+
 
 def _to_group_view(group: Group, player_count: int) -> GroupView:
     """The row plus the one thing that is not on it."""
@@ -127,7 +129,7 @@ async def language_for_link(session: AsyncSession, provider: str, external_id: s
 
 
 async def set_group_language(
-    session: AsyncSession, group_id: uuid.UUID, language: str, *, actor: Account | None = None
+    session: AsyncSession, group_id: uuid.UUID, language: str, *, actor: Caller = None
 ) -> None:
     """Change the language the bot speaks in this group's chat. Same rights as the roster."""
     group = await get_group(session, group_id)
@@ -166,7 +168,7 @@ async def add_player(
     group_id: uuid.UUID,
     name: str,
     *,
-    actor: Account | None = None,
+    actor: Caller = None,
 ) -> PlayerView:
     """Add a player to a group.
 
@@ -218,7 +220,7 @@ async def rename_player(
     player_id: uuid.UUID,
     name: str,
     *,
-    actor: Account | None = None,
+    actor: Caller = None,
 ) -> PlayerView:
     """Rename a player. Their tournament history is untouched — it stores ids, not names."""
     player = await get_player(session, player_id)
@@ -235,7 +237,7 @@ async def rename_player(
 
 
 async def deactivate_player(
-    session: AsyncSession, player_id: uuid.UUID, *, actor: Account | None = None
+    session: AsyncSession, player_id: uuid.UUID, *, actor: Caller = None
 ) -> PlayerView:
     """Retire a player from the roster without erasing them from past tournaments."""
     player = await get_player(session, player_id)

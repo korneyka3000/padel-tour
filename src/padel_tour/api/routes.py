@@ -5,9 +5,9 @@ Nothing here writes — writing lives in :mod:`padel_tour.api.auth` and
 
 Visibility is not uniform. A group and its roster are private to its members; a tournament
 is readable by anyone holding its link, because the point of a link is to show somebody the
-table. Refusals are 403 rather than 404: an id is a UUIDv7 and cannot be guessed, so hiding
-existence buys nothing, while "no access, ask for an invitation" is actionable and "broken
-link" is not.
+table. That page names its group, so knowing a group's id is never a reason to let anybody
+in. Refusals are 403 rather than 404: hiding existence buys nothing, while "no access, ask
+for an invitation" is actionable and "broken link" is not.
 """
 
 from __future__ import annotations
@@ -19,7 +19,6 @@ from fastapi import APIRouter, Query, Response, status
 
 # Aliased: `Tournament` in this module means the wire schema, and the two would
 # otherwise shadow each other with the row losing.
-from padel_tour.db import Account
 from padel_tour.services import (
     active_tournament,
     get_tournament,
@@ -30,9 +29,10 @@ from padel_tour.services import (
     require_member,
     viewing,
 )
+from padel_tour.services.actors import Anonymous
 from padel_tour.services.groups import get_group, get_player
 from padel_tour.services.health import database_state
-from padel_tour.services.permissions import Anonymous
+from padel_tour.services.permissions import can_keep_roster
 from padel_tour.services.stats import player_stats
 
 from .deps import API_PREFIX, CurrentAccount, RequiredAccount, Session
@@ -46,18 +46,6 @@ from .schemas import (
 )
 
 router = APIRouter(prefix=API_PREFIX, tags=["read"])
-
-
-def owns(owner_account_id: uuid.UUID | None, actor: Account | Anonymous) -> bool:
-    """Whether the caller keeps this roster.
-
-    A group nobody owns — one made from a Telegram chat — is everybody's, so anyone who can
-    see it may also edit it. That matches what the service layer will actually allow, which
-    is the point: a control that is shown must work.
-    """
-    if isinstance(actor, Anonymous):
-        return False
-    return owner_account_id in (None, actor.id)
 
 
 #: Archive page size. Enough that a group's whole season usually fits in one request.
@@ -104,7 +92,7 @@ async def read_group(group_id: uuid.UUID, session: Session, actor: CurrentAccoun
         id=group.id,
         name=group.name,
         players=list(roster),
-        is_owner=owns(group.owner_account_id, actor),
+        is_owner=await can_keep_roster(session, actor, group_id),
     )
 
 

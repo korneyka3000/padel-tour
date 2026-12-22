@@ -25,11 +25,11 @@ if TYPE_CHECKING:
 
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from padel_tour.db import Account
+    from padel_tour.services.actors import ChatMember
 
 
 async def show(
-    session: AsyncSession, raw: str, chat_id: int, group_id: uuid.UUID, actor: Account
+    session: AsyncSession, raw: str, chat_id: int, group_id: uuid.UUID, actor: ChatMember
 ) -> Outcome:
     """Navigate. Unknown screen names come from stale messages and simply do nothing."""
     try:
@@ -48,7 +48,7 @@ async def _show_lobby(
     screen: Screen,
     chat_id: int,
     group_id: uuid.UUID,
-    actor: Account,
+    actor: ChatMember,
 ) -> Outcome | None:
     """Screens that exist whether or not a tournament is running."""
     match screen:
