@@ -43,6 +43,7 @@ class FakeBot:
     sent: list[Posted] = field(default_factory=list)
     edited: list[Posted] = field(default_factory=list)
     photos: list[str] = field(default_factory=list)
+    remarked: list[Posted] = field(default_factory=list)
     deleted: list[int] = field(default_factory=list)
     refuse_photos: bool = False
     next_message_id: int = 2000
@@ -71,6 +72,11 @@ class FakeBot:
             raise TelegramBadRequest(SendPhoto(chat_id=chat_id, photo="x"), "not enough rights")
         self.photos.append(caption)
         return self._next()
+
+    async def edit_message_reply_markup(
+        self, chat_id: int, message_id: int, reply_markup: InlineKeyboardMarkup | None = None
+    ) -> None:
+        self.remarked.append(Posted(chat_id, "", reply_markup, message_id))
 
     async def delete_message(self, chat_id: int, message_id: int) -> None:
         assert chat_id == CHAT_ID

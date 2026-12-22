@@ -10,7 +10,7 @@ from PIL import Image
 from conftest import make_tournament, play_round
 from padel_tour.bot import podium, screens
 from padel_tour.bot.wording import Lang, speaking
-from padel_tour.settings import bot_address, invite_url
+from padel_tour.settings import bot_address, bot_handle, invite_url
 
 if TYPE_CHECKING:
     import pytest
@@ -54,18 +54,20 @@ async def test_the_caption_speaks_the_chat_language(session: AsyncSession) -> No
 
     labels = [button.text for row in markup.inline_keyboard for button in row]
     assert "takes the tournament" in text
-    assert labels == ["📊 Full table", "🎾 Run your own tournament"]
+    assert labels == ["📸 Card for Stories", "📊 Full table", "🎾 Run your own tournament"]
 
 
 def test_without_a_username_the_invitation_goes_to_the_site() -> None:
     assert invite_url("podium") == "http://localhost:5173/?src=podium"
     assert bot_address() == "http://localhost:5173"
+    assert bot_handle() == "http://localhost:5173"
 
 
 def test_with_a_username_the_card_names_the_bot(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("BOT_USERNAME", "@padeltourbot")
 
     assert bot_address() == "t.me/padeltourbot"
+    assert bot_handle() == "@padeltourbot"
 
 
 async def test_the_card_leaves_room_for_where_it_came_from(session: AsyncSession) -> None:

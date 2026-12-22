@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from padel_tour.bot import screens
-from padel_tour.bot.callbacks import OPEN_TO_ALL, Callback, parse_number, parse_player_id
+from padel_tour.bot.callbacks import OPEN_TO_ALL, Callback, parse_id, parse_number
 from padel_tour.bot.wording import tr
 from padel_tour.engine import Format, PairingPattern
 from padel_tour.services import (
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 async def toggle(session: AsyncSession, raw: str, chat_id: int, group_id: uuid.UUID) -> Outcome:
     """Tick a player in or out. The screen must redraw, or the tick never appears."""
     draft = drafts.get(chat_id)
-    player_id = parse_player_id(raw)
+    player_id = parse_id(raw)
     if draft is None or player_id is None:
         return NOTHING
 
@@ -91,7 +91,7 @@ async def claim(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Cha
     The whole reason a personal history can exist: matches are recorded against a player,
     and until an account holds one there is nothing for "my statistics" to point at.
     """
-    player_id = parse_player_id(raw)
+    player_id = parse_id(raw)
     if player_id is None:
         return NOTHING
     player = await claim_player(session, player_id, actor.account, group_id=group_id)
@@ -102,7 +102,7 @@ async def release(
     session: AsyncSession, raw: str, group_id: uuid.UUID, actor: ChatMember
 ) -> Outcome:
     """The way back out of a mistap, which is what lets claiming be one tap."""
-    player_id = parse_player_id(raw)
+    player_id = parse_id(raw)
     if player_id is None:
         return NOTHING
     player = await release_player(session, player_id, actor.account)
@@ -116,7 +116,7 @@ async def drop(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Chat
     rewrite the group's history to say those games never happened. ``/add`` with the same
     name brings them back, which is why one tap is enough.
     """
-    player_id = parse_player_id(raw)
+    player_id = parse_id(raw)
     if player_id is None:
         return NOTHING
     player = await deactivate_player(session, player_id, actor=actor)

@@ -75,6 +75,8 @@ class Action(StrEnum):
     ACCESS = "who"
     #: Switch the chat's language: ``lang:en``
     LANGUAGE = "lang"
+    #: The winner's card for Stories: ``story:<tournament hex>``
+    STORY = "story"
 
 
 @dataclass(frozen=True, slots=True)
@@ -161,6 +163,10 @@ def access(*, is_open: bool) -> str:
     return Callback(Action.ACCESS, OPEN_TO_ALL if is_open else "keeper").pack()
 
 
+def story(tournament_id: uuid.UUID) -> str:
+    return Callback(Action.STORY, tournament_id.hex).pack()
+
+
 def plain(action: Action) -> str:
     return Callback(action).pack()
 
@@ -170,8 +176,8 @@ def confirm(action: Action) -> str:
     return Callback(Action.CONFIRM, action.value).pack()
 
 
-def parse_player_id(arg: str) -> uuid.UUID | None:
-    """Read a player id back out of callback data."""
+def parse_id(arg: str) -> uuid.UUID | None:
+    """Read a player's or a tournament's id back out of callback data."""
     try:
         return uuid.UUID(hex=arg)
     except ValueError:
@@ -181,7 +187,7 @@ def parse_player_id(arg: str) -> uuid.UUID | None:
 def parse_number(arg: str) -> int | None:
     """Read a numeric argument back out of callback data.
 
-    Same contract as :func:`parse_player_id`, and for the same reason. Every button that
+    Same contract as :func:`parse_id`, and for the same reason. Every button that
     carries a number puts one there, so anything else did not come from a keyboard we drew.
     Bare ``int()`` would raise ``ValueError``, which no handler catches and nothing above
     them turns into a reply — under a webhook that is a 500 for a press that should simply

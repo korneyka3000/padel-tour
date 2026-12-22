@@ -16,7 +16,8 @@ from pathlib import Path
 
 from PIL import Image, ImageFont
 
-FONT_PATH = Path(__file__).parent / "assets" / "GolosText.ttf"
+ASSETS = Path(__file__).parent / "assets"
+FONT_PATH = ASSETS / "GolosText.ttf"
 
 #: The web's own variables, copied rather than imported — nothing in Python should have to
 #: read a stylesheet, and these change about once a year.
@@ -78,6 +79,7 @@ def as_png(image: Image.Image) -> bytes:
 
 
 __all__ = [
+    "ASSETS",
     "COURT",
     "COURT_LIT",
     "FONT_PATH",
