@@ -253,7 +253,7 @@ export const ru = {
   'guide.invitesBody': 'Игрок в составе — это имя, которое кто-то напечатал. Оно копит историю, но никому не принадлежит. Приглашение связывает имя с человеком: тот, кто откроет ссылку, станет этим игроком, и статистика станет его. Ссылка одноразовая и живёт семь дней.',
   'guide.data': 'Данные',
   'guide.dataBody':
-    'Мы храним имена игроков, которые вы вводите, результаты турниров, сообщения из формы отзыва и то, чем вы входите: telegram-id с именем или адрес почты. Рекламы здесь нет, данные мы не продаём. Турнир видно любому, у кого есть ссылка на него. Состав группы, созданной на сайте, видят только её участники; у группы из чата владельца нет, и её страницу откроет любой вошедший, у кого есть ссылка.',
+    'Мы храним имена игроков, которые вы вводите, результаты турниров, сообщения из формы отзыва и то, чем вы входите: telegram-id с именем или адрес почты. Рекламы здесь нет, данные мы не продаём. Турнир видно любому, у кого есть ссылка на него. Состав группы, созданной на сайте, видят только её участники.',
   'guide.dataContact':
     'Вопрос или просьба удалить данные — напишите через форму внизу страницы или боту командой /feedback. Оставьте контакт, чтобы мы могли ответить.',
   'archive.yourPlace': 'ваше место',
@@ -610,7 +610,7 @@ export const en: Record<Key, string> = {
   'guide.invitesBody': 'A player on the roster is a name somebody typed. It carries the history and belongs to nobody. An invitation binds the name to a person: whoever opens the link becomes that player, and the record becomes theirs. The link works once and lasts seven days.',
   'guide.data': 'Data',
   'guide.dataBody':
-    'We keep the player names you type, tournament results, messages sent through the feedback form, and the way you sign in: a Telegram id with its name, or an email address. There are no ads and we do not sell data. A tournament is visible to anybody holding its link. The roster of a group made on the site is visible only to its members; a group made from a chat has no owner, so anybody signed in who has the link can open its page.',
+    'We keep the player names you type, tournament results, messages sent through the feedback form, and the way you sign in: a Telegram id with its name, or an email address. There are no ads and we do not sell data. A tournament is visible to anybody holding its link. The roster of a group made on the site is visible only to its members.',
   'guide.dataContact':
     'A question, or a request to delete your data? Use the form at the bottom of this page, or send the bot /feedback. Leave a contact so that we can answer.',
   'archive.yourPlace': 'your place',
