@@ -21,6 +21,10 @@ if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
 
+#: Any number, as long as nothing else in this database takes an advisory lock on it.
+_GUEST_STARTS = 5_705_701
+
+
 class GroupRow(NamedTuple):
     id: uuid.UUID
     created_at: datetime
@@ -45,6 +49,31 @@ async def tournament_rows(session: AsyncSession) -> list[TournamentRow]:
         )
     )
     return [TournamentRow(*row) for row in result.all()]
+
+
+async def count_groups_since(
+    session: AsyncSession,
+    since: datetime,
+    *,
+    source_prefix: str = "",
+    owner_id: uuid.UUID | None = None,
+) -> int:
+    """Groups made since then, narrowed to one kind of tag or to one owner."""
+    query = select(func.count(Group.id)).where(Group.created_at >= since)
+    if source_prefix:
+        query = query.where(Group.source.startswith(source_prefix, autoescape=True))
+    if owner_id is not None:
+        query = query.where(Group.owner_account_id == owner_id)
+    return int(await session.scalar(query) or 0)
+
+
+async def lock_guest_starts(session: AsyncSession) -> None:
+    """Make strangers starting a tournament queue up until the end of the transaction.
+
+    Their hourly limit is count-then-insert with no row to lock: a burst of parallel
+    requests would each count the same number and all pass.
+    """
+    await session.execute(select(func.pg_advisory_xact_lock(_GUEST_STARTS)))
 
 
 async def count_feedback_since(

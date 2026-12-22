@@ -35,7 +35,7 @@ from padel_tour.services.health import database_state
 from padel_tour.services.permissions import can_keep_roster
 from padel_tour.services.stats import player_stats
 
-from .deps import API_PREFIX, CurrentAccount, RequiredAccount, Session
+from .deps import API_PREFIX, CurrentAccount, Session, SignedInAccount
 from .schemas import (
     Group,
     GroupDetail,
@@ -112,7 +112,7 @@ async def read_archive(
 @router.get("/me/tournaments")
 async def read_my_tournaments(
     session: Session,
-    actor: RequiredAccount,
+    actor: SignedInAccount,
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = DEFAULT_PAGE,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[TournamentCard]:

@@ -16,7 +16,7 @@ from fastapi import APIRouter
 
 from padel_tour.services import create_invite, peek_invite, redeem_invite
 
-from .deps import API_PREFIX, RequiredAccount, Session
+from .deps import API_PREFIX, RequiredAccount, Session, SignedInAccount
 from .schemas import Invitation, Player, RedeemRequest
 
 router = APIRouter(prefix=API_PREFIX, tags=["invites"])
@@ -42,7 +42,7 @@ async def read_invite(token: str, session: Session) -> Player:
 
 
 @router.post("/invites/redeem")
-async def accept_invite(body: RedeemRequest, session: Session, actor: RequiredAccount) -> Player:
+async def accept_invite(body: RedeemRequest, session: Session, actor: SignedInAccount) -> Player:
     """Accept an invitation as the signed-in account."""
     return await redeem_invite(session, body.token, actor)
 

@@ -24,7 +24,7 @@ from .groups import (
     RenamedPlayer,
 )
 from .invites import Invitation, RedeemRequest
-from .play import NewScore, NewTournament
+from .play import NewScore, NewTournament, QuickTournament
 from .players import PlayerProfile
 from .tournaments import (
     MAX_ROUNDS,
@@ -60,6 +60,7 @@ __all__ = [
     "PlayerProfile",
     "PlayerProgress",
     "ProgressPoint",
+    "QuickTournament",
     "RedeemRequest",
     "RenamedPlayer",
     "Round",

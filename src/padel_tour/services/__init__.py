@@ -44,6 +44,7 @@ from .errors import (
     TableNotFoundError,
     TokenExpiredError,
     TooManyRequestsError,
+    TooManyStartsError,
     TooMuchFeedbackError,
     TournamentNotFoundError,
 )
@@ -61,6 +62,7 @@ from .groups import (
     rename_player,
 )
 from .growth import clean_source, growth
+from .guests import adopt_guest, new_guest, quick_start
 from .invites import (
     claim_player,
     create_invite,
@@ -79,6 +81,7 @@ from .permissions import (
     require_owner,
     viewing,
 )
+from .signed_in import require_signed_in
 from .stats import PlayerStats, player_stats, win_number
 from .telegram_auth import account_for_launch
 from .tournaments import (
@@ -147,6 +150,7 @@ __all__ = [
     "Together",
     "TokenExpiredError",
     "TooManyRequestsError",
+    "TooManyStartsError",
     "TooMuchFeedbackError",
     "TournamentNotFoundError",
     "TournamentSummary",
@@ -158,6 +162,7 @@ __all__ = [
     "account_for_session",
     "active_tournament",
     "add_player",
+    "adopt_guest",
     "advance_round",
     "amend_score",
     "attach_identity",
@@ -189,11 +194,13 @@ __all__ = [
     "list_players",
     "list_tournaments",
     "my_tournaments",
+    "new_guest",
     "open_session",
     "peek_invite",
     "player_for_account",
     "player_history",
     "player_stats",
+    "quick_start",
     "record_score",
     "redeem_invite",
     "redeem_magic_link",
@@ -204,6 +211,7 @@ __all__ = [
     "require_member",
     "require_organiser",
     "require_owner",
+    "require_signed_in",
     "reroll_tournament",
     "start_tournament",
     "viewing",

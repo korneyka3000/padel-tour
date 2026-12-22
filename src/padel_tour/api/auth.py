@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from padel_tour.db import Account
 from padel_tour.services import (
     account_for_launch,
+    adopt_guest,
     close_session,
     groups_for_account,
     is_admin,
@@ -29,7 +30,6 @@ from padel_tour.services import (
     redeem_magic_link,
     request_magic_link,
 )
-from padel_tour.services.accounts import SESSION_TTL
 from padel_tour.services.mail import Mailer, mailer_from_env
 from padel_tour.settings import base_url, settings
 
@@ -37,22 +37,15 @@ from .deps import (
     API_PREFIX,
     SECURE_SESSION_COOKIE,
     SESSION_COOKIE,
-    RequiredAccount,
+    CurrentAccount,
     Session,
+    SignedInAccount,
+    hand_over,
     read_session_cookie,
-    secure_cookies,
-    session_cookie_name,
 )
 from .schemas import Accepted, EnterRequest, LaunchRequest, MagicLinkRequest, Me
 
 router = APIRouter(prefix=f"{API_PREFIX}/auth", tags=["auth"])
-
-#: How long the cookie lasts, matching the absolute deadline on the session row behind it.
-#:
-#: Only the outer limit. The row also dies after :data:`~padel_tour.services.accounts.
-#: SESSION_IDLE_TTL` of silence, which a cookie cannot express — so a browser may well keep
-#: sending one the server has already stopped honouring. That is the right way round.
-SESSION_MAX_AGE = int(SESSION_TTL.total_seconds())
 
 #: The page a sign-in link lands on.
 ENTER_PATH = "/auth/enter"
@@ -71,27 +64,6 @@ def mailer_for(request: Request) -> Mailer:
     """The mailer this app should use. Tests put their own on ``app.state``."""
     configured: Mailer | None = getattr(request.app.state, "mailer", None)
     return configured or mailer_from_env()
-
-
-# ----------------------------------------------------------------------------------- wire
-
-
-def _hand_over(response: Response, token: str) -> None:
-    """Attach a session to the response.
-
-    One function rather than the same eight arguments at every place somebody can sign in.
-    They were copied twice already, and a flag that is right in two of three places is worse
-    than no flag at all.
-    """
-    response.set_cookie(
-        session_cookie_name(),
-        token,
-        max_age=SESSION_MAX_AGE,
-        httponly=True,
-        secure=secure_cookies(),
-        samesite="lax",
-        path="/",
-    )
 
 
 # ------------------------------------------------------------------------------ endpoints
@@ -113,15 +85,20 @@ async def send_magic_link(
 
 
 @router.post("/enter")
-async def enter(body: EnterRequest, session: Session, response: Response) -> Me:
-    """Exchange a link for a session."""
+async def enter(
+    body: EnterRequest, session: Session, response: Response, visitor: CurrentAccount
+) -> Me:
+    """Exchange a link for a session. Tournaments started before signing in come along."""
     account = await redeem_magic_link(session, body.token)
-    _hand_over(response, await open_session(session, account))
+    await adopt_guest(session, visitor, account)
+    hand_over(response, await open_session(session, account))
     return await _me(session, account)
 
 
 @router.post("/telegram")
-async def enter_from_telegram(body: LaunchRequest, session: Session, response: Response) -> Me:
+async def enter_from_telegram(
+    body: LaunchRequest, session: Session, response: Response, visitor: CurrentAccount
+) -> Me:
     """Sign in from inside a Telegram Mini App.
 
     No password, no email, no mail server: Telegram has already established who this is and
@@ -132,7 +109,8 @@ async def enter_from_telegram(body: LaunchRequest, session: Session, response: R
     same person here rather than a second account with none of their history.
     """
     account = await account_for_launch(session, body.init_data, settings().bot_token)
-    _hand_over(response, await open_session(session, account))
+    await adopt_guest(session, visitor, account)
+    hand_over(response, await open_session(session, account))
     return await _me(session, account)
 
 
@@ -152,8 +130,8 @@ async def sign_out(request: Request, session: Session, response: Response) -> No
 
 
 @router.get("/me")
-async def me(session: Session, actor: RequiredAccount) -> Me:
-    """Who is signed in, and which groups they can see."""
+async def me(session: Session, actor: SignedInAccount) -> Me:
+    """Who is signed in, and which groups they can see. A guest is not signed in."""
     return await _me(session, actor)
 
 

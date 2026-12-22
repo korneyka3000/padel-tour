@@ -12,11 +12,12 @@ from collections.abc import AsyncIterator
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, Request, Response
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from padel_tour.db import Account, create_engine, create_session_factory, database_url
-from padel_tour.services import account_for_session, is_admin
+from padel_tour.services import account_for_session, is_admin, require_signed_in
+from padel_tour.services.accounts import SESSION_TTL
 from padel_tour.services.actors import ANONYMOUS, Anonymous
 from padel_tour.services.errors import ForbiddenError, NotSignedInError
 from padel_tour.settings import base_url
@@ -59,6 +60,32 @@ def read_session_cookie(request: Request) -> str | None:
     both is what makes that a rename rather than a forced sign-out for everyone.
     """
     return request.cookies.get(SECURE_SESSION_COOKIE) or request.cookies.get(SESSION_COOKIE)
+
+
+#: How long the cookie lasts, matching the absolute deadline on the session row behind it.
+#:
+#: Only the outer limit. The row also dies after :data:`~padel_tour.services.accounts.
+#: SESSION_IDLE_TTL` of silence, which a cookie cannot express — so a browser may well keep
+#: sending one the server has already stopped honouring. That is the right way round.
+SESSION_MAX_AGE = int(SESSION_TTL.total_seconds())
+
+
+def hand_over(response: Response, token: str) -> None:
+    """Attach a session to the response.
+
+    One function rather than the same eight arguments at every place somebody can sign in.
+    They were copied twice already, and a flag that is right in two of three places is worse
+    than no flag at all.
+    """
+    response.set_cookie(
+        session_cookie_name(),
+        token,
+        max_age=SESSION_MAX_AGE,
+        httponly=True,
+        secure=secure_cookies(),
+        samesite="lax",
+        path="/",
+    )
 
 
 @lru_cache(maxsize=1)
@@ -142,6 +169,19 @@ async def require_account(actor: CurrentAccount) -> Account:
 
 
 RequiredAccount = Annotated[Account, Depends(require_account)]
+
+
+async def require_signed_in_account(session: Session, actor: RequiredAccount) -> Account:
+    """The account behind this request, unless it is a guest's.
+
+    A guest holds a session so that they can run the tournament they started. That is not
+    the same as having signed in, and most of this API means the second.
+    """
+    await require_signed_in(session, actor)
+    return actor
+
+
+SignedInAccount = Annotated[Account, Depends(require_signed_in_account)]
 
 
 async def require_admin(session: Session, actor: RequiredAccount) -> Account:

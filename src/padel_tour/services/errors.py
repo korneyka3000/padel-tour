@@ -86,6 +86,10 @@ class TooMuchFeedbackError(TooManyRequestsError):
     """More feedback in an hour than one person writes — or than all strangers together may."""
 
 
+class TooManyStartsError(TooManyRequestsError):
+    """More tournaments in an hour than one person runs, or than all strangers together may."""
+
+
 class ForbiddenError(ServiceError):
     """Signed in, but not allowed to do this.
 

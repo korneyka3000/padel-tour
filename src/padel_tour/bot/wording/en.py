@@ -207,6 +207,9 @@ ERRORS: dict[str, str] = {
     "token_expired": "This link has expired — ask for a new one",
     "too_many_requests": "A link is already on its way — check your inbox",
     "too_much_feedback": "Too many messages this hour — try again later",
+    "too_many_starts": (
+        "Too many new tournaments this hour. Try again later, or run yours with the Telegram bot"
+    ),
     "invite_not_found": "No such invitation",
     "invite_used": "That invitation has already been accepted",
     "no_active_tournament": "No tournament is running right now",

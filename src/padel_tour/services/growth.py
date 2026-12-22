@@ -36,6 +36,9 @@ ACTIVE_WINDOW = timedelta(days=14)
 #: Weeks shown in the weekly table.
 WEEKS = 8
 
+#: How the tag of a tournament started without signing in begins.
+GUEST_SOURCE = "guest"
+
 _SOURCE_CHARS = re.compile(r"[^a-z0-9_-]")
 
 
@@ -50,6 +53,16 @@ def clean_source(raw: str | None) -> str | None:
         return None
     cleaned = _SOURCE_CHARS.sub("", raw.strip().lower())[:SOURCE_LENGTH]
     return cleaned or None
+
+
+def guest_source(raw: str | None) -> str:
+    """The tag of a tournament started without signing in, keeping the channel it came by."""
+    channel = clean_source(raw)
+    return GUEST_SOURCE if channel is None else f"{GUEST_SOURCE}_{channel}"[:SOURCE_LENGTH]
+
+
+def _is_guest(group: repositories.GroupRow) -> bool:
+    return (group.source or "").startswith(GUEST_SOURCE)
 
 
 # --------------------------------------------------------------------------------- funnel
@@ -72,7 +85,12 @@ class Source(View):
 
 
 class Growth(View):
-    """Whether people find this, try it, and come back."""
+    """Whether people find this, try it, and come back.
+
+    Groups made for a guest's tournament are counted apart. Each holds one tournament and is
+    never used again, so among real groups they would read as people who did not return.
+    Tournament totals and the table of tags include them.
+    """
 
     groups: int
     new_groups_7d: int
@@ -87,6 +105,9 @@ class Growth(View):
     cohort: int
     #: Of the cohort, how many started a second tournament within 21 days of the first.
     returned: int
+    #: Tournaments started without signing in, ever, and how many were played out.
+    guest_started: int
+    guest_finished: int
     weeks: list[Week]
     sources: list[Source]
 
@@ -99,13 +120,16 @@ def _monday(moment: datetime) -> date:
 async def growth(session: AsyncSession, *, now: datetime | None = None) -> Growth:
     """The funnel, computed from what the database already holds."""
     now = now or utc_now()
-    groups = await repositories.group_rows(session)
+    every_group = await repositories.group_rows(session)
+    groups = [group for group in every_group if not _is_guest(group)]
+    guests = {group.id for group in every_group if _is_guest(group)}
     tournaments = await repositories.tournament_rows(session)
 
     started: dict[uuid.UUID, list[datetime]] = defaultdict(list)
     finished_groups: set[uuid.UUID] = set()
     for row in tournaments:
-        started[row.group_id].append(row.created_at)
+        if row.group_id not in guests:
+            started[row.group_id].append(row.created_at)
         if row.finished_at is not None:
             finished_groups.add(row.group_id)
 
@@ -122,11 +146,15 @@ async def growth(session: AsyncSession, *, now: datetime | None = None) -> Growt
         finished_7d=sum(
             row.finished_at is not None and row.finished_at >= week_ago for row in tournaments
         ),
-        activated=len(finished_groups),
+        activated=len(finished_groups - guests),
         cohort=cohort,
         returned=returned,
+        guest_started=sum(row.group_id in guests for row in tournaments),
+        guest_finished=sum(
+            row.group_id in guests and row.finished_at is not None for row in tournaments
+        ),
         weeks=_weekly(groups, tournaments, now),
-        sources=_by_source(groups, finished_groups),
+        sources=_by_source(every_group, finished_groups),
     )
 
 
@@ -180,9 +208,11 @@ def _by_source(groups: list[repositories.GroupRow], finished: set[uuid.UUID]) ->
 
 
 __all__ = [
+    "GUEST_SOURCE",
     "Growth",
     "Source",
     "Week",
     "clean_source",
     "growth",
+    "guest_source",
 ]

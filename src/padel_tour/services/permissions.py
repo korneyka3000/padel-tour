@@ -35,6 +35,7 @@ from .errors import (
     NotTheOwnerError,
     TournamentNotFoundError,
 )
+from .signed_in import require_signed_in
 from .views import Viewing
 
 if TYPE_CHECKING:
@@ -135,6 +136,7 @@ async def require_keeper(session: AsyncSession, actor: Actor, group_id: uuid.UUI
     group = await repositories.group_by_id(session, group_id)
     if group is None:
         raise GroupNotFoundError(f"no group with id {group_id}")
+    await require_signed_in(session, actor)
     keeper = await keeper_of(session, group)
     if keeper == account.id or (keeper is None and in_chat_of(actor, group_id)):
         return

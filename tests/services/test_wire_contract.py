@@ -105,6 +105,8 @@ PUBLISHED: dict[str, set[str]] = {
         "activated",
         "cohort",
         "returned",
+        "guest_started",
+        "guest_finished",
         "weeks",
         "sources",
     },

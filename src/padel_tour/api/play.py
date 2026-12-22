@@ -14,10 +14,10 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from padel_tour.db import Account
+from padel_tour.db import Account, utc_now
 from padel_tour.engine import ResultAlreadyRecordedError
 from padel_tour.services import (
     TournamentView,
@@ -25,14 +25,24 @@ from padel_tour.services import (
     amend_score,
     extend_tournament,
     finish_tournament,
+    new_guest,
+    open_session,
+    quick_start,
     record_score,
     reroll_tournament,
     start_tournament,
     viewing,
 )
 
-from .deps import API_PREFIX, RequiredAccount, Session
-from .schemas import NewScore, NewTournament, Tournament
+from .deps import (
+    API_PREFIX,
+    CurrentAccount,
+    RequiredAccount,
+    Session,
+    SignedInAccount,
+    hand_over,
+)
+from .schemas import NewScore, NewTournament, QuickTournament, Tournament
 
 router = APIRouter(prefix=API_PREFIX, tags=["play"])
 
@@ -48,7 +58,7 @@ async def _rendered(session: AsyncSession, view: TournamentView, actor: Account)
 
 @router.post("/groups/{group_id}/tournaments", status_code=status.HTTP_201_CREATED)
 async def draw_tournament(
-    group_id: uuid.UUID, body: NewTournament, session: Session, actor: RequiredAccount
+    group_id: uuid.UUID, body: NewTournament, session: Session, actor: SignedInAccount
 ) -> Tournament:
     """Draw a tournament for a group. Whoever draws it organises it.
 
@@ -57,6 +67,25 @@ async def draw_tournament(
     """
     view = await start_tournament(session, group_id, body.player_ids, body.config(), actor=actor)
     return await _rendered(session, view, actor)
+
+
+@router.post("/play", status_code=status.HTTP_201_CREATED)
+async def play_now(
+    body: QuickTournament, session: Session, response: Response, visitor: CurrentAccount
+) -> Tournament:
+    """Names in, tournament out. Open to a stranger.
+
+    A stranger leaves with a session, which is what lets this browser and no other enter the
+    scores. The link to the tournament carries nothing of the kind.
+    """
+    account = visitor if isinstance(visitor, Account) else None
+    if account is None:
+        account = await new_guest(session)
+        hand_over(response, await open_session(session, account))
+    view = await quick_start(
+        session, body.names, body.config(), account=account, source=body.source, now=utc_now()
+    )
+    return await _rendered(session, view, account)
 
 
 @router.post("/tournaments/{tournament_id}/reroll")
