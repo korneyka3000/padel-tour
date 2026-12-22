@@ -26,7 +26,7 @@ from padel_tour.services.actors import ChatMember
 from .language import switch
 from .navigation import show
 from .scoring import court, finish, points, winner
-from .setup import begin, claim, drop, release, reroll, setting, toggle
+from .setup import begin, claim, drop, open_roster, release, reroll, setting, toggle
 from .shared import (
     NOTHING,
     Outcome,
@@ -172,6 +172,8 @@ async def _squad_action(
             return await claim(session, press.arg, group_id, actor)
         case Action.RELEASE:
             return await release(session, press.arg, group_id, actor)
+        case Action.ACCESS:
+            return await open_roster(session, press.arg, group_id, actor)
     return None
 
 

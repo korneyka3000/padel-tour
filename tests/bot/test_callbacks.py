@@ -11,6 +11,7 @@ from padel_tour.bot.callbacks import (
     Action,
     Callback,
     Screen,
+    access,
     confirm,
     court,
     parse_player_id,
@@ -53,6 +54,7 @@ def test_every_builder_fits_telegrams_limit() -> None:
         points(32),
         plain(Action.ADVANCE),
         confirm(Action.FINISH),
+        access(is_open=False),
     ]
     for data in longest:
         assert len(data.encode()) <= MAX_CALLBACK_BYTES, data

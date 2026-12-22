@@ -6,7 +6,7 @@ import secrets
 from typing import TYPE_CHECKING
 
 from padel_tour import repositories
-from padel_tour.db import Tournament, TournamentStatus
+from padel_tour.db import Tournament, TournamentStatus, utc_now
 from padel_tour.db.mapper import build_round_row, load_state, sync_state
 from padel_tour.engine import (
     Format,
@@ -22,7 +22,7 @@ from padel_tour.services.errors import (
     ActiveTournamentExistsError,
 )
 from padel_tour.services.groups import get_group
-from padel_tour.services.permissions import require_member, require_organiser
+from padel_tour.services.permissions import require_can_finish, require_member, require_organiser
 from padel_tour.services.tournaments.queries import active_tournament, get_tournament
 from padel_tour.services.tournaments.rows import (
     entries_for,
@@ -34,6 +34,7 @@ from padel_tour.services.tournaments.rows import (
 if TYPE_CHECKING:
     import uuid
     from collections.abc import Sequence
+    from datetime import datetime
 
     from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -158,10 +159,14 @@ async def extend_tournament(
 
 
 async def finish_tournament(
-    session: AsyncSession, tournament_id: uuid.UUID, *, actor: Caller = None
+    session: AsyncSession,
+    tournament_id: uuid.UUID,
+    *,
+    actor: Caller = None,
+    now: datetime | None = None,
 ) -> TournamentView:
     """End the tournament wherever it stands. Allowed at any round."""
-    await require_organiser(session, actor, tournament_id)
+    await require_can_finish(session, actor, tournament_id, now=now or utc_now())
     row = await load_row(session, tournament_id, for_update=True)
     state = finish(load_state(row))
     sync_state(row, state)

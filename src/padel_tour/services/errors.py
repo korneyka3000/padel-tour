@@ -110,6 +110,10 @@ class NotTheOrganiserError(ForbiddenError):
     """Only whoever started this tournament can end or redraw it."""
 
 
+class FinishTooSoonError(NotTheOrganiserError):
+    """Anybody in the chat may end an abandoned tournament, but this one is not that old yet."""
+
+
 class NotOnThisCourtError(ForbiddenError):
     """A known player of this tournament, but not one of the four who played this match."""
 

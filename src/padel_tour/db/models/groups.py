@@ -14,6 +14,7 @@ from sqlalchemy import (
     Integer,
     String,
     Uuid,
+    false,
     func,
     text,
 )
@@ -70,6 +71,8 @@ class Group(Base):
     #: The language the bot speaks in this group's chat, ``ru`` or ``en``. ``None`` reads as
     #: Russian: every group from before there was a choice is a Russian-speaking one.
     language: Mapped[str | None] = mapped_column(String(LANGUAGE_LENGTH), default=None)
+    #: Whether anybody in the group's chat may edit the roster, or only whoever keeps it.
+    roster_open: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
 
     players: Mapped[list[Player]] = relationship(
