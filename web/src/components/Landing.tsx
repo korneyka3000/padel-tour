@@ -8,18 +8,33 @@
 
 import { Link } from 'react-router'
 
+import { lastGame } from '../lib/lastGame'
 import { BotLinks } from './BotLinks'
 import { Demo } from './Demo'
 import { useT } from './Locale'
 
 export function Landing() {
   const t = useT()
+  const game = lastGame()
   return (
     <>
       <header>
         <h1 className="title landing-title">{t('landing.title')}</h1>
         <p className="landing-lede">{t('landing.lede')}</p>
         <BotLinks />
+        <p className="landing-more">
+          {t('landing.orHere')}{' '}
+          <Link className="text-link" to="/play">
+            {t('landing.play')}
+          </Link>
+        </p>
+        {game && (
+          <p className="landing-more">
+            <Link className="text-link" to={`/t/${game.id}`}>
+              {t('landing.resume')}
+            </Link>
+          </p>
+        )}
       </header>
 
       <Demo />
@@ -50,6 +65,9 @@ export function Landing() {
         </h2>
         <p className="subtitle">{t('landing.webBody')}</p>
         <div className="actions">
+          <Link className="button" to="/play">
+            {t('landing.webPlay')}
+          </Link>
           <Link className="button button-quiet" to="/sign-in">
             {t('landing.webSignIn')}
           </Link>

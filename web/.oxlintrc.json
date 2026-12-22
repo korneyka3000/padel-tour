@@ -44,7 +44,6 @@
         "src/lib/i18n.ts",
         "src/lib/i18n.test.ts",
         "src/lib/api.ts",
-        "src/pages/DrawPage.tsx",
         "src/pages/AdminPage.tsx",
         "src/routing.test.ts"
       ],

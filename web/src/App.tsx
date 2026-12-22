@@ -17,6 +17,7 @@ import { GuidePage } from './pages/GuidePage'
 import { AdminPage } from './pages/AdminPage'
 import { HomePage } from './pages/HomePage'
 import { InvitePage } from './pages/InvitePage'
+import { PlayPage } from './pages/PlayPage'
 import { PlayerPage } from './pages/PlayerPage'
 import { SignInPage } from './pages/SignInPage'
 import { TournamentPage } from './pages/TournamentPage'
@@ -37,6 +38,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/guide" element={<GuidePage />} />
+              <Route path="/play" element={<PlayPage />} />
               <Route path="/sign-in" element={<SignInPage />} />
               <Route path="/auth/enter" element={<EnterPage />} />
               <Route path="/i/:token" element={<InvitePage />} />

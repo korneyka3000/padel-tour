@@ -6,17 +6,20 @@ import { Link, useParams } from 'react-router'
 import { Failed, Loading, useAsync } from '../components/Async'
 import { Climb } from '../components/Climb'
 import { CourtGrid } from '../components/Court'
+import { GuestPanel } from '../components/GuestPanel'
 import { Podium } from '../components/Podium'
 import { Standings } from '../components/Standings'
 import type { Scoring } from '../components/Court'
 import type { Tournament } from '../lib/api'
 import { useT } from '../components/Locale'
 import { api, canScore } from '../lib/api'
+import { useSession } from '../lib/auth'
 import { useTitle } from '../lib/title'
 
 export function TournamentPage() {
   const t = useT()
   const { id = '' } = useParams()
+  const { me, loading: checking } = useSession()
   const { data, error, loading } = useAsync(() => api.tournament(id), [id])
   // Every write answers with the whole tournament, so the screen is redrawn from the
   // server's own copy rather than from a guess about what the write changed.
@@ -69,10 +72,17 @@ export function TournamentPage() {
     />
   ) : null
 
+  // The one person who runs this without an account, and has to be told what that means.
+  const guest =
+    !checking && !me && tournament.viewer.is_organiser ? (
+      <GuestPanel finished={tournament.finished} />
+    ) : null
+
   return (
     <>
-      <Link className="back" to={`/g/${tournament.group_id}`}>
-        {t('nav.toGroup')}
+      {/* Somebody who is not signed in has no group page to go back to. */}
+      <Link className="back" to={me ? `/g/${tournament.group_id}` : '/'}>
+        {t(me ? 'nav.toGroup' : 'nav.home')}
       </Link>
 
       <header>
@@ -102,10 +112,12 @@ export function TournamentPage() {
           <Standings rows={tournament.standings} />
           <Climb progression={tournament.progression} />
           {rounds}
+          {guest}
         </>
       ) : (
         <>
           {rounds}
+          {guest}
           <Standings rows={tournament.standings} />
           <Climb progression={tournament.progression} />
         </>

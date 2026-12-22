@@ -162,6 +162,8 @@ function GrowthView() {
     ['growth.activeGroups', data.active_groups],
     ['growth.tournaments7d', data.tournaments_7d],
     ['growth.finished7d', data.finished_7d],
+    ['growth.guestStarted', data.guest_started],
+    ['growth.guestFinished', data.guest_finished],
   ] as const
 
   return (
