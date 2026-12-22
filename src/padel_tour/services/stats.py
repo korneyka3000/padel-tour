@@ -29,6 +29,8 @@ if TYPE_CHECKING:
 
     from padel_tour.db import Tournament
 
+    from .views import TournamentView
+
 #: A finish in the top three counts as a podium.
 PODIUM_RANK = 3
 
@@ -123,6 +125,22 @@ async def player_stats(session: AsyncSession, player_id: uuid.UUID) -> PlayerSta
         partners=with_them,
         opponents=against_them,
     )
+
+
+async def win_number(session: AsyncSession, view: TournamentView) -> int:
+    """Which win this tournament is for whoever won it: 1 for a first, 2 for a second.
+
+    Counted up to this tournament and no further, so an old one keeps its number however many
+    are played after it. One that ended before a ball was hit was nobody's win.
+    """
+    winner = view.standings[0].player_id
+    rows = await repositories.tournaments_of_player(session, winner)
+    tops = (
+        standings(load_state(row))[0]
+        for row in rows
+        if row.finished_at is not None and row.created_at <= view.created_at
+    )
+    return sum(1 for top in tops if top.played and top.player == to_player_id(winner))
 
 
 def _company(

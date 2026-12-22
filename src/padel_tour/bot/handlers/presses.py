@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import logging
 from typing import TYPE_CHECKING
 
 from aiogram import F
-from aiogram.exceptions import TelegramBadRequest
-from aiogram.types import BufferedInputFile, CallbackQuery, Message
+from aiogram.types import CallbackQuery, Message
 
-from padel_tour.bot import chart, podium, screens
+from padel_tour.bot import chart, screens
 from padel_tour.bot.callbacks import Action, Callback, Screen, parse_number
 from padel_tour.bot.screen_store import hide_chart, show_chart
 from padel_tour.bot.wording import say, tr
@@ -19,10 +17,10 @@ from padel_tour.services import (
     active_tournament,
     advance_round,
     extend_tournament,
-    get_tournament,
 )
 from padel_tour.services.actors import ChatMember
 
+from .celebration import celebrate, send_story
 from .language import switch
 from .navigation import show
 from .scoring import court, finish, points, winner
@@ -47,9 +45,6 @@ if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
 
-logger = logging.getLogger(__name__)
-
-
 @router.callback_query(F.data)
 async def on_press(query: CallbackQuery, session: AsyncSession, bot: Bot) -> None:
     """Every button in the bot arrives here."""
@@ -66,6 +61,10 @@ async def on_press(query: CallbackQuery, session: AsyncSession, bot: Bot) -> Non
 
     if parsed.action is Action.LANGUAGE:
         await switch(bot, session, query, group_id=group_id, code=parsed.arg, actor=actor)
+        return
+
+    if parsed.action is Action.STORY:
+        await send_story(bot, session, query, group_id=group_id, arg=parsed.arg)
         return
 
     if parsed.action is Action.SHOW and parsed.arg == Screen.CHART:
@@ -102,7 +101,7 @@ async def on_press(query: CallbackQuery, session: AsyncSession, bot: Bot) -> Non
 
     await query.answer(note or None)
     if running is not None and await active_tournament(session, group_id) is None:
-        await _celebrate(bot, session, chat_id, running.id)
+        await celebrate(bot, session, chat_id, running.id)
     if rendered is not None:
         await paint(
             bot, session, chat_id, rendered, tournament_id=tournament_id, message_id=message_id
@@ -223,34 +222,6 @@ async def _lifecycle_action(
             view = await advance_round(session, view.id, actor=actor)
             return screens.round_screen(view), view.id, tr("note.extended")
     return None
-
-
-async def _celebrate(
-    bot: Bot, session: AsyncSession, chat_id: int, tournament_id: uuid.UUID
-) -> None:
-    """Post the final card, once, at the moment a tournament ends.
-
-    Its own message, and unlike the chart it is not taken down again. Two hours on court
-    end in something the group can scroll back to and send to whoever missed it — deleting
-    that on the next button press would be the opposite of the point.
-
-    A failure here is swallowed. The tournament is over either way, and a chat that cannot
-    receive a photo should still see its final table.
-    """
-    view = await get_tournament(session, tournament_id)
-    card = podium.render(view)
-    if card is None:  # pragma: no cover - a tournament with no played round cannot finish here
-        return
-    caption, markup = screens.podium_caption(view)
-    try:
-        await bot.send_photo(
-            chat_id=chat_id,
-            photo=BufferedInputFile(card, filename="podium.png"),
-            caption=caption,
-            reply_markup=markup,
-        )
-    except TelegramBadRequest:
-        logger.info("could not post the final card to %s", chat_id)
 
 
 async def _chart(

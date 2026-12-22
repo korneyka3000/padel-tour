@@ -79,7 +79,7 @@ from .permissions import (
     require_owner,
     viewing,
 )
-from .stats import PlayerStats, player_stats
+from .stats import PlayerStats, player_stats, win_number
 from .telegram_auth import account_for_launch
 from .tournaments import (
     active_tournament,
@@ -207,4 +207,5 @@ __all__ = [
     "reroll_tournament",
     "start_tournament",
     "viewing",
+    "win_number",
 ]

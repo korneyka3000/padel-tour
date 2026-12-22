@@ -100,6 +100,11 @@ TEXTS: dict[str, str] = {
     "podium.footer": "Свой турнир в чате — {address}",
     "podium.table": "📊 Вся таблица",
     "podium.invite": "🎾 Провести свой турнир",
+    "podium.story": "📸 Карточка для сторис",
+    "story.title": "ПОБЕДА",
+    "story.subtitle": "в турнире по паделу",
+    "story.caption": "Сохраните картинку и выложите в сторис",
+    "story.refused": "Не получилось отправить картинку. Разрешите боту присылать фото в этот чат.",
     # history
     "history.title": "<b>Прошедшие турниры</b>",
     "history.empty": "Пока ни одного.",

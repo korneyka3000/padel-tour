@@ -95,6 +95,11 @@ TEXTS: dict[str, str] = {
     "podium.footer": "Run your own tournament in a chat: {address}",
     "podium.table": "📊 Full table",
     "podium.invite": "🎾 Run your own tournament",
+    "podium.story": "📸 Card for Stories",
+    "story.title": "WINNER",
+    "story.subtitle": "of a padel tournament",
+    "story.caption": "Save the picture and post it to your story",
+    "story.refused": "Could not send the picture. Let the bot post photos in this chat.",
     # history
     "history.title": "<b>Past tournaments</b>",
     "history.empty": "None yet.",

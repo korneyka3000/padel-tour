@@ -14,11 +14,12 @@ from padel_tour.bot.callbacks import (
     access,
     confirm,
     court,
-    parse_player_id,
+    parse_id,
     plain,
     points,
     setting,
     show,
+    story,
     toggle,
     winner,
 )
@@ -48,6 +49,7 @@ def test_every_builder_fits_telegrams_limit() -> None:
     longest = [
         show(Screen.HISTORY),
         toggle(uuid.uuid7()),
+        story(uuid.uuid7()),
         setting("pat", "top_heavy"),
         court(99),
         winner("draw"),
@@ -70,11 +72,11 @@ def test_player_ids_survive_the_trip() -> None:
     player_id = uuid.uuid7()
     parsed = Callback.parse(toggle(player_id))
     assert parsed is not None
-    assert parse_player_id(parsed.arg) == player_id
+    assert parse_id(parsed.arg) == player_id
 
 
 def test_a_mangled_player_id_is_none_not_an_exception() -> None:
-    assert parse_player_id("nonsense") is None
+    assert parse_id("nonsense") is None
 
 
 def test_screen_names_are_stable() -> None:

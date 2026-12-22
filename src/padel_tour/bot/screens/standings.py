@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from aiogram.types import InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from padel_tour.bot.callbacks import Action, Screen, confirm, plain, show
+from padel_tour.bot.callbacks import Action, Screen, confirm, plain, show, story
 from padel_tour.bot.screens.base import MEDALS, PODIUM, Rendered, esc, nav
 from padel_tour.bot.wording import tr
 from padel_tour.settings import base_url, invite_url, mini_app_url
@@ -154,15 +154,19 @@ def chart_caption(view: TournamentView) -> Rendered:
     return "\n".join(lines), builder.as_markup()
 
 
-def podium_caption(view: TournamentView) -> Rendered:
-    """What goes under the final card: who won, and two ways out of this chat.
+def podium_caption(view: TournamentView, *, with_story: bool = True) -> Rendered:
+    """What goes under the final card: who won, their card for Stories, two ways out of this chat.
 
     The card is what gets forwarded, so its buttons are written for whoever receives it: the
     full table on the site, which opens for anyone holding the link, and the bot for a group
     of their own. Both carry a tag, which is how the funnel tells this channel apart.
+
+    The Stories button is for the chat itself, and goes once the card has been posted.
     """
     text = tr("podium.caption", name=esc(view.standings[0].name))
     builder = InlineKeyboardBuilder()
+    if with_story:
+        builder.row(InlineKeyboardButton(text=tr("podium.story"), callback_data=story(view.id)))
     builder.row(
         InlineKeyboardButton(
             text=tr("podium.table"), url=f"{base_url()}/t/{view.id}?src={PODIUM_SOURCE}"

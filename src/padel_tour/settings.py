@@ -190,6 +190,12 @@ def bot_address() -> str:
     return f"t.me/{bot}" if bot else base_url().removeprefix("https://")
 
 
+def bot_handle() -> str:
+    """The bot as people type it, ``@<bot>``, for a picture that leaves Telegram."""
+    bot = settings().bot_username.strip().lstrip("@")
+    return f"@{bot}" if bot else bot_address()
+
+
 __all__ = [
     "DEFAULT_BASE_URL",
     "DEFAULT_SMTP_PORT",
@@ -198,6 +204,7 @@ __all__ = [
     "Settings",
     "base_url",
     "bot_address",
+    "bot_handle",
     "invite_url",
     "mini_app_url",
     "settings",
