@@ -6,32 +6,25 @@ import { Link } from 'react-router'
 import { TournamentList } from '../components/Archive'
 import { Loading, useAsync } from '../components/Async'
 import { api } from '../lib/api'
+import { Landing } from '../components/Landing'
 import { useT } from '../components/Locale'
-import { useSession } from '../lib/auth'
+import { useSession, wasSignedIn } from '../lib/auth'
 import { source } from '../lib/source'
+import { insideTelegram } from '../lib/telegram'
 
 export function HomePage() {
-  const t = useT()
   const { me, loading, refresh } = useSession()
+
+  // The server can take seconds to say who this is, and a stranger should not spend them
+  // looking at a spinner. Only somebody likely to be signed in is made to wait.
+  if (loading && (wasSignedIn() || insideTelegram())) return <Loading />
+  if (!me) return <Landing />
 
   return (
     <>
-      <header>
-        <p className="eyebrow">{t('home.formats')}</p>
-        <h1 className="title">Padel Tour</h1>
-        <p className="subtitle">{t('home.tagline')}</p>
-      </header>
-
-      {loading ? (
-        <Loading />
-      ) : me ? (
-        <>
-          <Groups groups={me.groups} onChange={refresh} />
-          <MyTournaments />
-        </>
-      ) : (
-        <Invitation />
-      )}
+      <h1 className="visually-hidden">Padel Tour</h1>
+      <Groups groups={me.groups} onChange={refresh} />
+      <MyTournaments />
     </>
   )
 }
@@ -61,32 +54,6 @@ function MyTournaments() {
       ) : (
         <p className="subtitle">{t('home.noTournaments')}</p>
       )}
-    </section>
-  )
-}
-
-/** What a visitor sees. Nothing is listed, because groups belong to the people in them. */
-function Invitation() {
-  const t = useT()
-  return (
-    <section className="section">
-      <div className="section-head">
-        <h2>{t('home.startHere')}</h2>
-      </div>
-      <p className="subtitle">
-        {t('home.startBody')}
-      </p>
-      <Link className="button" to="/sign-in">
-        {t('nav.signIn')}
-      </Link>
-      <p className="aside">
-        {t('home.telegramHint')} <code>/start</code>.
-      </p>
-      {/* The one page a stranger can read. Without it the first thing a new person meets is
-          a request to sign in to see nothing they recognise. */}
-      <p className="aside">
-        <Link to="/guide">{t('guide.title')}</Link>
-      </p>
     </section>
   )
 }

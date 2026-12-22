@@ -5,13 +5,13 @@
  * that need more than a chat message and a spare hand: what the two formats actually differ
  * in, why the table is won on points rather than wins, and who is allowed to do what.
  *
- * Reachable without signing in, on purpose. It is the one page a stranger can read, and the
- * signed-out home page points at it — otherwise the first thing a new person meets is a
- * request to sign in to see nothing they recognise.
+ * Reachable without signing in, on purpose: the front page points at it, and it ends with the
+ * same way into the bot, because whoever reads this far has decided.
  */
 
 import { Link } from 'react-router'
 
+import { BotLinks } from '../components/BotLinks'
 import { useT } from '../components/Locale'
 import type { Key } from '../lib/i18n'
 import { useTitle } from '../lib/title'
@@ -61,6 +61,10 @@ export function GuidePage() {
           )}
         </section>
       ))}
+
+      <div className="section">
+        <BotLinks />
+      </div>
     </>
   )
 }

@@ -34,12 +34,34 @@ export const ru = {
   'notFound.body': 'Проверьте ссылку.',
 
   // ─────────────────────────────────────────────────────────────── home
-  'home.formats': 'Американо · Мексикано',
-  'home.tagline': 'Кто с кем играет, кто впереди и как это менялось.',
-  'home.startHere': 'Начните здесь',
-  'home.startBody':
-    'Группы видны только своим. Войдите по ссылке из почты — или откройте приглашение, если вам его прислали.',
-  'home.telegramHint': 'В Telegram проще: добавьте бота в чат и напишите',
+  'landing.title': 'Турнир по паделу прямо в чате',
+  'landing.lede':
+    'Добавьте бота в Telegram-чат вашей компании. Он составит пары на каждый раунд, посчитает очки и покажет, кто впереди. Бесплатно и без регистрации.',
+  'landing.start': 'Как начать',
+  'landing.step1': 'Добавьте бота в чат, где вы договариваетесь об игре.',
+  'landing.step2': 'Напишите, кто играет:',
+  'landing.step2Command': '/add Аня, Боря, Вика, Гена',
+  'landing.step3':
+    'Нажмите «Новый турнир» и выберите формат: американо или мексикано. После каждого матча вносите счёт, таблица обновится сама.',
+  'landing.guide': 'Чем отличаются форматы и как считаются очки',
+  'landing.web': 'Без Telegram',
+  'landing.webBody':
+    'Турнир можно провести и на сайте: войдите по почте, создайте группу и добавьте игроков.',
+  'landing.webSignIn': 'Войти по почте',
+
+  'bot.addToChat': 'Добавить бота в чат',
+  'bot.open': 'Открыть {handle}',
+
+  'demo.title': 'Вот весь турнир на четверых',
+  'demo.body':
+    'Американо: каждый по разу играет в паре с каждым. Очки пары получает каждый из двоих, побеждает тот, кто набрал больше.',
+  'demo.round': 'Раунд {round}',
+  'demo.after': 'Таблица после раунда {round}',
+  'demo.player1': 'Аня',
+  'demo.player2': 'Боря',
+  'demo.player3': 'Вика',
+  'demo.player4': 'Гена',
+
   'home.yourGroups': 'Ваши группы',
   'home.noGroups': 'Пока ни одной. Заведите свою — вы станете её владельцем.',
   'home.newGroup': 'Новая группа',
@@ -56,6 +78,8 @@ export const ru = {
   'signIn.send': 'Прислать ссылку',
   'signIn.sending': 'Отправляем…',
   'signIn.failed': 'Не отправилось',
+  'signIn.telegram':
+    'Играете через бота? Не входите по почте: это будет отдельный аккаунт без ваших турниров. Напишите /login боту в личку, он пришлёт ссылку для входа.',
   'signIn.checkMail': 'Проверьте почту',
   'signIn.sentTo': 'Отправили ссылку на {email}. Она действует пятнадцать минут и срабатывает один раз.',
 
@@ -206,25 +230,34 @@ export const ru = {
   'guide.lede': 'Padel Tour раскладывает турнир за вас: кто с кем играет каждый раунд, сколько у кого очков и кто в итоге выиграл. Вам остаётся играть и вводить счёт.',
   'guide.flow': 'Как проходит турнир',
   'guide.flow1': 'Соберите состав. В чате — командой /add, на сайте — в разделе группы. Игрок это просто имя; аккаунт ему не нужен.',
-  'guide.flow2': 'Начните турнир. Выберите, кто сегодня играет, формат и до скольки очков идёт матч. Игроков должно быть кратно четырём.',
+  'guide.flow2':
+    'Начните турнир. Выберите, кто сегодня играет, формат и до скольки очков идёт матч. Игроков должно быть кратно четырём; в американо — не больше 24.',
   'guide.flow3': 'Играйте раунд. Бот и сайт показывают корты: кто с кем и против кого. Матч идёт до фиксированной суммы очков.',
-  'guide.flow4': 'Введите счёт. Таблица и график пересчитываются сразу. Ошиблись — счёт можно поправить, ничего не сломается.',
+  'guide.flow4':
+    'Введите счёт. Таблица и график пересчитываются сразу. Ошиблись — исправьте счёт на сайте, на странице турнира.',
   'guide.formats': 'Американо и мексикано',
   'guide.americano': 'Американо — расписание известно заранее. Каждый играет в паре с каждым ровно один раз, и против каждого ровно дважды. Восемь человек — семь раундов. Формат про то, чтобы все поиграли со всеми.',
   'guide.mexicano': 'Мексикано — пары на следующий раунд составляет таблица. Первый раунд случайный, дальше лидеры играют с лидерами. Формат про то, чтобы игра оставалась ровной: чем лучше вы идёте, тем сложнее соперники. Число раундов выбираете вы.',
   'guide.scoring': 'Как считаются очки',
   'guide.scoringBody': 'Матч идёт до фиксированной суммы — обычно 24. Каждый игрок забирает себе счёт своей пары: 14:10 означает по 14 очков обоим победителям и по 10 обоим проигравшим. Поэтому в таблице выигрывает не тот, кто чаще побеждал, а тот, кто набрал больше — разгромная победа стоит дороже вымученной.',
-  'guide.tieBreak': 'При равенстве очков сравниваются разница, число побед и личная встреча. Если и это не разводит — жеребьёвка, зафиксированная в начале турнира. Порядок всегда однозначен, иначе мексикано не смог бы составить следующий раунд.',
+  'guide.tieBreak':
+    'При равенстве очков сравнивается число побед, затем личные встречи. Если и это не разводит — жеребьёвка, зафиксированная в начале турнира. Порядок всегда однозначен, иначе мексикано не смог бы составить следующий раунд.',
   'guide.who': 'Кто что может',
-  'guide.whoOwner': 'Владелец группы держит состав: добавляет и переименовывает игроков, рассылает приглашения. В группе, созданной из чата, это делает тот, кто начал последний турнир. Пока турниров не было, состав может набрать любой участник чата.',
-  'guide.whoOrganiser': 'Организатор турнира — тот, кто его начал. Он может пересдать сетку до первого результата, добавить раунд и завершить турнир.',
-  'guide.whoPlayer': 'Счёт вводит любой из четверых, кто играл на этом корте. Телефон на площадке у того, кто ближе, и ждать организатора никто не будет.',
-  'guide.whoAway': 'В чате начавший турнир может открыть состав для всех: раздел «Состав», кнопка внизу. Если он пропал и турнир остался незавершённым, через 12 часов после начала его может завершить любой участник чата.',
+  'guide.whoOwner':
+    'Владелец группы держит состав: добавляет и переименовывает игроков, рассылает приглашения. В группе, созданной из чата, это делает тот, кто начал последний турнир. Пока турниров не было, состав может набрать любой участник чата.',
+  'guide.whoOrganiser':
+    'Организатор турнира — тот, кто его начал. Он может пересдать сетку до первого результата, добавить раунд в мексикано и завершить турнир. То же может владелец группы.',
+  'guide.whoPlayer':
+    'Счёт вводит любой из четверых, кто играл на этом корте, или организатор. Пока игрок не принял приглашение, бот не знает, кто он, и принимает счёт от любого в чате.',
+  'guide.whoAway':
+    'В чате начавший турнир может открыть состав для всех: раздел «Состав», кнопка внизу. Если он пропал и турнир остался незавершённым, через 12 часов после начала его может завершить любой участник чата.',
   'guide.invites': 'Приглашения',
   'guide.invitesBody': 'Игрок в составе — это имя, которое кто-то напечатал. Оно копит историю, но никому не принадлежит. Приглашение связывает имя с человеком: тот, кто откроет ссылку, станет этим игроком, и статистика станет его. Ссылка одноразовая и живёт семь дней.',
   'guide.data': 'Данные',
-  'guide.dataBody': 'Мы храним имена игроков, которые вы вводите, и то, чем вы входите — telegram-id или адрес почты. Результаты турниров хранятся, потому что в них весь смысл. Ничего из этого не передаётся третьим сторонам и не используется для рекламы. Турнир видно любому, у кого есть ссылка на него; состав группы — только её участникам.',
-  'guide.dataContact': 'Вопрос или просьба удалить данные — напишите владельцу вашей группы или в чат, где стоит бот.',
+  'guide.dataBody':
+    'Мы храним имена игроков, которые вы вводите, результаты турниров, сообщения из формы отзыва и то, чем вы входите: telegram-id с именем или адрес почты. Рекламы здесь нет, данные мы не продаём. Турнир видно любому, у кого есть ссылка на него. Состав группы, созданной на сайте, видят только её участники.',
+  'guide.dataContact':
+    'Вопрос или просьба удалить данные — напишите через форму внизу страницы или боту командой /feedback. Оставьте контакт, чтобы мы могли ответить.',
   'archive.yourPlace': 'ваше место',
   'home.yourTournaments': 'Ваши турниры',
   'home.noTournaments': 'Пока ничего. Турниры появятся здесь, когда вы сыграете — или когда владелец группы привяжет к вам игрока.',
@@ -368,12 +401,34 @@ export const en: Record<Key, string> = {
   'notFound.title': 'No such page',
   'notFound.body': 'Check the link.',
 
-  'home.formats': 'Americano · Mexicano',
-  'home.tagline': 'Who plays with whom, who is ahead, and how that changed.',
-  'home.startHere': 'Start here',
-  'home.startBody':
-    'Groups are private to their members. Follow the link from your inbox — or open an invitation, if somebody sent you one.',
-  'home.telegramHint': 'Easier in Telegram: add the bot to a chat and send',
+  'landing.title': 'Run a padel tournament in your chat',
+  'landing.lede':
+    'Add the bot to your group chat in Telegram. It draws the pairs for every round, counts the points and shows who is ahead. Free, with no sign-up.',
+  'landing.start': 'How to start',
+  'landing.step1': 'Add the bot to the chat where you arrange your games.',
+  'landing.step2': 'Say who is playing:',
+  'landing.step2Command': '/add Anna, Bob, Kate, Dan',
+  'landing.step3':
+    'Press “New tournament” and choose a format: Americano or Mexicano. Enter the score after each match and the table updates itself.',
+  'landing.guide': 'How the formats differ and how points work',
+  'landing.web': 'Without Telegram',
+  'landing.webBody':
+    'You can run a tournament on the site too: sign in by email, create a group and add the players.',
+  'landing.webSignIn': 'Sign in by email',
+
+  'bot.addToChat': 'Add the bot to a chat',
+  'bot.open': 'Open {handle}',
+
+  'demo.title': 'A whole tournament for four',
+  'demo.body':
+    'Americano: everybody partners everybody once. Both players take their pair’s points, and whoever collects most wins.',
+  'demo.round': 'Round {round}',
+  'demo.after': 'Table after round {round}',
+  'demo.player1': 'Anna',
+  'demo.player2': 'Bob',
+  'demo.player3': 'Kate',
+  'demo.player4': 'Dan',
+
   'home.yourGroups': 'Your groups',
   'home.noGroups': 'None yet. Start one — you will own it.',
   'home.newGroup': 'New group',
@@ -389,6 +444,8 @@ export const en: Record<Key, string> = {
   'signIn.send': 'Send the link',
   'signIn.sending': 'Sending…',
   'signIn.failed': 'Could not send it',
+  'signIn.telegram':
+    'Playing through the bot? Do not sign in by email: that makes a separate account without your tournaments. Send /login to the bot in private and it will reply with a sign-in link.',
   'signIn.checkMail': 'Check your inbox',
   'signIn.sentTo': 'A link is on its way to {email}. It lasts fifteen minutes and works once.',
 
@@ -533,25 +590,34 @@ export const en: Record<Key, string> = {
   'guide.lede': 'Padel Tour lays the tournament out for you: who partners whom each round, where everybody stands, and who won. You play and enter the scores.',
   'guide.flow': 'How a tournament runs',
   'guide.flow1': 'Build the roster. In a chat with /add, on the site in the group. A player is just a name; it needs no account.',
-  'guide.flow2': 'Start a tournament. Pick who is playing today, the format, and what a match runs to. The number of players has to be a multiple of four.',
+  'guide.flow2':
+    'Start a tournament. Pick who is playing today, the format, and what a match runs to. The number of players has to be a multiple of four, and at most 24 in an Americano.',
   'guide.flow3': 'Play a round. The bot and the site show the courts: who is with whom and against whom. A match runs to a fixed total.',
-  'guide.flow4': 'Enter the score. The table and the chart recompute at once. Got it wrong — correct it; nothing breaks.',
+  'guide.flow4':
+    'Enter the score. The table and the chart recompute at once. Got it wrong? Correct it on the site, on the tournament page.',
   'guide.formats': 'Americano and Mexicano',
   'guide.americano': 'Americano — the schedule is known in advance. Everybody partners everybody exactly once, and faces everybody exactly twice. Eight players, seven rounds. The format is about everyone playing with everyone.',
   'guide.mexicano': 'Mexicano — the table draws the next round. The first is random; after that leaders play leaders. The format is about keeping the game level: the better you do, the harder your opponents. You choose how many rounds.',
   'guide.scoring': 'How points work',
   'guide.scoringBody': 'A match runs to a fixed total — usually 24. Each player takes their pair\u2019s score: 14:10 means 14 points each to the winners and 10 each to the losers. So the table is won by whoever scored most, not by whoever won most — a thrashing is worth more than a squeaker.',
-  'guide.tieBreak': 'Level on points, the tie-break compares the difference, then wins, then the head-to-head. If that still does not separate them, the draw order fixed at the start does. The order is always total, or Mexicano could not draw its next round.',
+  'guide.tieBreak':
+    'Level on points, the tie-break compares wins, then the head-to-head. If that still does not separate them, the draw order fixed at the start does. The order is always total, or Mexicano could not draw its next round.',
   'guide.who': 'Who can do what',
-  'guide.whoOwner': 'The group owner keeps the roster: adds and renames players, hands out invitations. In a group made from a chat that is whoever started the latest tournament. Until the first one, anybody in the chat may put the roster together.',
-  'guide.whoOrganiser': 'The tournament organiser is whoever started it. They can redraw before the first result, add a round, and finish it.',
-  'guide.whoPlayer': 'Any of the four who played a court may enter its score. On court the phone belongs to whoever is nearest, and nobody waits for the organiser.',
-  'guide.whoAway': 'In a chat, whoever started the tournament can open the roster to everybody: the Players screen, the button at the bottom. If they are gone and the tournament was left running, anybody in the chat can end it 12 hours after the start.',
+  'guide.whoOwner':
+    'The group owner keeps the roster: adds and renames players, hands out invitations. In a group made from a chat that is whoever started the latest tournament. Until the first one, anybody in the chat may put the roster together.',
+  'guide.whoOrganiser':
+    'The tournament organiser is whoever started it. They can redraw before the first result, add a round to a Mexicano, and finish it. So can the group owner.',
+  'guide.whoPlayer':
+    'Any of the four who played a court may enter its score, and so may the organiser. Until a player accepts an invitation the bot cannot tell who they are, and takes a score from anybody in the chat.',
+  'guide.whoAway':
+    'In a chat, whoever started the tournament can open the roster to everybody: the Players screen, the button at the bottom. If they are gone and the tournament was left running, anybody in the chat can end it 12 hours after the start.',
   'guide.invites': 'Invitations',
   'guide.invitesBody': 'A player on the roster is a name somebody typed. It carries the history and belongs to nobody. An invitation binds the name to a person: whoever opens the link becomes that player, and the record becomes theirs. The link works once and lasts seven days.',
   'guide.data': 'Data',
-  'guide.dataBody': 'We keep the player names you type and the way you sign in — a Telegram id or an email address. Tournament results are kept, because they are the point. None of it goes to third parties or into advertising. A tournament is visible to anybody holding its link; a group roster only to its members.',
-  'guide.dataContact': 'A question, or a request to delete your data — write to your group owner, or in the chat the bot sits in.',
+  'guide.dataBody':
+    'We keep the player names you type, tournament results, messages sent through the feedback form, and the way you sign in: a Telegram id with its name, or an email address. There are no ads and we do not sell data. A tournament is visible to anybody holding its link. The roster of a group made on the site is visible only to its members.',
+  'guide.dataContact':
+    'A question, or a request to delete your data? Use the form at the bottom of this page, or send the bot /feedback. Leave a contact so that we can answer.',
   'archive.yourPlace': 'your place',
   'home.yourTournaments': 'Your tournaments',
   'home.noTournaments': 'Nothing yet. Tournaments appear here once you play — or once a group owner attaches a player to you.',
