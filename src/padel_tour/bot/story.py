@@ -45,18 +45,6 @@ WHITE = "#FFFFFF"
 #: Top, middle and bottom of the headline.
 GOLD = ((255, 240, 198), (240, 200, 112), (206, 150, 62))
 
-#: The photographs are generated, and the card made from them says so too. Written afresh and
-#: not copied: the originals' own metadata also names the account that made them.
-GENERATED = b"""<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
-<x:xmpmeta xmlns:x="adobe:ns:meta/">
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-<rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">
-<Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia</Iptc4xmpExt:DigitalSourceType>
-</rdf:Description>
-</rdf:RDF>
-</x:xmpmeta>
-<?xpacket end="w"?>"""
-
 
 @dataclass(frozen=True, slots=True)
 class Scene:
@@ -86,6 +74,8 @@ def scene_for(player_id: uuid.UUID, win_number: int) -> Scene:
 def render(name: str, scene: Scene) -> bytes:
     """The card as a JPEG: it is a photograph, and a PNG of one weighs several times more."""
     with Image.open(ASSETS / "scenes" / scene.photo) as photo:
+        # The photographs are generated, and their metadata says so. It travels with the card.
+        provenance = photo.info["xmp"]
         card = _framed(photo.convert("RGB"), scene)
 
     card.paste(DARK, (0, 0), _fade())
@@ -102,7 +92,7 @@ def render(name: str, scene: Scene) -> bytes:
         draw.text((CENTRE, base), text, font=face, fill=WHITE, anchor="ms")
 
     buffer = BytesIO()
-    card.save(buffer, format="JPEG", quality=92, xmp=GENERATED)
+    card.save(buffer, format="JPEG", quality=92, xmp=provenance)
     return buffer.getvalue()
 
 

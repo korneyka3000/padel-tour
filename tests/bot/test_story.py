@@ -14,6 +14,7 @@ from PIL import Image
 from conftest import make_tournament, play_round
 from padel_tour.bot import handlers, screens, story
 from padel_tour.bot.callbacks import story as story_button
+from padel_tour.bot.paint import ASSETS
 from padel_tour.bot.wording import Lang, speaking
 from padel_tour.db import PROVIDER_TELEGRAM
 from padel_tour.services import create_group, link_group
@@ -63,11 +64,20 @@ def test_every_scene_fills_a_story(scene: story.Scene) -> None:
     assert brightest(card, 1650, story.HEIGHT) < 30
 
 
+@pytest.mark.parametrize("photo", sorted({scene.photo for scene in story.SCENES}))
+def test_a_photograph_says_it_is_generated_and_not_by_whom(photo: str) -> None:
+    raw = (ASSETS / "scenes" / photo).read_bytes()
+
+    assert b"TrainedAlgorithmicMedia" in raw
+    # Canva writes the account into these fields, and the repository is public.
+    for personal in (b"Author", b"CreatorTool", b"attribution.com"):
+        assert personal not in raw
+
+
 def test_the_card_still_says_the_photograph_is_generated() -> None:
     card = opened(story.render("Аня", story.SCENES[0]))
 
     assert b"TrainedAlgorithmicMedia" in card.info["xmp"]
-    assert b"Author" not in card.info["xmp"]
 
 
 @pytest.mark.parametrize(
