@@ -12,6 +12,8 @@ import { Link } from 'react-router'
 import { useT } from '../components/Locale'
 
 import { api } from '../lib/api'
+import { BOT_HANDLE, openBotUrl } from '../lib/bot'
+import { source } from '../lib/source'
 
 export function SignInPage() {
   const t = useT()
@@ -83,6 +85,15 @@ export function SignInPage() {
         </button>
         {error && <p className="field-error">{error}</p>}
       </form>
+
+      {/* The two ways in make different accounts. Somebody who plays through the bot and signs
+          in by email lands in an empty one with nothing to explain it. */}
+      <p className="aside signin-telegram">
+        {t('signIn.telegram')}{' '}
+        <a className="text-link" href={openBotUrl(source())}>
+          @{BOT_HANDLE}
+        </a>
+      </p>
     </>
   )
 }

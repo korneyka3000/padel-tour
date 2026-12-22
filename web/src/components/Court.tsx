@@ -164,7 +164,7 @@ function ScoreEntry({
   )
 }
 
-function CourtBox({
+export function CourtBox({
   match,
   index,
   scoring,
