@@ -17,10 +17,18 @@ from press_kit import (
 )
 
 from padel_tour.bot import handlers
-from padel_tour.bot.callbacks import Action, Callback, Screen, plain, points, show, winner
-from padel_tour.services import (
-    active_tournament,
+from padel_tour.bot.callbacks import (
+    Action,
+    Callback,
+    Screen,
+    claim,
+    drop,
+    plain,
+    points,
+    show,
+    winner,
 )
+from padel_tour.services import active_tournament, add_player, create_group, list_players
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -50,6 +58,35 @@ async def test_only_the_organiser_may_finish(session: AsyncSession, bot: FakeBot
 
     allowed = await press(session, bot, plain(Action.FINISH), user_id=ORGANISER)
     assert not allowed.answers[-1].alert
+
+
+async def test_only_whoever_started_the_tournament_may_drop_a_player(
+    session: AsyncSession, bot: FakeBot
+) -> None:
+    group_id = await start_from_buttons(session, bot, user_id=ORGANISER)
+    anya = (await list_players(session, group_id))[0]
+
+    refused = await press(session, bot, drop(anya.id), user_id=BYSTANDER)
+    assert refused.answers[-1].alert
+    assert "последний турнир" in (refused.answers[-1].text or "")
+    assert anya in await list_players(session, group_id)
+
+    await press(session, bot, drop(anya.id), user_id=ORGANISER)
+    assert anya not in await list_players(session, group_id)
+
+
+async def test_a_player_of_another_group_cannot_be_claimed(
+    session: AsyncSession, bot: FakeBot
+) -> None:
+    """Player ids are public and a press carries whatever its sender put in it. Claiming one
+    from a chat of your own would make you a member of somebody else's group."""
+    elsewhere = await create_group(session, "Чужая группа")
+    theirs = await add_player(session, elsewhere.id, "Аня")
+
+    refused = await press(session, bot, claim(theirs.id), user_id=BYSTANDER)
+
+    assert refused.answers[-1].alert
+    assert "другой группы" in (refused.answers[-1].text or "")
 
 
 async def test_anyone_may_enter_a_score(session: AsyncSession, bot: FakeBot) -> None:

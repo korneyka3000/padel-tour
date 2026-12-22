@@ -46,14 +46,15 @@ async def account(session: AsyncSession, address: str) -> Account:
 async def make_club(session: AsyncSession, *, owned: bool = True) -> Club:
     """A ready-to-play group.
 
-    ``owned=False`` gives the shape a chat or the CLI produces: nobody owns it, so the
-    service layer leaves it open.
+    ``owned=False`` gives the shape a chat or the CLI produces: nobody owns it, so its
+    roster is kept by whoever started the latest tournament.
     """
     owner = await account(session, "owner@example.test")
     group = await create_group(
         session, "Вторничный падел", owner_account_id=owner.id if owned else None
     )
-    players = [(await add_player(session, group.id, name, actor=owner)).id for name in NAMES]
+    keeper = owner if owned else None
+    players = [(await add_player(session, group.id, name, actor=keeper)).id for name in NAMES]
     return Club(group_id=group.id, owner=owner, players=tuple(players))
 
 

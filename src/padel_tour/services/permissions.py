@@ -3,7 +3,8 @@
 Two levels, because that is how a padel group actually works. A **group owner** keeps the
 roster and hands out invitations. A **tournament organiser** runs one tournament — the role
 belongs to the tournament, not the group, since last week it was one person and this week
-another.
+another. A group made from a chat has no owner on record, so there the two meet: whoever
+started its latest tournament keeps the roster until somebody starts the next one.
 
 Scoring is deliberately wider than organising: on court the phone belongs to whoever is
 nearest, so any of the four who played a match may enter its result. Ending or redrawing
@@ -15,12 +16,13 @@ on a route — the bot calls those functions directly and must not be able to sk
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING
 
 from padel_tour import repositories
 from padel_tour.db import PROVIDER_EMAIL, PROVIDER_TELEGRAM
 from padel_tour.settings import settings
 
+from .actors import Anonymous, System, identified, in_chat_of
 from .errors import (
     ForbiddenError,
     GroupNotFoundError,
@@ -40,43 +42,8 @@ if TYPE_CHECKING:
 
     from padel_tour.db import Account
 
+    from .actors import Actor
     from .views import TournamentView
-
-
-class Anonymous:
-    """Nobody is signed in.
-
-    Distinct from :data:`System` on purpose, and the distinction is the whole point. Both
-    are "no account", but one is us and one is a stranger, and collapsing them into ``None``
-    would mean every unauthenticated request arrived with the privileges of a migration.
-    """
-
-    __slots__ = ()
-
-    def __repr__(self) -> str:  # pragma: no cover - debugging aid
-        return "ANONYMOUS"
-
-
-#: A request that carries no account at all. Fails every check.
-ANONYMOUS: Final = Anonymous()
-
-#: A caller with no account *because it is us*: the CLI, a migration, a test fixture.
-#: Trusted. Anything facing the outside world passes a real account or :data:`ANONYMOUS`.
-System = None
-
-#: Who is asking.
-type Actor = "Account | Anonymous | None"
-
-
-def _identified(actor: Actor) -> Account:
-    """The account behind a check, or a refusal.
-
-    Callers let :data:`System` through before reaching this, so anything still ``None`` here
-    is a programming error rather than a stranger — and both are better refused than trusted.
-    """
-    if actor is None or isinstance(actor, Anonymous):
-        raise NotSignedInError("sign in to see this")
-    return actor
 
 
 async def is_admin(session: AsyncSession, actor: Account) -> bool:
@@ -112,36 +79,44 @@ async def is_member(session: AsyncSession, actor: Account, group_id: uuid.UUID) 
         return True
     # An owner who has not claimed a player of their own still belongs here.
     group = await repositories.group_by_id(session, group_id)
-    return group is not None and group.owner_account_id == actor.id
+    if group is not None and group.owner_account_id == actor.id:
+        return True
+    # So does whoever ran a tournament here: they started it from the chat, and the page the
+    # bot links them to has to go on working.
+    return await repositories.has_organised_in(session, group_id, actor.id)
 
 
 async def require_member(session: AsyncSession, actor: Actor, group_id: uuid.UUID) -> None:
     if actor is System:
         return
-    account = _identified(actor)
+    account = identified(actor)
     group = await repositories.group_by_id(session, group_id)
     if group is None:
         raise GroupNotFoundError(f"no group with id {group_id}")
-    # A group nobody owns — made from the CLI, or before owners existed — is open. Locking
-    # it to nobody would strand the people already in it.
-    if group.owner_account_id is None:
+    # Never "nobody owns it, so anybody may": a public tournament page names its group, so
+    # knowing the id proves nothing (Р-054).
+    if in_chat_of(actor, group_id):
         return
     if not await is_member(session, account, group_id) and not await is_admin(session, account):
         raise NotAMemberError("you are not a member of this group")
 
 
 async def require_owner(session: AsyncSession, actor: Actor, group_id: uuid.UUID) -> None:
+    """Whoever keeps this roster.
+
+    The owner on record, if there is one. Otherwise whoever started the latest tournament;
+    and before the first one, anybody in the chat, since somebody has to type the names in.
+    """
     if actor is System:
         return
-    account = _identified(actor)
+    account = identified(actor)
     group = await repositories.group_by_id(session, group_id)
     if group is None:
         raise GroupNotFoundError(f"no group with id {group_id}")
-    # A group made before owners existed, or from the CLI, has none. Leaving it open is
-    # better than locking it to nobody.
-    if group.owner_account_id is None:
+    keeper = group.owner_account_id or await repositories.latest_organiser_of(session, group_id)
+    if keeper == account.id or (keeper is None and in_chat_of(actor, group_id)):
         return
-    if group.owner_account_id != account.id and not await is_admin(session, account):
+    if not await is_admin(session, account):
         raise NotTheOwnerError("only the group owner can do this")
 
 
@@ -149,11 +124,13 @@ async def require_organiser(session: AsyncSession, actor: Actor, tournament_id: 
     """The organiser, or the group's owner if the organiser walked off with the phone."""
     if actor is System:
         return
-    account = _identified(actor)
+    account = identified(actor)
     tournament = await repositories.tournament_row(session, tournament_id)
     if tournament is None:
         raise TournamentNotFoundError(f"no tournament with id {tournament_id}")
     if tournament.organiser_account_id is None:
+        # Nobody to defer to, so the group runs it between them — the group, not the world.
+        await require_member(session, actor, tournament.group_id)
         return
     if tournament.organiser_account_id == account.id:
         return
@@ -185,12 +162,12 @@ async def require_can_score(
     """
     if actor is System:
         return
-    account = _identified(actor)
+    account = identified(actor)
 
     tournament = await repositories.tournament_row(session, tournament_id)
     if tournament is None:
         raise TournamentNotFoundError(f"no tournament with id {tournament_id}")
-    await require_member(session, account, tournament.group_id)
+    await require_member(session, actor, tournament.group_id)
     if tournament.organiser_account_id is None or tournament.organiser_account_id == account.id:
         return
 
@@ -227,6 +204,15 @@ async def can_see(session: AsyncSession, actor: Actor, group_id: uuid.UUID) -> b
     return True
 
 
+async def can_keep_roster(session: AsyncSession, actor: Actor, group_id: uuid.UUID) -> bool:
+    """:func:`require_owner` asked as a question."""
+    try:
+        await require_owner(session, actor, group_id)
+    except ForbiddenError, NotSignedInError:
+        return False
+    return True
+
+
 async def can_organise(session: AsyncSession, actor: Actor, tournament_id: uuid.UUID) -> bool:
     """:func:`require_organiser` asked as a question."""
     try:
@@ -247,7 +233,7 @@ async def viewing(session: AsyncSession, actor: Actor, tournament: TournamentVie
     if not await can_see(session, actor, tournament.group_id):
         return Viewing()
 
-    account = None if actor is None or isinstance(actor, Anonymous) else actor
+    account = None if actor is None or isinstance(actor, Anonymous) else identified(actor)
     return Viewing(
         is_member=True,
         is_organiser=await can_organise(session, actor, tournament.id),

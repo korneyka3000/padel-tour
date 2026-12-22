@@ -71,9 +71,8 @@ async def set_owner(
     """Hand a group to somebody, or to nobody.
 
     ``None`` is a real choice, not a clearing: a group with no owner is the shape a chat
-    makes, and the service layer reads it as "open to whoever is in it" rather than as
-    "locked". Handing one back to nobody is how a group stuck behind a departed owner gets
-    unstuck.
+    makes, and there whoever started the latest tournament keeps the roster. Handing one
+    back to nobody is how a group stuck behind a departed owner gets unstuck.
     """
     group = await repositories.group_by_id(session, group_id)
     if group is None:

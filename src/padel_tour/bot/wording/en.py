@@ -174,7 +174,9 @@ ERRORS: dict[str, str] = {
     "not_signed_in": "Sign in to see this",
     "forbidden": "Not allowed",
     "not_a_member": "You are not a member of this group",
-    "not_the_owner": "Only the group owner can do this",
+    "not_the_owner": (
+        "Only the group owner can do this — in a chat group, whoever started the latest tournament"
+    ),
     "not_the_organiser": "Only whoever started this tournament can do this",
     "not_on_this_court": "Scores are entered by whoever played the match, or the organiser",
     "group_not_found": "No such group",

@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from padel_tour.db import Account
+    from padel_tour.services.actors import Caller
     from padel_tour.services.views import (
         TournamentView,
     )
@@ -52,7 +52,7 @@ async def start_tournament(
     player_ids: Sequence[uuid.UUID],
     config: TournamentConfig,
     *,
-    actor: Account | None = None,
+    actor: Caller = None,
     seed: int | None = None,
 ) -> TournamentView:
     """Draw a new tournament for a group.
@@ -103,7 +103,7 @@ async def reroll_tournament(
     session: AsyncSession,
     tournament_id: uuid.UUID,
     *,
-    actor: Account | None = None,
+    actor: Caller = None,
     seed: int | None = None,
 ) -> TournamentView:
     """Redraw before the first result. The engine refuses once play has started."""
@@ -128,7 +128,7 @@ async def reroll_tournament(
 
 
 async def advance_round(
-    session: AsyncSession, tournament_id: uuid.UUID, *, actor: Account | None = None
+    session: AsyncSession, tournament_id: uuid.UUID, *, actor: Caller = None
 ) -> TournamentView:
     """Draw the next Mexicano round from the current standing."""
     row = await load_row(session, tournament_id, for_update=True)
@@ -141,7 +141,7 @@ async def advance_round(
 
 
 async def extend_tournament(
-    session: AsyncSession, tournament_id: uuid.UUID, *, actor: Account | None = None
+    session: AsyncSession, tournament_id: uuid.UUID, *, actor: Caller = None
 ) -> TournamentView:
     """Plan one more round.
 
@@ -158,7 +158,7 @@ async def extend_tournament(
 
 
 async def finish_tournament(
-    session: AsyncSession, tournament_id: uuid.UUID, *, actor: Account | None = None
+    session: AsyncSession, tournament_id: uuid.UUID, *, actor: Caller = None
 ) -> TournamentView:
     """End the tournament wherever it stands. Allowed at any round."""
     await require_organiser(session, actor, tournament_id)

@@ -21,6 +21,7 @@ from padel_tour.services import (
     extend_tournament,
     get_tournament,
 )
+from padel_tour.services.actors import ChatMember
 
 from .language import switch
 from .navigation import show
@@ -45,7 +46,6 @@ if TYPE_CHECKING:
     from aiogram import Bot
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from padel_tour.db import Account
 
 logger = logging.getLogger(__name__)
 
@@ -60,8 +60,9 @@ async def on_press(query: CallbackQuery, session: AsyncSession, bot: Bot) -> Non
 
     chat_id = query.message.chat.id
     message_id = query.message.message_id
-    actor = await account_for(session, query.from_user.id, display_name=query.from_user.full_name)
+    account = await account_for(session, query.from_user.id, display_name=query.from_user.full_name)
     group_id = await group_for(session, chat_id, query.message.chat.title or "")
+    actor = ChatMember(account, group_id)
 
     if parsed.action is Action.LANGUAGE:
         await switch(bot, session, query, group_id=group_id, code=parsed.arg, actor=actor)
@@ -113,7 +114,7 @@ async def dispatch(
     press: Callback,
     chat_id: int,
     group_id: uuid.UUID,
-    actor: Account,
+    actor: ChatMember,
 ) -> Outcome:
     """Work out what a press means.
 
@@ -136,7 +137,7 @@ async def _setup_action(
     press: Callback,
     chat_id: int,
     group_id: uuid.UUID,
-    actor: Account,
+    actor: ChatMember,
 ) -> Outcome | None:
     """Assembling a tournament: roster, options, draw."""
     match press.action:
@@ -156,7 +157,7 @@ async def _squad_action(
     press: Callback,
     chat_id: int,
     group_id: uuid.UUID,
-    actor: Account,
+    actor: ChatMember,
 ) -> Outcome | None:
     """The group's roster: who is in it, and which of them is you.
 
@@ -179,7 +180,7 @@ async def _scoring_action(
     press: Callback,
     chat_id: int,
     group_id: uuid.UUID,
-    actor: Account,
+    actor: ChatMember,
 ) -> Outcome | None:
     """Entering a result, in its two steps."""
     match press.action:
@@ -200,7 +201,7 @@ async def _lifecycle_action(
     press: Callback,
     chat_id: int,
     group_id: uuid.UUID,
-    actor: Account,
+    actor: ChatMember,
 ) -> Outcome | None:
     """Moving a tournament on, or ending it."""
     _ = chat_id

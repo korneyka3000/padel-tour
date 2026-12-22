@@ -244,7 +244,7 @@ export const ru = {
     'При равенстве очков сравнивается число побед, затем личные встречи. Если и это не разводит — жеребьёвка, зафиксированная в начале турнира. Порядок всегда однозначен, иначе мексикано не смог бы составить следующий раунд.',
   'guide.who': 'Кто что может',
   'guide.whoOwner':
-    'Владелец группы держит состав: добавляет и переименовывает игроков, рассылает приглашения. Группа, созданная из чата, владельца не имеет — там состав правит любой участник чата.',
+    'Владелец группы держит состав: добавляет и переименовывает игроков, рассылает приглашения. В группе, созданной из чата, это делает тот, кто начал последний турнир. Пока турниров не было, состав может набрать любой участник чата.',
   'guide.whoOrganiser':
     'Организатор турнира — тот, кто его начал. Он может пересдать сетку до первого результата, добавить раунд в мексикано и завершить турнир. То же может владелец группы.',
   'guide.whoPlayer':
@@ -337,7 +337,7 @@ export const ru = {
   'error.not_signed_in': 'Нужно войти',
   'error.forbidden': 'Так нельзя',
   'error.not_a_member': 'Вы не состоите в этой группе',
-  'error.not_the_owner': 'Это может сделать только владелец группы',
+  'error.not_the_owner': 'Это может сделать только владелец группы, а в группе из чата — тот, кто начал последний турнир',
   'error.not_the_organiser': 'Это может сделать только тот, кто начал турнир',
   'error.not_on_this_court': 'Счёт вносит тот, кто играл этот матч, или организатор',
   'error.group_not_found': 'Такой группы нет',
@@ -601,7 +601,7 @@ export const en: Record<Key, string> = {
     'Level on points, the tie-break compares wins, then the head-to-head. If that still does not separate them, the draw order fixed at the start does. The order is always total, or Mexicano could not draw its next round.',
   'guide.who': 'Who can do what',
   'guide.whoOwner':
-    'The group owner keeps the roster: adds and renames players, hands out invitations. A group made from a chat has no owner — there anybody in the chat may edit the roster.',
+    'The group owner keeps the roster: adds and renames players, hands out invitations. In a group made from a chat that is whoever started the latest tournament. Until the first one, anybody in the chat may put the roster together.',
   'guide.whoOrganiser':
     'The tournament organiser is whoever started it. They can redraw before the first result, add a round to a Mexicano, and finish it. So can the group owner.',
   'guide.whoPlayer':
@@ -690,7 +690,7 @@ export const en: Record<Key, string> = {
   'error.not_signed_in': 'Sign in to see this',
   'error.forbidden': 'Not allowed',
   'error.not_a_member': 'You are not a member of this group',
-  'error.not_the_owner': 'Only the group owner can do this',
+  'error.not_the_owner': 'Only the group owner can do this — in a chat group, whoever started the latest tournament',
   'error.not_the_organiser': 'Only whoever started this tournament can do this',
   'error.not_on_this_court': 'Scores are entered by whoever played the match, or the organiser',
   'error.group_not_found': 'No such group',

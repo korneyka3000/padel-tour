@@ -16,14 +16,14 @@ from padel_tour.services import (
     list_players,
     redeem_invite,
 )
-from padel_tour.services.errors import DuplicatePlayerNameError
+from padel_tour.services.errors import DuplicatePlayerNameError, ForbiddenError
 from padel_tour.services.feedback import CHANNEL_BOT, leave_feedback
 from padel_tour.services.groups import rename_player
 from padel_tour.services.notify import notifier_from_env
 from padel_tour.services.telegram_screens import remember_screen
 from padel_tour.settings import base_url
 
-from .shared import actor_of, current_screen, group_for, home, paint, router
+from .shared import actor_of, current_screen, group_for, home, member_of, paint, router
 
 if TYPE_CHECKING:
     from aiogram import Bot
@@ -91,14 +91,17 @@ async def on_add(message: Message, session: AsyncSession, bot: Bot) -> None:
         await message.reply(tr("add.usage"))
         return
 
-    actor = await actor_of(session, message)
     group_id = await group_for(session, message.chat.id, message.chat.title or "")
+    actor = await member_of(session, message, group_id)
     added, already = [], []
     for name in names:
         try:
             player = await add_player(session, group_id, name, actor=actor)
         except DuplicatePlayerNameError:
             already.append(name)
+        except ForbiddenError as exc:
+            await message.reply(say(exc))
+            return
         else:
             added.append(player.name)
 
@@ -169,15 +172,19 @@ async def on_rename(message: Message, session: AsyncSession, bot: Bot) -> None:
         await message.reply(tr("rename.usage"))
         return
 
-    actor = await actor_of(session, message)
     group_id = await group_for(session, message.chat.id, message.chat.title or "")
+    actor = await member_of(session, message, group_id)
     roster = await list_players(session, group_id)
     match = next((p for p in roster if p.name.casefold() == before.strip().casefold()), None)
     if match is None:
         await message.reply(tr("rename.unknown", name=before.strip()))
         return
 
-    renamed = await rename_player(session, match.id, after.strip(), actor=actor)
+    try:
+        renamed = await rename_player(session, match.id, after.strip(), actor=actor)
+    except ServiceError as exc:
+        await message.reply(say(exc))
+        return
     await message.reply(f"{match.name} → {renamed.name}")
     await paint(bot, session, message.chat.id, await current_screen(session, group_id))
 
