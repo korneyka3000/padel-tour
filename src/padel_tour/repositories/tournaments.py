@@ -143,6 +143,26 @@ async def tournament_row(session: AsyncSession, tournament_id: uuid.UUID) -> Tou
     return await session.get(Tournament, tournament_id)
 
 
+async def latest_organiser_of(session: AsyncSession, group_id: uuid.UUID) -> uuid.UUID | None:
+    """Who started this group's newest tournament. ``None`` if nobody did, or nobody is known."""
+    return await session.scalar(
+        select(Tournament.organiser_account_id)
+        .where(Tournament.group_id == group_id)
+        .order_by(Tournament.created_at.desc(), Tournament.id.desc())
+        .limit(1)
+    )
+
+
+async def has_organised_in(
+    session: AsyncSession, group_id: uuid.UUID, account_id: uuid.UUID
+) -> bool:
+    """Has this account ever run a tournament in this group?"""
+    query = select(Tournament.id).where(
+        Tournament.group_id == group_id, Tournament.organiser_account_id == account_id
+    )
+    return await session.scalar(query.limit(1)) is not None
+
+
 async def player_id_in_tournament(
     session: AsyncSession, tournament_id: uuid.UUID, account_id: uuid.UUID
 ) -> uuid.UUID | None:

@@ -12,6 +12,7 @@ from padel_tour.bot.wording import say
 from padel_tour.db import PROVIDER_TELEGRAM
 from padel_tour.faults import CodedError
 from padel_tour.services import (
+    ChatMember,
     active_tournament,
     add_player,
     create_group,
@@ -140,7 +141,7 @@ async def press(
 
     chat_id = CHAT_ID
     group_id = await handlers.group_for(session, chat_id, "Вторничный падел")
-    actor = await handlers.account_for(session, user_id)
+    actor = ChatMember(await handlers.account_for(session, user_id), group_id)
     try:
         rendered, tournament_id, note = await handlers.dispatch(
             session, parsed, chat_id, group_id, actor

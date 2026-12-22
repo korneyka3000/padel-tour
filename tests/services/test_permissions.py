@@ -15,8 +15,10 @@ from conftest import account, claim, make_club
 from padel_tour.db import PROVIDER_EMAIL, PROVIDER_TELEGRAM
 from padel_tour.engine import Format, TournamentConfig
 from padel_tour.services import (
+    ChatMember,
     add_player,
     advance_round,
+    create_group,
     ensure_identity,
     finish_tournament,
     groups_for_account,
@@ -27,7 +29,7 @@ from padel_tour.services import (
     reroll_tournament,
     start_tournament,
 )
-from padel_tour.services.errors import ForbiddenError, NotAMemberError
+from padel_tour.services.errors import ForbiddenError, NotAMemberError, NotTheOwnerError
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,7 +41,9 @@ if TYPE_CHECKING:
 AMERICANO = TournamentConfig(Format.AMERICANO, points_per_match=24)
 
 
-async def a_tournament(session: AsyncSession, club: Club, organiser: Account) -> TournamentView:
+async def a_tournament(
+    session: AsyncSession, club: Club, organiser: Account | ChatMember
+) -> TournamentView:
     return await start_tournament(
         session, club.group_id, list(club.players), AMERICANO, actor=organiser, seed=7
     )
@@ -72,13 +76,69 @@ async def test_a_member_who_is_not_the_owner_cannot_add_a_player(session: AsyncS
         await add_player(session, club.group_id, "Костя", actor=anya)
 
 
-async def test_a_group_nobody_owns_is_open(session: AsyncSession) -> None:
-    """What a Telegram chat produces: the chat is the membership list."""
+async def test_before_the_first_tournament_the_whole_chat_fills_the_roster(
+    session: AsyncSession,
+) -> None:
+    """Somebody has to type the names in, and nobody has started anything yet."""
     club = await make_club(session, owned=False)
-    passer_by = await account(session, "anyone@example.test")
+    anybody = ChatMember(await account(session, "anyone@example.test"), club.group_id)
 
-    added = await add_player(session, club.group_id, "Костя", actor=passer_by)
+    added = await add_player(session, club.group_id, "Костя", actor=anybody)
     assert added.name == "Костя"
+
+
+async def test_a_group_nobody_owns_is_closed_outside_its_chat(session: AsyncSession) -> None:
+    """Knowing the id is not membership: a public tournament page prints it."""
+    club = await make_club(session, owned=False)
+    stranger = await account(session, "anyone@example.test")
+
+    with pytest.raises(ForbiddenError):
+        await add_player(session, club.group_id, "Костя", actor=stranger)
+    with pytest.raises(NotAMemberError):
+        await require_member(session, stranger, club.group_id)
+
+
+async def test_being_in_one_chat_says_nothing_about_another_group(session: AsyncSession) -> None:
+    club = await make_club(session, owned=False)
+    elsewhere = await create_group(session, "Другой чат")
+    outsider = ChatMember(await account(session, "anyone@example.test"), elsewhere.id)
+
+    with pytest.raises(ForbiddenError):
+        await add_player(session, club.group_id, "Костя", actor=outsider)
+
+
+async def test_starting_a_tournament_in_a_chat_takes_the_roster_over(
+    session: AsyncSession,
+) -> None:
+    """Last week it was Anya, this week Borya: no hand-over step, and nobody can take the
+    roster with them by leaving the chat."""
+    club = await make_club(session, owned=False)
+    anya = ChatMember(await account(session, "anya@example.test"), club.group_id)
+    borya = ChatMember(await account(session, "borya@example.test"), club.group_id)
+
+    first = await a_tournament(session, club, anya)
+    await add_player(session, club.group_id, "Костя", actor=anya)
+    with pytest.raises(NotTheOwnerError):
+        await add_player(session, club.group_id, "Лена", actor=borya)
+
+    await finish_tournament(session, first.id, actor=anya)
+    await a_tournament(session, club, borya)
+    await add_player(session, club.group_id, "Лена", actor=borya)
+    with pytest.raises(NotTheOwnerError):
+        await add_player(session, club.group_id, "Миша", actor=anya)
+
+
+async def test_an_owner_on_record_outranks_whoever_started_the_latest(
+    session: AsyncSession,
+) -> None:
+    club = await make_club(session)
+    anya = await account(session, "anya@example.test")
+    await claim(session, club.player("Аня"), anya)
+    await a_tournament(session, club, anya)
+
+    with pytest.raises(NotTheOwnerError):
+        await add_player(session, club.group_id, "Костя", actor=anya)
+    await add_player(session, club.group_id, "Костя", actor=club.owner)
 
 
 # ------------------------------------------------------------------------ running a game
@@ -127,13 +187,17 @@ async def test_the_owner_can_take_over_a_tournament(session: AsyncSession) -> No
     assert finished.finished
 
 
-async def test_a_tournament_with_no_organiser_is_open(session: AsyncSession) -> None:
-    """Started from the CLI. Nobody recorded, so nobody is locked out."""
+async def test_a_tournament_with_no_organiser_is_the_groups(session: AsyncSession) -> None:
+    """Nobody recorded, so nobody in the group is locked out — and nobody else is let in."""
     club = await make_club(session, owned=False)
     view = await start_tournament(session, club.group_id, list(club.players), AMERICANO, seed=7)
-    passer_by = await account(session, "anyone@example.test")
+    somebody = await account(session, "anyone@example.test")
 
-    finished = await finish_tournament(session, view.id, actor=passer_by)
+    with pytest.raises(NotAMemberError):
+        await finish_tournament(session, view.id, actor=somebody)
+
+    in_chat = ChatMember(somebody, club.group_id)
+    finished = await finish_tournament(session, view.id, actor=in_chat)
     assert finished.finished
 
 
@@ -188,7 +252,7 @@ async def test_an_unclaimed_member_may_still_score(session: AsyncSession) -> Non
     """Claiming a player is opt-in; before anyone has, the bot must still be usable."""
     club = await make_club(session, owned=False)
     view = await start_tournament(session, club.group_id, list(club.players), AMERICANO, seed=7)
-    somebody = await account(session, "somebody@example.test")
+    somebody = ChatMember(await account(session, "somebody@example.test"), club.group_id)
 
     scored = await record_score(
         session, view.id, round_no=1, court=1, score_a=14, score_b=10, actor=somebody

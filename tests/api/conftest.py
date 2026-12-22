@@ -93,7 +93,7 @@ async def seed_tournament(
 ) -> TournamentView:
     """A group of eight with a tournament, optionally part-played.
 
-    Without an owner the group is the shape a chat or the CLI makes: open to everyone. Pass
+    Without an owner the group is the shape a chat makes, and nobody organises the tournament. Pass
     one when the test is about who may see it. ``group_name`` matters only to the tests about
     lists that span groups, where the name is how a line is told from its neighbour.
     """

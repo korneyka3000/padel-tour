@@ -100,7 +100,10 @@ class NotAMemberError(ForbiddenError):
 
 
 class NotTheOwnerError(ForbiddenError):
-    """Only the group's owner keeps its roster."""
+    """Only the group's owner keeps its roster.
+
+    In a group made from a chat that is whoever started its latest tournament.
+    """
 
 
 class NotTheOrganiserError(ForbiddenError):

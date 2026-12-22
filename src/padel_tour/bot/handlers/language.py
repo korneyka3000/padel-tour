@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from aiogram.types import CallbackQuery, Message
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from padel_tour.db import Account
+    from padel_tour.services.actors import ChatMember
 
 #: Each name in its own language, so whoever cannot read the current one can still find theirs.
 NAMES = {Lang.RU: "🇷🇺 Русский", Lang.EN: "🇬🇧 English"}
@@ -46,7 +46,7 @@ async def switch(
     *,
     group_id: uuid.UUID,
     code: str,
-    actor: Account,
+    actor: ChatMember,
 ) -> None:
     """Store the choice, say so in the new language, and redraw the chat's screen in it."""
     if code not in set(Lang) or query.message is None:

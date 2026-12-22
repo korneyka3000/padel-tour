@@ -24,6 +24,7 @@ from .errors import (
     InviteUsedError,
     PlayerAlreadyClaimedError,
     PlayerNotFoundError,
+    PlayerNotInGroupError,
 )
 from .permissions import require_owner
 from .tokens import hash_token, issue
@@ -36,12 +37,14 @@ if TYPE_CHECKING:
 
     from padel_tour.db import Account
 
+    from .actors import Caller
+
 #: Long enough to reach someone who plays weekly, short enough that a forgotten link in a
 #: chat does not stay live forever.
 INVITE_TTL = timedelta(days=7)
 
 
-async def create_invite(session: AsyncSession, actor: Account | None, player_id: uuid.UUID) -> str:
+async def create_invite(session: AsyncSession, actor: Caller, player_id: uuid.UUID) -> str:
     """Issue an invitation for one player. Returns the token to hand out."""
     player = await repositories.player_by_id(session, player_id)
     if player is None:
@@ -83,21 +86,31 @@ async def redeem_invite(session: AsyncSession, raw_token: str, account: Account)
     return PlayerView.model_validate(player)
 
 
-async def claim_player(session: AsyncSession, player_id: uuid.UUID, account: Account) -> PlayerView:
+async def claim_player(
+    session: AsyncSession,
+    player_id: uuid.UUID,
+    account: Account,
+    *,
+    group_id: uuid.UUID | None = None,
+) -> PlayerView:
     """Say "that one is me", with no invitation in between.
 
     An invitation exists so that somebody who can be reached out of band vouches for the
     match between a person and a name. Inside a chat that ceremony has no content: the group
-    is the membership list, everybody in it can see who tapped, and the same people could
-    issue each other invitations anyway — a chat group has no owner, so ``require_owner``
-    lets any of them through.
+    is the membership list, and everybody in it can see who tapped.
 
-    What it does keep are the two guards that matter. A player already spoken for cannot be
-    taken, and nobody plays as two people in one group.
+    That only holds for the chat's own group, so the bot passes ``group_id`` and a player
+    from anywhere else is refused. Player ids are printed on public tournament pages, a
+    press carries whatever its sender put in it, and holding a player makes one a member.
+
+    Two more guards: a player already spoken for cannot be taken, and nobody plays as two
+    people in one group.
     """
     player = await repositories.player_by_id(session, player_id)
     if player is None:
         raise PlayerNotFoundError("that player no longer exists")
+    if group_id is not None and player.group_id != group_id:
+        raise PlayerNotInGroupError(f"{player.name} plays in another group")
     bind(player, account, await _other_player_of(session, player, account))
     await session.flush()
     return PlayerView.model_validate(player)

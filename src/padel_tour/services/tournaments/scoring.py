@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from padel_tour.db import Account
+    from padel_tour.services.actors import Caller
     from padel_tour.services.views import (
         TournamentView,
     )
@@ -31,7 +31,7 @@ async def record_score(
     court: int,
     score_a: int,
     score_b: int,
-    actor: Account | None = None,
+    actor: Caller = None,
 ) -> TournamentView:
     """Score a match that has not been scored yet."""
     row = await load_row(session, tournament_id, for_update=True)
@@ -49,7 +49,7 @@ async def amend_score(
     court: int,
     score_a: int,
     score_b: int,
-    actor: Account | None = None,
+    actor: Caller = None,
 ) -> TournamentView:
     """Correct a score entered wrong. Standings and the chart recompute from it."""
     row = await load_row(session, tournament_id, for_update=True)

@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from padel_tour.db import Account
+    from padel_tour.services.actors import ChatMember
 
 
 async def toggle(session: AsyncSession, raw: str, chat_id: int, group_id: uuid.UUID) -> Outcome:
@@ -63,14 +63,14 @@ async def who_plays(session: AsyncSession, chat_id: int, group_id: uuid.UUID) ->
     return screens.roster_screen(roster, draft.selected, draft.allowed_counts()), None, ""
 
 
-async def squad(session: AsyncSession, group_id: uuid.UUID, actor: Account) -> Outcome:
+async def squad(session: AsyncSession, group_id: uuid.UUID, actor: ChatMember) -> Outcome:
     """The roster, and which of these names the person tapping already holds."""
     roster = await list_players(session, group_id)
-    mine = await player_for_account(session, group_id, actor)
+    mine = await player_for_account(session, group_id, actor.account)
     return screens.squad_screen(roster, None if mine is None else mine.id), None, ""
 
 
-async def claim(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Account) -> Outcome:
+async def claim(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: ChatMember) -> Outcome:
     """ "That one is me."
 
     The whole reason a personal history can exist: matches are recorded against a player,
@@ -79,22 +79,24 @@ async def claim(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Acc
     player_id = parse_player_id(raw)
     if player_id is None:
         return NOTHING
-    player = await claim_player(session, player_id, actor)
+    player = await claim_player(session, player_id, actor.account, group_id=group_id)
     roster = await list_players(session, group_id)
     return screens.squad_screen(roster, player.id), None, tr("note.claimed", name=player.name)
 
 
-async def release(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Account) -> Outcome:
+async def release(
+    session: AsyncSession, raw: str, group_id: uuid.UUID, actor: ChatMember
+) -> Outcome:
     """The way back out of a mistap, which is what lets claiming be one tap."""
     player_id = parse_player_id(raw)
     if player_id is None:
         return NOTHING
-    player = await release_player(session, player_id, actor)
+    player = await release_player(session, player_id, actor.account)
     roster = await list_players(session, group_id)
     return screens.squad_screen(roster, None), None, tr("note.released", name=player.name)
 
 
-async def drop(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: Account) -> Outcome:
+async def drop(session: AsyncSession, raw: str, group_id: uuid.UUID, actor: ChatMember) -> Outcome:
     """Take somebody off the roster.
 
     Hidden, not deleted: the row carries every match they played, and dropping it would
@@ -138,7 +140,7 @@ def setting(press: Callback, chat_id: int) -> Outcome:
 
 
 async def begin(
-    session: AsyncSession, chat_id: int, group_id: uuid.UUID, actor: Account
+    session: AsyncSession, chat_id: int, group_id: uuid.UUID, actor: ChatMember
 ) -> Outcome:
     """Draw the tournament and show it."""
     draft = drafts.get(chat_id)
@@ -160,7 +162,7 @@ async def begin(
     return screens.draw_screen(view), view.id, tr("note.drawn")
 
 
-async def reroll(session: AsyncSession, group_id: uuid.UUID, actor: Account) -> Outcome:
+async def reroll(session: AsyncSession, group_id: uuid.UUID, actor: ChatMember) -> Outcome:
     view = await require_active(session, group_id)
     view = await reroll_tournament(session, view.id, actor=actor)
     return screens.draw_screen(view), view.id, tr("note.rerolled")

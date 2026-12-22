@@ -17,8 +17,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from padel_tour.db import Account, create_engine, create_session_factory, database_url
 from padel_tour.services import account_for_session, is_admin
+from padel_tour.services.actors import ANONYMOUS, Anonymous
 from padel_tour.services.errors import ForbiddenError, NotSignedInError
-from padel_tour.services.permissions import ANONYMOUS, Anonymous
 from padel_tour.settings import base_url
 
 logger = logging.getLogger(__name__)

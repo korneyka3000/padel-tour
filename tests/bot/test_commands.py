@@ -11,6 +11,7 @@ from padel_tour.bot import handlers
 from padel_tour.db import PROVIDER_TELEGRAM, Tournament
 from padel_tour.engine import Format, TournamentConfig
 from padel_tour.services import (
+    ChatMember,
     add_player,
     create_group,
     link_group,
@@ -102,6 +103,31 @@ async def test_rename_matches_the_name_whatever_its_case(
     assert await names_on(session, group_id) == ["Анна"]
     assert command.replies == ["Аня → Анна"]
     assert len(bot.sent) == 1
+
+
+@pytest.mark.parametrize("text", ["/add Костя", "/rename Аня = Анна"])
+async def test_the_roster_commands_explain_a_refusal(
+    session: AsyncSession, bot: FakeBot, text: str
+) -> None:
+    """Silence would read as a broken bot: a command has no alert to fall back on."""
+    names = ("Аня", "Боря", "Вика", "Гриша")
+    group_id = await linked_group(session, *names)
+    players = [player.id for player in await list_players(session, group_id)]
+    starter = await handlers.account_for(session, 1)
+    await start_tournament(
+        session,
+        group_id,
+        players,
+        TournamentConfig(format=Format.AMERICANO),
+        actor=ChatMember(starter, group_id),
+    )
+    command = FakeCommand(text, from_user=FakeUser(2))
+
+    handler = handlers.on_add if text.startswith("/add") else handlers.on_rename
+    await handler(command.as_message(), session, bot.as_bot())
+
+    assert "последний турнир" in command.replies[0]
+    assert await names_on(session, group_id) == sorted(names)
 
 
 async def test_tournament_without_one_running_shows_the_group(

@@ -15,11 +15,11 @@ if TYPE_CHECKING:
 
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from padel_tour.db import Account
+    from padel_tour.services.actors import ChatMember
 
 
 async def court(
-    session: AsyncSession, group_id: uuid.UUID, chat_id: int, court_no: int, actor: Account
+    session: AsyncSession, group_id: uuid.UUID, chat_id: int, court_no: int, actor: ChatMember
 ) -> Outcome:
     """Step one: which court are we scoring.
 
@@ -40,7 +40,7 @@ async def court(
 
 
 async def winner(
-    session: AsyncSession, group_id: uuid.UUID, chat_id: int, side: str, actor: Account
+    session: AsyncSession, group_id: uuid.UUID, chat_id: int, side: str, actor: ChatMember
 ) -> Outcome:
     view = await require_active(session, group_id)
     rnd = view.next_unfinished_round
@@ -62,7 +62,7 @@ async def winner(
 
 
 async def points(
-    session: AsyncSession, group_id: uuid.UUID, chat_id: int, value: int, actor: Account
+    session: AsyncSession, group_id: uuid.UUID, chat_id: int, value: int, actor: ChatMember
 ) -> Outcome:
     pending = pending_score.get((chat_id, actor.id))
     if pending is None:
@@ -93,7 +93,7 @@ async def _apply_score(
     court_no: int,
     score_a: int,
     score_b: int,
-    actor: Account,
+    actor: ChatMember,
 ) -> Outcome:
     """Record a score, then move the screen on to whatever comes next."""
     view = await require_active(session, group_id)
@@ -123,7 +123,7 @@ async def _apply_score(
     return screens.round_screen(view), view.id, tr("note.recorded")
 
 
-async def finish(session: AsyncSession, group_id: uuid.UUID, actor: Account) -> Outcome:
+async def finish(session: AsyncSession, group_id: uuid.UUID, actor: ChatMember) -> Outcome:
     view = await require_active(session, group_id)
     view = await finish_tournament(session, view.id, actor=actor)
     return screens.table_screen(view), view.id, tr("note.finished")

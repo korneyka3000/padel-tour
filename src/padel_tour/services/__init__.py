@@ -21,6 +21,7 @@ from .accounts import (
     redeem_magic_link,
     request_magic_link,
 )
+from .actors import ANONYMOUS, Anonymous, ChatMember
 from .errors import (
     ActiveTournamentExistsError,
     AlreadyPlayingHereError,
@@ -68,8 +69,6 @@ from .invites import (
     release_player,
 )
 from .permissions import (
-    ANONYMOUS,
-    Anonymous,
     can_organise,
     can_see,
     is_admin,
@@ -120,6 +119,7 @@ __all__ = [
     "AlreadyPlayingHereError",
     "Anonymous",
     "AuthError",
+    "ChatMember",
     "ConflictError",
     "DuplicateGroupNameError",
     "DuplicatePlayerNameError",

@@ -84,15 +84,22 @@ async def group_names(
 
 
 async def group_ids_for_account(session: AsyncSession, account: Account) -> set[uuid.UUID]:
-    """Groups this account owns or plays in.
+    """Groups this account owns, plays in, or has run a tournament in.
 
-    Two conditions rather than one join: an owner who has never claimed a player of their
-    own still belongs to their group.
+    Separate conditions rather than one join: an owner or organiser who has never claimed a
+    player of their own still belongs to the group.
     """
     mine = select(Player.group_id).where(Player.account_id == account.id)
+    ran = select(Tournament.group_id).where(Tournament.organiser_account_id == account.id)
     return set(
         await session.scalars(
-            select(Group.id).where(or_(Group.owner_account_id == account.id, Group.id.in_(mine)))
+            select(Group.id).where(
+                or_(
+                    Group.owner_account_id == account.id,
+                    Group.id.in_(mine),
+                    Group.id.in_(ran),
+                )
+            )
         )
     )
 
