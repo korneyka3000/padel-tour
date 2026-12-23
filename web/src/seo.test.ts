@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-const SITE = 'https://yo-padel-tour.vercel.app'
+const SITE = 'https://padel-tour.tinyoakslabs.com'
 
 function publicFile(path: string): string {
   return readFileSync(new URL(`../public/${path}`, import.meta.url), 'utf8')

@@ -4,6 +4,14 @@
   "outputDirectory": "web/dist",
   "regions": ["fra1"],
   "framework": null,
+  "redirects": [
+    {
+      "source": "/((?!api/|_vercel/).*)",
+      "has": [{ "type": "host", "value": "yo-padel-tour\\.vercel\\.app" }],
+      "destination": "https://padel-tour.tinyoakslabs.com/$1",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/((?!api/|_vercel/).*)", "destination": "/index.html" }
