@@ -1,7 +1,8 @@
 """Generate the images the site cannot draw in CSS: the home-screen icon and the link card.
 
-Committed as a script rather than as two files somebody once exported, because both are made
-of the same palette as everything else and will be wrong the day it changes. Run it:
+Committed as a script rather than as files somebody once exported: the card is made of the same
+palette as everything else and will be wrong the day it changes, and the icons are cut from one
+picture. Run it:
 
     uv run python scripts/make_art.py
 
@@ -15,17 +16,19 @@ from __future__ import annotations
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+from PIL.PngImagePlugin import PngInfo
 
 from padel_tour.bot.paint import COURT, COURT_LIT, INK, INK_DIM, NIGHT, SIGN, font
 
 OUT = Path(__file__).resolve().parents[1] / "web" / "public"
 
+#: The bot's avatar and the source of the raster icons. Generated, and its metadata says so.
+RACKET = Path(__file__).resolve().parent / "art" / "racket.jpg"
+
 #: What a phone wants for a home-screen icon. One size covers every current device.
 TOUCH = 180
 
-#: The large square: an installer's icon, and the bot's avatar. Telegram wants at least this,
-#: and crops it to a circle — so the design has to survive losing its corners, which is why
-#: it is a ball on a ground rather than anything with an edge.
+#: The large square: an installer's icon, and what bot catalogues ask for.
 LARGE = 512
 
 #: What every link unfurler expects. Smaller and Telegram crops it; larger buys nothing.
@@ -65,23 +68,19 @@ def ball(size: int) -> Image.Image:
 
 
 def icon() -> None:
-    square(TOUCH).save(OUT / "apple-touch-icon.png")
-    square(LARGE).save(OUT / "icon-512.png")
+    """The racket from the bot's avatar, so the site and the bot are recognisably one thing.
 
-
-def square(size: int) -> Image.Image:
-    """The ball on the night ground, which is the whole of the mark.
-
-    Sized so a circular crop leaves a thin dark rim rather than clipping the ball: Telegram
-    rounds an avatar off, and a design that only works as a square is a design that will be
-    shown as something else.
+    The tab icon is not made here: a photograph is mush at sixteen pixels, so ``icon.svg`` is
+    the same racket drawn by hand with fewer, larger holes.
     """
-    image = Image.new("RGB", (size, size), NIGHT)
-    inner = int(size * 0.62)
-    offset = (size - inner) // 2
-    drawn = ball(inner)
-    image.paste(drawn, (offset, offset), drawn)
-    return image
+    with Image.open(RACKET) as photo:
+        # Says the picture is generated. It travels with every copy, as on the story cards.
+        provenance = PngInfo()
+        provenance.add_itxt("XML:com.adobe.xmp", photo.info["xmp"].decode())
+        picture = photo.convert("RGB")
+    for size, name in ((TOUCH, "apple-touch-icon.png"), (LARGE, "icon-512.png")):
+        reduced = picture.resize((size, size), Image.Resampling.LANCZOS)
+        reduced.save(OUT / name, pnginfo=provenance)
 
 
 def floodlight(size: tuple[int, int]) -> Image.Image:
@@ -152,4 +151,4 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     icon()
     card()
-    print(f"wrote {OUT / 'apple-touch-icon.png'} and {OUT / 'og.png'}")
+    print(f"wrote apple-touch-icon.png, icon-512.png and og.png to {OUT}")
