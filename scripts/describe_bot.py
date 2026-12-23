@@ -1,73 +1,68 @@
-"""Fill in what BotFather shows before anybody presses Start.
-
-Three separate texts, and Telegram puts each in a different place:
-
-* **name** — the chat title. It was `padel-tour`, which is the name of a repository.
-* **description** — the whole of the empty-chat screen, shown *before* Start is pressed. It
-  was blank, so the first thing a new person saw was nothing at all.
-* **short description** — the bot's profile page, and the preview when its link is shared.
+"""Send the bot's name and descriptions to Telegram (texts: ``padel_tour.bot.profile``).
 
 Kept as a script rather than done by hand in BotFather, because otherwise the text lives in
 one person's chat history and nobody can review a change to it.
 
     uv run python scripts/describe_bot.py          # show what is set now
-    uv run python scripts/describe_bot.py --apply  # write these
+    uv run python scripts/describe_bot.py --apply  # write what differs
+
+Telegram limits how often a name may change. Only differences are written, so after a
+refusal wait as long as it says and run the same command again: it carries on.
 """
 
 from __future__ import annotations
 
 import json
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import asdict
 
 from padel_tour.bot.config import load_config
+from padel_tour.bot.profile import profiles_by_code
 
-NAME = "Padel Tour"
-
-#: Shown on the empty chat, before Start. Telegram allows 512 characters; this is the only
-#: chance to answer "what is this" before somebody decides.
-DESCRIPTION = (
-    "Турниры по паделу прямо в чате.\n\n"
-    "Добавьте бота в чат вашей компании, соберите состав — и он разложит, кто с кем "
-    "играет каждый раунд, посчитает очки и покажет таблицу.\n\n"
-    "Американо: каждый играет в паре с каждым. Мексикано: пары на следующий раунд "
-    "составляет таблица.\n\n"
-    "Нажмите «Начать», а потом /help."
-)
-
-#: The profile page and link previews. 120 characters, so one sentence.
-SHORT = "Турниры по паделу в чате: американо и мексикано, счёт по раундам и таблица."
+METHODS = {
+    "name": "MyName",
+    "description": "MyDescription",
+    "short_description": "MyShortDescription",
+}
 
 
 def call(token: str, method: str, **params: str) -> dict[str, object]:
     url = f"https://api.telegram.org/bot{token}/{method}"
     data = urllib.parse.urlencode(params).encode()
-    with urllib.request.urlopen(url, data=data, timeout=30) as response:
-        return json.load(response)
+    try:
+        with urllib.request.urlopen(url, data=data, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as refusal:
+        # Telegram explains itself in the body: which limit, and how long to wait.
+        return json.load(refusal)
 
 
 def main() -> int:
     token = load_config().token
     apply = "--apply" in sys.argv
 
-    wanted = {
-        "setMyName": ("getMyName", "name", NAME),
-        "setMyDescription": ("getMyDescription", "description", DESCRIPTION),
-        "setMyShortDescription": ("getMyShortDescription", "short_description", SHORT),
-    }
-
-    for setter, (getter, field, value) in wanted.items():
-        current = call(token, getter).get("result", {})
-        now = current.get(field, "") if isinstance(current, dict) else ""
-        if now == value:
-            print(f"{field}: already set")
-            continue
-        if not apply:
-            print(f"{field}: would change from {now!r}")
-            continue
-        answer = call(token, setter, **{field: value})
-        print(f"{field}: {'ok' if answer.get('ok') else answer}")
+    for code, profile in profiles_by_code().items():
+        for field, value in asdict(profile).items():
+            label = f"{code or 'default'} {field}"
+            answer = call(token, f"get{METHODS[field]}", language_code=code)
+            current = answer.get("result")
+            if not answer.get("ok") or not isinstance(current, dict):
+                print(f"{label}: cannot read, {answer.get('description')}")
+                return 1
+            if current.get(field) == value:
+                print(f"{label}: already set")
+                continue
+            if not apply:
+                print(f"{label}: would change from {current.get(field)!r}")
+                continue
+            answer = call(token, f"set{METHODS[field]}", language_code=code, **{field: value})
+            if not answer.get("ok"):
+                print(f"{label}: refused, {answer.get('description')}")
+                return 1
+            print(f"{label}: ok")
 
     if not apply:
         print("\nnothing written — pass --apply")
