@@ -39,7 +39,7 @@ _CATALOGUES = {Lang.RU: ru, Lang.EN: en}
 
 #: Telegram app languages whose speakers are better served by Russian than by English.
 #: A guess, and a cheap one: ``/language`` changes it for good.
-_RUSSIAN_READERS = frozenset({"ru", "uk", "be", "kk", "ky", "uz", "hy", "az", "ka", "tg", "tk"})
+RUSSIAN_READERS = frozenset({"ru", "uk", "be", "kk", "ky", "uz", "hy", "az", "ka", "tg", "tk"})
 
 
 _current: ContextVar[Lang] = ContextVar("bot_language", default=Lang.RU)
@@ -59,7 +59,7 @@ def lang_for(language_code: str | None) -> Lang:
     if language_code is None:
         return Lang.RU
     primary = language_code.split("-")[0].lower()
-    return Lang.RU if primary in _RUSSIAN_READERS else Lang.EN
+    return Lang.RU if primary in RUSSIAN_READERS else Lang.EN
 
 
 @contextmanager
