@@ -8,28 +8,34 @@ from aiogram.types import InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from padel_tour.bot.callbacks import Action, Screen, confirm, court, plain, points, show, winner
-from padel_tour.bot.screens.base import Rendered, esc, nav
+from padel_tour.bot.screens.base import Rendered, esc, nav, visible_length
 from padel_tour.bot.screens.standings import table_screen
-from padel_tour.bot.wording import format_label, tr
+from padel_tour.bot.wording import format_label, noun, tr
 from padel_tour.engine import Format
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+
     from padel_tour.services import RoundView, TournamentView
+
+#: The two sides of a court, the same in the draw, the live round and the score buttons.
+SIDE_A = "🔵"
+SIDE_B = "🟠"
+
+#: Room for the rounds of a draw. Telegram's limit is 4096; the rest is left for the title,
+#: the "and N more" line and the note flashed above the message.
+DRAW_BUDGET = 3800
 
 
 def draw_screen(view: TournamentView) -> Rendered:
     """The draw, before a single point is played."""
     lines = [tr("draw.title", format=format_label(view.format)), ""]
     if view.format is Format.AMERICANO:
-        for rnd in view.rounds:
-            lines.append(tr("draw.round", number=rnd.number))
-            lines.extend(_match_lines(rnd))
-            lines.append("")
+        lines.extend(_schedule(view.rounds))
     else:
         lines.append(tr("draw.rounds", total=view.total_rounds))
         lines.append("")
-        first = view.rounds[0]
-        lines.extend(_match_lines(first))
+        lines.append(_quote(_matches(view.rounds[0])))
 
     builder = InlineKeyboardBuilder()
     builder.row(
@@ -38,14 +44,77 @@ def draw_screen(view: TournamentView) -> Rendered:
     return "\n".join(lines), builder.as_markup()
 
 
-def _match_lines(rnd: RoundView) -> list[str]:
-    lines = []
-    for match in rnd.matches:
-        left = " + ".join(esc(name) for name in match.team_a)
-        right = " + ".join(esc(name) for name in match.team_b)
-        score = f"  <b>{match.score_a}:{match.score_b}</b>" if match.played else ""
-        lines.append(tr("match.line", court=match.court, left=left, right=right, score=score))
+def _schedule(rounds: Sequence[RoundView]) -> list[str]:
+    """Every round of an Americano, folded after the first once there is more than one court.
+
+    Four players have three short rounds, and hiding those would only cost a tap. Twelve have
+    eleven rounds of three courts, which is several screens of scrolling before the buttons.
+    """
+    first, *later = rounds
+    if len(first.matches) == 1:
+        return [f"{_round_title(rnd)}\n{_quote(_matches(rnd))}\n" for rnd in rounds]
+
+    opening = f"{_round_title(first)}\n{_quote(_matches(first))}\n"
+    folded = _rounds_that_fit(later, DRAW_BUDGET - visible_length(opening))
+    lines = [opening]
+    if folded:
+        lines.append(tr("draw.later", first=later[0].number, last=later[len(folded) - 1].number))
+        lines.append(_quote("\n\n".join(folded), folded=True))
+    if rest := len(later) - len(folded):
+        lines.append(tr("draw.rest", rest=rest, rounds=noun("round", rest)))
     return lines
+
+
+def _rounds_that_fit(rounds: Sequence[RoundView], budget: int) -> list[str]:
+    """Rounds from the first on, for as long as Telegram accepts the message.
+
+    A refused message would leave the organiser with no draw and no buttons, and twenty
+    players are enough to get there. Each round is shown in full when it comes up anyway.
+    """
+    blocks: list[str] = []
+    for rnd in rounds:
+        block = f"{_round_title(rnd)}\n{_matches(rnd)}"
+        budget -= visible_length(block) + 2
+        if budget < 0:
+            break
+        blocks.append(block)
+    return blocks
+
+
+def _round_title(rnd: RoundView) -> str:
+    return tr("draw.round", number=rnd.number)
+
+
+def _quote(html: str, *, folded: bool = False) -> str:
+    """The one piece of Telegram markup with a tint and a coloured bar; folded, it opens on a tap.
+
+    Put whole rounds in one, never a quote per match: Telegram drops the formatting past a
+    hundred entities.
+    """
+    return f"<blockquote{' expandable' if folded else ''}>{html}</blockquote>"
+
+
+def _matches(rnd: RoundView) -> str:
+    """A round's matches: a pair per line, each side with its own colour.
+
+    Telegram has no coloured text, so circles tell the sides apart. The only court there is
+    needs no number.
+    """
+    blocks = []
+    for match in rnd.matches:
+        lines = [tr("match.court", court=match.court)] if len(rnd.matches) > 1 else []
+        for mark, team, score in (
+            (SIDE_A, match.team_a, match.score_a),
+            (SIDE_B, match.team_b, match.score_b),
+        ):
+            suffix = f" · <b>{score}</b>" if match.played else ""
+            lines.append(f"{_pair(mark, team)}{suffix}")
+        blocks.append("\n".join(lines))
+    return "\n\n".join(blocks)
+
+
+def _pair(mark: str, team: Iterable[str]) -> str:
+    return f"{mark} {' + '.join(esc(name) for name in team)}"
 
 
 def round_screen(view: TournamentView) -> Rendered:
@@ -66,7 +135,7 @@ def round_screen(view: TournamentView) -> Rendered:
         tr("round.title", number=rnd.number, total=view.total_rounds),
         tr("round.target", points=view.points_per_match),
         "",
-        *_match_lines(rnd),
+        _quote(_matches(rnd)),
     ]
 
     builder = InlineKeyboardBuilder()
@@ -113,21 +182,20 @@ def _plan_done_screen(view: TournamentView) -> Rendered:
 def winner_screen(view: TournamentView, rnd: RoundView, court_no: int) -> Rendered:
     """Step one of entering a score: who won."""
     match = next(m for m in rnd.matches if m.court == court_no)
-    left = " + ".join(esc(name) for name in match.team_a)
-    right = " + ".join(esc(name) for name in match.team_b)
 
     lines = [
         tr("score.court_round", court=court_no, number=rnd.number),
         "",
-        f"{left}",
-        f"{right}",
+        _pair(SIDE_A, match.team_a),
+        _pair(SIDE_B, match.team_b),
         "",
         tr("score.who_won"),
     ]
 
     builder = InlineKeyboardBuilder()
-    for side, team in (("a", match.team_a), ("b", match.team_b)):
-        builder.row(InlineKeyboardButton(text=f"🏆 {' + '.join(team)}", callback_data=winner(side)))
+    for side, mark, team in (("a", SIDE_A, match.team_a), ("b", SIDE_B, match.team_b)):
+        label = f"{mark} {' + '.join(team)}"
+        builder.row(InlineKeyboardButton(text=label, callback_data=winner(side)))
     # An odd target cannot be split evenly, so a draw is arithmetically impossible.
     if view.points_per_match % 2 == 0:
         builder.row(InlineKeyboardButton(text=tr("score.draw"), callback_data=winner("draw")))

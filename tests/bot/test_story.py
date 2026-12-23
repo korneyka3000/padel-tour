@@ -11,7 +11,7 @@ import pytest
 from fakes import CHAT_ID, FakeBot, FakeQuery, query
 from PIL import Image
 
-from conftest import make_tournament, play_round
+from conftest import NAMES, make_tournament, play_round
 from padel_tour.bot import handlers, screens, story
 from padel_tour.bot.callbacks import story as story_button
 from padel_tour.bot.paint import ASSETS
@@ -36,7 +36,7 @@ def brightest(card: Image.Image, top: int, bottom: int) -> int:
 
 
 async def finished_here(session: AsyncSession) -> TournamentView:
-    view = await make_tournament(session, size=4)
+    view = await make_tournament(session, names=NAMES[:4])
     await link_group(session, view.group_id, PROVIDER_TELEGRAM, str(CHAT_ID))
     for number in range(1, view.total_rounds + 1):
         view = await play_round(session, view, number)
@@ -153,7 +153,7 @@ async def test_a_tournament_that_is_gone_is_explained(session: AsyncSession) -> 
 
 
 async def test_a_chat_cannot_ask_for_another_groups_card(session: AsyncSession) -> None:
-    elsewhere = await make_tournament(session, size=4)
+    elsewhere = await make_tournament(session, names=NAMES[:4])
     for number in range(1, elsewhere.total_rounds + 1):
         elsewhere = await play_round(session, elsewhere, number)
     here = await create_group(session, "Другой чат")
@@ -167,7 +167,7 @@ async def test_a_chat_cannot_ask_for_another_groups_card(session: AsyncSession) 
 
 
 async def test_a_running_tournament_has_no_winner_to_draw(session: AsyncSession) -> None:
-    view = await make_tournament(session, size=4)
+    view = await make_tournament(session, names=NAMES[:4])
     await link_group(session, view.group_id, PROVIDER_TELEGRAM, str(CHAT_ID))
     bot = FakeBot()
 
