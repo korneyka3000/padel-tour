@@ -15,10 +15,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from PIL.PngImagePlugin import PngInfo
 
-from padel_tour.bot.paint import COURT, COURT_LIT, INK, INK_DIM, NIGHT, SIGN, font
+from padel_tour.bot.paint import COURT, COURT_LIT, INK, INK_DIM, NIGHT, font
 
 OUT = Path(__file__).resolve().parents[1] / "web" / "public"
 
@@ -34,37 +34,39 @@ LARGE = 512
 #: What every link unfurler expects. Smaller and Telegram crops it; larger buys nothing.
 CARD = (1200, 630)
 
+#: How much of the card's height the racket takes. Any taller and it reaches the words.
+RACKET_HEIGHT = 550
 
-def ball(size: int) -> Image.Image:
-    """A padel ball on its own transparent square.
+#: The outline of the grip in the photograph, in its pixels.
+GRIP = ((210, 846), (290, 890), (283, 912), (207, 1023), (93, 1023), (106, 1002), (200, 858))
 
-    Drawn and then masked, because Pillow's ``arc`` has no idea where the ball ends: the
-    seams are arcs of circles centred outside it, so without a mask the visible part is two
-    black hooks sticking out into the background. The mask is the ball, so what survives is
-    exactly the part of each arc that lies on it — which is what a seam is.
+
+def racket(height: int) -> Image.Image:
+    """The racket cut out of its photograph, on a transparent ground.
+
+    The face is found by its red channel: the ground is teal and the holes are dark, so both
+    fall away and the court shows through where the photograph had nothing. The grip is black on
+    near-black, which no threshold separates, so its two straight edges are given by hand. It
+    leaves the photograph at the bottom, so the cut-out has to stand on the edge of the card.
     """
-    scale = 4  # drawn large and reduced, the cheap way to clean up an edge
-    big = size * scale
-    layer = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    draw.ellipse((0, 0, big - 1, big - 1), fill=SIGN)
+    with Image.open(RACKET) as photo:
+        picture = photo.convert("RGB")
+    mask = picture.getchannel("R").point(lambda red: min(255, max(0, red - 60) * 4))
+    ImageDraw.Draw(mask).polygon(GRIP, fill=255)
+    picture.putalpha(mask.filter(ImageFilter.GaussianBlur(0.8)))
+    box = mask.getbbox()
+    if box is None:
+        raise ValueError(f"no racket found in {RACKET}")
+    cut = picture.crop(box)
+    return cut.resize((round(cut.width * height / cut.height), height), Image.Resampling.LANCZOS)
 
-    seam = max(int(big * 0.055), 1)
-    for side in (-1, 1):
-        centre = big / 2 + side * big * 0.78
-        radius = big * 0.66
-        draw.arc(
-            (centre - radius, big / 2 - radius, centre + radius, big / 2 + radius),
-            start=0,
-            end=360,
-            fill=NIGHT,
-            width=seam,
-        )
 
-    mask = Image.new("L", (big, big), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, big - 1, big - 1), fill=255)
-    layer.putalpha(mask)
-    return layer.resize((size, size), Image.LANCZOS)
+def provenance() -> PngInfo:
+    """Says the picture is generated. It travels with every copy, as on the story cards."""
+    with Image.open(RACKET) as photo:
+        mark = PngInfo()
+        mark.add_itxt("XML:com.adobe.xmp", photo.info["xmp"].decode())
+    return mark
 
 
 def icon() -> None:
@@ -74,13 +76,10 @@ def icon() -> None:
     the same racket drawn by hand with fewer, larger holes.
     """
     with Image.open(RACKET) as photo:
-        # Says the picture is generated. It travels with every copy, as on the story cards.
-        provenance = PngInfo()
-        provenance.add_itxt("XML:com.adobe.xmp", photo.info["xmp"].decode())
         picture = photo.convert("RGB")
     for size, name in ((TOUCH, "apple-touch-icon.png"), (LARGE, "icon-512.png")):
         reduced = picture.resize((size, size), Image.Resampling.LANCZOS)
-        reduced.save(OUT / name, pnginfo=provenance)
+        reduced.save(OUT / name, pnginfo=provenance())
 
 
 def floodlight(size: tuple[int, int]) -> Image.Image:
@@ -132,19 +131,19 @@ def card() -> None:
     image.paste(Image.new("RGB", CARD, NIGHT), (0, 0), floodlight(CARD))
 
     draw = ImageDraw.Draw(image)
-    draw.text((left + 60, top + 60), "Padel Tour", font=font(96), fill=INK)
+    draw.text((left + 60, top + 28), "Padel Tour", font=font(96), fill=INK)
     draw.text(
-        (left + 64, top + 186),
-        "Американо и мексикано: сетка, счёт, таблица",
+        (left + 64, top + 150),
+        "Американо и мексикано:\nсетка, счёт, таблица",
         font=font(40),
         fill=INK_DIM,
+        spacing=14,
     )
 
-    # Bottom right, in the back strip behind the service line — the one region of a padel
-    # court that carries no markings, so nothing is drawn over.
-    spot = 132
-    image.paste(ball(spot), (right - spot - 54, bottom - spot - 54), ball(spot))
-    image.save(OUT / "og.png")
+    # On the right, where the words are not, standing on the bottom edge.
+    drawn = racket(RACKET_HEIGHT)
+    image.paste(drawn, (width - margin - drawn.width - 24, height - drawn.height), drawn)
+    image.save(OUT / "og.png", pnginfo=provenance())
 
 
 if __name__ == "__main__":

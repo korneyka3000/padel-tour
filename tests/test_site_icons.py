@@ -1,4 +1,4 @@
-"""The site's icons are what the manifest promises, and say that they are generated."""
+"""The site's pictures are the size they promise, and say that they are generated."""
 
 from __future__ import annotations
 
@@ -25,6 +25,13 @@ def test_an_icon_has_the_size_the_manifest_declares(name: str) -> None:
         assert f"{icon.width}x{icon.height}" == RASTER[name]
 
 
-@pytest.mark.parametrize("path", [RACKET, *(PUBLIC / name for name in sorted(RASTER))], ids=str)
+@pytest.mark.parametrize(
+    "path", [RACKET, *(PUBLIC / name for name in ("og.png", *sorted(RASTER)))], ids=str
+)
 def test_the_racket_says_it_is_generated(path: Path) -> None:
     assert b"trainedAlgorithmicMedia" in path.read_bytes()
+
+
+def test_the_link_preview_has_the_size_unfurlers_expect() -> None:
+    with Image.open(PUBLIC / "og.png") as card:
+        assert card.size == (1200, 630)
