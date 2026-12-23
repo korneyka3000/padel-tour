@@ -14,6 +14,8 @@ from padel_tour.engine import Format, PairingPattern, TournamentConfig
 from padel_tour.services import add_player, create_group, record_score, start_tournament
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from sqlalchemy.ext.asyncio import AsyncSession
 
     from padel_tour.db import Account
@@ -30,11 +32,11 @@ async def make_tournament(
     points: int = 24,
     pattern: PairingPattern = PairingPattern.CROSSOVER,
     organiser: Account | None = None,
-    size: int = len(NAMES),
+    names: Sequence[str] = NAMES,
 ) -> TournamentView:
     """A real tournament with Russian names, as a live chat would have."""
     group = await create_group(session, "Вторничный падел")
-    players = [(await add_player(session, group.id, name)).id for name in NAMES[:size]]
+    players = [(await add_player(session, group.id, name)).id for name in names]
 
     config = (
         TournamentConfig(fmt, points_per_match=points)

@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 from PIL import Image
 
-from conftest import make_tournament, play_round
+from conftest import NAMES, make_tournament, play_round
 from padel_tour.bot import chart, paint, podium, screens
 from padel_tour.bot.screen_store import hide_chart, show_chart
 from padel_tour.db import Tournament
@@ -147,7 +147,7 @@ async def test_leaving_when_no_chart_is_up_does_nothing(session: AsyncSession) -
 
 @pytest.mark.parametrize("size", [4, 8])
 async def test_every_field_size_renders(session: AsyncSession, size: int) -> None:
-    view = await make_tournament(session, size=size)
+    view = await make_tournament(session, names=NAMES[:size])
     view = await play_round(session, view, 1)
 
     assert chart.render(view) is not None
@@ -189,7 +189,7 @@ async def test_the_final_card_leaves_nobody_off_it(session: AsyncSession) -> Non
 
 async def test_a_field_of_four_needs_no_list_under_the_podium(session: AsyncSession) -> None:
     """Three on the blocks and one below. The layout must not assume a crowd."""
-    view = await make_tournament(session, size=4)
+    view = await make_tournament(session, names=NAMES[:4])
     view = await play_round(session, view, 1)
 
     assert podium.render(view) is not None

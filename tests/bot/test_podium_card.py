@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from PIL import Image
 
-from conftest import make_tournament, play_round
+from conftest import NAMES, make_tournament, play_round
 from padel_tour.bot import podium, screens
 from padel_tour.bot.wording import Lang, speaking
 from padel_tour.settings import bot_address, bot_handle, invite_url
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 
 async def finished(session: AsyncSession) -> TournamentView:
-    view = await make_tournament(session, size=4)
+    view = await make_tournament(session, names=NAMES[:4])
     for number in range(1, view.total_rounds + 1):
         view = await play_round(session, view, number)
     return view

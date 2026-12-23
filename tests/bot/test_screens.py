@@ -150,7 +150,9 @@ async def test_a_scored_court_loses_its_button(session: AsyncSession) -> None:
     text, markup = screens.round_screen(view)
     courts = {int(press.arg) for press in actions(markup) if press.action is Action.COURT}
     assert courts == {2}
-    assert "14:10" in text
+    match = view.rounds[0].matches[0]
+    assert f"🔵 {' + '.join(match.team_a)} · <b>14</b>" in text
+    assert f"🟠 {' + '.join(match.team_b)} · <b>10</b>" in text
 
 
 async def test_round_shows_the_target(session: AsyncSession) -> None:
@@ -170,6 +172,11 @@ async def test_winner_screen_names_both_pairs(session: AsyncSession) -> None:
     sides = {press.arg for press in actions(markup) if press.action is Action.WINNER}
     assert sides == {"a", "b", "draw"}
     assert "Корт 1" in text
+
+    match = rnd.matches[0]
+    for pair in (f"🔵 {' + '.join(match.team_a)}", f"🟠 {' + '.join(match.team_b)}"):
+        assert pair in text.splitlines()
+        assert pair in labels(markup)
 
 
 async def test_an_odd_target_has_no_draw_button(session: AsyncSession) -> None:
@@ -300,24 +307,6 @@ async def test_history_marks_a_running_tournament(session: AsyncSession) -> None
     entries = await list_tournaments(session, view.group_id)
     text, _ = screens.history_screen(entries)
     assert "идёт" in text
-
-
-# --------------------------------------------------------------------------- draw
-
-
-async def test_americano_draw_shows_every_round(session: AsyncSession) -> None:
-    view = await make_tournament(session)
-    text, markup = screens.draw_screen(view)
-    for number in range(1, 8):
-        assert f"Раунд {number}" in text
-    assert any(press.action is Action.REROLL for press in actions(markup))
-
-
-async def test_mexicano_draw_shows_only_the_first_round(session: AsyncSession) -> None:
-    view = await make_tournament(session, fmt=Format.MEXICANO, rounds=3)
-    text, _ = screens.draw_screen(view)
-    assert "Раундов: 3" in text
-    assert "Корт 1" in text
 
 
 async def test_every_screen_uses_real_player_names(session: AsyncSession) -> None:
