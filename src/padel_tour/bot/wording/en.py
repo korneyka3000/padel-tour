@@ -59,6 +59,7 @@ TEXTS: dict[str, str] = {
     "draw.rounds": "Rounds: {total}",
     "draw.reroll": "🎲 Redraw",
     "draw.go": "▶️ Let's go",
+    "draw.later": "<b>Rounds {first}–{last}</b>",
     "draw.rest": "<i>…and {rest} more {rounds}, shown as you play.</i>",
     "match.court": "Court {court}",
     "round.title": "<b>Round {number} of {total}</b>",

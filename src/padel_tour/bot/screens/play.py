@@ -31,11 +31,11 @@ def draw_screen(view: TournamentView) -> Rendered:
     """The draw, before a single point is played."""
     lines = [tr("draw.title", format=format_label(view.format)), ""]
     if view.format is Format.AMERICANO:
-        lines.extend(_rounds_that_fit(view.rounds))
+        lines.extend(_schedule(view.rounds))
     else:
         lines.append(tr("draw.rounds", total=view.total_rounds))
         lines.append("")
-        lines.append(_matches(view.rounds[0]))
+        lines.append(_quote(_matches(view.rounds[0])))
 
     builder = InlineKeyboardBuilder()
     builder.row(
@@ -44,31 +44,61 @@ def draw_screen(view: TournamentView) -> Rendered:
     return "\n".join(lines), builder.as_markup()
 
 
-def _rounds_that_fit(rounds: Sequence[RoundView]) -> list[str]:
+def _schedule(rounds: Sequence[RoundView]) -> list[str]:
+    """Every round of an Americano, folded after the first once there is more than one court.
+
+    Four players have three short rounds, and hiding those would only cost a tap. Twelve have
+    eleven rounds of three courts, which is several screens of scrolling before the buttons.
+    """
+    first, *later = rounds
+    if len(first.matches) == 1:
+        return [f"{_round_title(rnd)}\n{_quote(_matches(rnd))}\n" for rnd in rounds]
+
+    opening = f"{_round_title(first)}\n{_quote(_matches(first))}\n"
+    folded = _rounds_that_fit(later, DRAW_BUDGET - visible_length(opening))
+    lines = [opening]
+    if folded:
+        lines.append(tr("draw.later", first=later[0].number, last=later[len(folded) - 1].number))
+        lines.append(_quote("\n\n".join(folded), folded=True))
+    if rest := len(later) - len(folded):
+        lines.append(tr("draw.rest", rest=rest, rounds=noun("round", rest)))
+    return lines
+
+
+def _rounds_that_fit(rounds: Sequence[RoundView], budget: int) -> list[str]:
     """Rounds from the first on, for as long as Telegram accepts the message.
 
     A refused message would leave the organiser with no draw and no buttons, and twenty
     players are enough to get there. Each round is shown in full when it comes up anyway.
     """
     blocks: list[str] = []
-    used = 0
     for rnd in rounds:
-        block = f"{tr('draw.round', number=rnd.number)}\n{_matches(rnd)}\n"
-        used += visible_length(block) + 1
-        if used > DRAW_BUDGET:
-            rest = len(rounds) - len(blocks)
-            blocks.append(tr("draw.rest", rest=rest, rounds=noun("round", rest)))
+        block = f"{_round_title(rnd)}\n{_matches(rnd)}"
+        budget -= visible_length(block) + 2
+        if budget < 0:
             break
         blocks.append(block)
     return blocks
 
 
+def _round_title(rnd: RoundView) -> str:
+    return tr("draw.round", number=rnd.number)
+
+
+def _quote(html: str, *, folded: bool = False) -> str:
+    """The one piece of Telegram markup with a tint and a coloured bar; folded, it opens on a tap.
+
+    Put whole rounds in one, never a quote per match: Telegram drops the formatting past a
+    hundred entities.
+    """
+    return f"<blockquote{' expandable' if folded else ''}>{html}</blockquote>"
+
+
 def _matches(rnd: RoundView) -> str:
     """A round's matches: a pair per line, each side with its own colour.
 
-    Telegram has no coloured text. The quote block brings a tint and a bar, the circles tell
-    the sides apart. One quote per round rather than per match, because Telegram drops the
-    formatting past a hundred entities. The only court there is needs no number.
+    Telegram has no coloured text, so circles tell the sides apart. The only court there is
+    needs no number.
     """
     blocks = []
     for match in rnd.matches:
@@ -80,7 +110,7 @@ def _matches(rnd: RoundView) -> str:
             suffix = f" · <b>{score}</b>" if match.played else ""
             lines.append(f"{_pair(mark, team)}{suffix}")
         blocks.append("\n".join(lines))
-    return f"<blockquote>{'\n\n'.join(blocks)}</blockquote>"
+    return "\n\n".join(blocks)
 
 
 def _pair(mark: str, team: Iterable[str]) -> str:
@@ -105,7 +135,7 @@ def round_screen(view: TournamentView) -> Rendered:
         tr("round.title", number=rnd.number, total=view.total_rounds),
         tr("round.target", points=view.points_per_match),
         "",
-        _matches(rnd),
+        _quote(_matches(rnd)),
     ]
 
     builder = InlineKeyboardBuilder()

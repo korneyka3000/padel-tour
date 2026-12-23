@@ -42,6 +42,24 @@ async def test_the_draw_gives_each_pair_its_own_line(session: AsyncSession) -> N
     ) in text
 
 
+async def test_later_rounds_are_folded_when_there_are_several_courts(session: AsyncSession) -> None:
+    view = await make_tournament(session)
+    text, _ = screens.draw_screen(view)
+
+    opening, folded = text.split("<b>Раунды 2–7</b>\n<blockquote expandable>")
+    assert "Раунд 1" in opening
+    assert "Раунд 2" not in opening
+    assert all(f"<b>Раунд {number}</b>" in folded for number in range(2, 8))
+    assert folded.endswith("</blockquote>")
+
+
+async def test_a_single_court_is_shown_without_folding(session: AsyncSession) -> None:
+    view = await make_tournament(session, names=NAMES[:4])
+    text, _ = screens.draw_screen(view)
+    assert "expandable" not in text
+    assert all(f"<b>Раунд {number}</b>" in text for number in range(1, 4))
+
+
 async def test_the_only_court_is_not_numbered(session: AsyncSession) -> None:
     view = await make_tournament(session, names=NAMES[:4])
     text, _ = screens.draw_screen(view)
@@ -61,9 +79,9 @@ async def test_the_draw_of_a_big_field_still_fits_a_message(session: AsyncSessio
     view = await make_tournament(session, names=names)
     text, markup = screens.draw_screen(view)
 
-    shown = text.count("<blockquote>")
+    shown = text.count("<b>Раунд ")
     assert visible_length(text) <= 4000
-    assert text.count("<b>") + shown <= 100
+    assert text.count("</") <= 100
     assert 0 < shown < len(view.rounds)
     assert f"…и ещё {len(view.rounds) - shown} " in text
     assert Action.REROLL in actions(markup)
@@ -71,6 +89,17 @@ async def test_the_draw_of_a_big_field_still_fits_a_message(session: AsyncSessio
 
 def test_visible_length_ignores_markup_and_counts_emoji_twice() -> None:
     assert visible_length("<b>Аня</b> &amp; 🔵") == len("Аня & ") + 2
+
+
+async def test_names_of_the_longest_kind_still_fit(session: AsyncSession) -> None:
+    """The second round does not fit next to the first: say so, without an empty block."""
+    names = [f"{number:02}" + "я" * 98 for number in range(1, 25)]
+    view = await make_tournament(session, names=names)
+    text, _ = screens.draw_screen(view)
+
+    assert visible_length(text) <= 4000
+    assert "expandable" not in text
+    assert "…и ещё 22 раунда" in text
 
 
 async def test_mexicano_draw_shows_only_the_first_round(session: AsyncSession) -> None:
