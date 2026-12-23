@@ -1,20 +1,30 @@
 <!--
-  The tab icon, and what a phone puts on a home screen.
+  The tab icon.
 
-  A ball rather than a court or a racket. The court is the app's whole visual language and
-  survives nowhere at sixteen pixels — it is a rectangle with faint lines — and a racket
-  silhouette turns into a blob. A ball keeps its shape at any size, and the curved seam is
-  the one detail that says which sport rather than which app.
+  The racket from the bot's avatar, drawn by hand rather than traced: seven large holes instead
+  of sixty, because at sixteen pixels the real ones run together. The solid face with holes is
+  the detail that says padel; a ball would say tennis. The larger icons are the photograph
+  itself, cut by scripts/make_art.py.
 
-  Colours are the site's own: the night ground it sits on, and the warm club-sign amber that
-  marks anything live.
+  Colours are the site's own: the night ground, and the warm club-sign amber that marks
+  anything live. The grip is lighter than in the photograph, or it would vanish into the ground.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Padel Tour">
   <rect width="64" height="64" rx="14" fill="#071A1F"/>
-  <circle cx="32" cy="32" r="17" fill="#FFB454"/>
-  <!-- The two seams, drawn as arcs that bow away from each other the way a real one does. -->
-  <path d="M17.5 23.5A20 20 0 0 1 17.5 40.5" fill="none" stroke="#071A1F" stroke-width="3"
+  <path d="M11.8 60L17.6 51" fill="none" stroke="#4E6A70" stroke-width="7.4"
         stroke-linecap="round"/>
-  <path d="M46.5 23.5A20 20 0 0 0 46.5 40.5" fill="none" stroke="#071A1F" stroke-width="3"
-        stroke-linecap="round"/>
+  <!-- The face and the throat, with the open triangle left out of the fill. -->
+  <path fill="#FFB454" fill-rule="evenodd"
+        d="M14.8 49.6C17 45.6 16.4 42 15.6 37.5C14.6 32.5 13.6 30 13.6 26C14 13 22 4.5 33 4.5
+           C46 4.5 57 14.5 57 26C57 38 48.5 44.5 38.5 46.5C31 48 25.6 50 21.8 54.2Z
+           M20 41.8L20 49.4L27.6 45.4Z"/>
+  <g fill="#071A1F">
+    <circle cx="35.5" cy="25" r="2.9"/>
+    <circle cx="26" cy="21.5" r="2.9"/>
+    <circle cx="45" cy="28.5" r="2.9"/>
+    <circle cx="33.8" cy="35" r="2.9"/>
+    <circle cx="37.2" cy="15" r="2.9"/>
+    <circle cx="24.4" cy="31.4" r="2.9"/>
+    <circle cx="46.6" cy="18.6" r="2.9"/>
+  </g>
 </svg>
