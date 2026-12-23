@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
+from fakes import FakeBot as ChatBot
 from typer.testing import CliRunner
 
 from padel_tour.bot import app, menu
@@ -19,7 +20,13 @@ if TYPE_CHECKING:
 
 @pytest.mark.parametrize(
     "arguments",
-    [["poll"], ["set-webhook", "https://example.com"], ["webhook-info"], ["drop-webhook"]],
+    [
+        ["poll"],
+        ["set-webhook", "https://example.com"],
+        ["webhook-info"],
+        ["drop-webhook"],
+        ["publish-commands"],
+    ],
 )
 def test_without_a_token_every_command_stops_with_an_error(
     monkeypatch: pytest.MonkeyPatch, arguments: list[str]
@@ -111,3 +118,25 @@ async def test_polling_gives_every_update_a_session_and_cleans_up(
     assert bot.commands["uk"] == bot.commands["ru"]
     assert bot.dropped_pending
     assert bot.session.closed
+
+
+def test_publish_commands_sends_both_menus_and_closes_the_session(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bot = FakeBot()
+    monkeypatch.setattr(app, "load_config", lambda: BotConfig("123:not-a-real-one"))
+    monkeypatch.setattr(app, "make_bot", lambda _token: bot)
+
+    result = CliRunner().invoke(app.cli, ["publish-commands"])
+
+    assert result.exit_code == 0
+    assert {None, "ru", "kk"} <= set(bot.commands)
+    assert bot.session.closed
+
+
+async def test_a_chat_telegram_refuses_a_menu_for_is_left_alone() -> None:
+    bot = ChatBot(refuse_menus=True)
+
+    await menu.pin_menu(bot.as_bot(), chat_id=42)
+
+    assert bot.menus == []
