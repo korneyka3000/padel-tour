@@ -3,6 +3,7 @@
     uv run padel-tour-bot poll                     # local development
     uv run padel-tour-bot set-webhook https://…    # point Telegram at a deployment
     uv run padel-tour-bot webhook-info
+    uv run padel-tour-bot publish-commands         # the slash menus, in both languages
 
 Polling and webhooks are two transports over the same dispatcher; the handlers know about
 neither. In production the bot is served by the API's webhook endpoint, because a serverless
@@ -21,7 +22,6 @@ import typer
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
-from aiogram.types import BotCommand
 
 from padel_tour.db import (
     create_engine,
@@ -31,8 +31,8 @@ from padel_tour.db import (
 
 from .config import MissingTokenError, load_config
 from .handlers import router
+from .menu import publish_commands
 from .middleware import SessionMiddleware
-from .wording import Lang, speaking, tr
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncEngine
@@ -45,30 +45,6 @@ cli = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
-
-#: What Telegram offers when somebody types a slash.
-#:
-#: Only a menu — an unlisted command still reaches its handler — but a command nobody can
-#: discover is a command nobody uses, and /login was exactly that.
-COMMAND_NAMES = ("start", "help", "add", "rename", "tournament", "language", "login", "feedback")
-
-
-def commands() -> list[BotCommand]:
-    """The menu, in the current language."""
-    return [BotCommand(command=name, description=tr(f"command.{name}")) for name in COMMAND_NAMES]
-
-
-async def publish_commands(bot: Bot) -> None:
-    """English for everyone, Russian for apps set to Russian.
-
-    Telegram picks the list by the app's language and falls back to the one without a
-    language code, so the default is the one a stranger can read.
-    """
-    with speaking(Lang.EN):
-        await bot.set_my_commands(commands())
-    with speaking(Lang.RU):
-        await bot.set_my_commands(commands(), language_code=Lang.RU.value)
-
 
 #: Length of a generated webhook secret, in bytes before hex encoding.
 SECRET_BYTES = 32
@@ -153,6 +129,26 @@ def set_webhook(
     if secret is None:
         typer.echo("\nAdd this to the deployment's environment, then redeploy:")
         typer.echo(f"  TELEGRAM_WEBHOOK_SECRET={token_secret}")
+
+
+@cli.command(name="publish-commands")
+def publish_commands_command() -> None:
+    """Send the command menus to Telegram. The deploy runs this after every release."""
+    _configure_logging()
+
+    async def run() -> None:
+        bot = make_bot(load_config().token)
+        try:
+            await publish_commands(bot)
+        finally:
+            await bot.session.close()
+
+    try:
+        asyncio.run(run())
+    except MissingTokenError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+    typer.echo("Command menus published")
 
 
 @cli.command(name="webhook-info")

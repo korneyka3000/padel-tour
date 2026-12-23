@@ -12,6 +12,7 @@ from padel_tour.bot.callbacks import (
     Screen,
     claim,
     drop,
+    language,
     plain,
     release,
     setting,
@@ -20,7 +21,15 @@ from padel_tour.bot.callbacks import (
 )
 from padel_tour.bot.callbacks import access as switch_access
 from padel_tour.bot.screens.base import PLAYERS_PER_COURT, Rendered, esc, nav
-from padel_tour.bot.wording import format_label, noun, pattern_label, tr
+from padel_tour.bot.wording import (
+    LANGUAGE_NAMES,
+    Lang,
+    current,
+    format_label,
+    noun,
+    pattern_label,
+    tr,
+)
 from padel_tour.engine import COMMON_POINT_TARGETS, Format, PairingPattern
 
 if TYPE_CHECKING:
@@ -55,6 +64,10 @@ def home(group_name: str, roster: Sequence[PlayerView]) -> Rendered:
     builder.row(
         *nav((tr("nav.squad"), show(Screen.SQUAD)), (tr("nav.history"), show(Screen.HISTORY)))
     )
+    # The way to the other language, named in that language: whoever cannot read this one
+    # can still find theirs. /language does the same, but a command has to be known first.
+    other = Lang.EN if current() is Lang.RU else Lang.RU
+    builder.row(InlineKeyboardButton(text=LANGUAGE_NAMES[other], callback_data=language(other)))
     return "\n".join(lines), builder.as_markup()
 
 

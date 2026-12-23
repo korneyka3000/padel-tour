@@ -41,6 +41,9 @@ _CATALOGUES = {Lang.RU: ru, Lang.EN: en}
 #: A guess, and a cheap one: ``/language`` changes it for good.
 RUSSIAN_READERS = frozenset({"ru", "uk", "be", "kk", "ky", "uz", "hy", "az", "ka", "tg", "tk"})
 
+#: Each language named in itself, so whoever cannot read the current one can find theirs.
+LANGUAGE_NAMES = {Lang.RU: "🇷🇺 Русский", Lang.EN: "🇬🇧 English"}
+
 
 _current: ContextVar[Lang] = ContextVar("bot_language", default=Lang.RU)
 
@@ -104,6 +107,7 @@ def say(exc: CodedError) -> str:
 
 
 __all__ = [
+    "LANGUAGE_NAMES",
     "PHRASES",
     "Lang",
     "current",

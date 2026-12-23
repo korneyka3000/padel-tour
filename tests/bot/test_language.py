@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from aiogram.types import Chat, User
+from aiogram.types import BotCommandScopeChat, Chat, InlineKeyboardMarkup, User
 from fakes import CHAT_ID, ORGANISER, FakeBot, FakeCommand, query
 
 from conftest import NAMES
@@ -136,3 +136,29 @@ async def test_an_unsupported_language_cannot_be_stored(session: AsyncSession) -
 
     with pytest.raises(ValueError, match="unsupported"):
         await set_group_language(session, group_id, "xx")
+
+
+async def test_choosing_a_language_gives_the_chat_a_menu_in_it(session: AsyncSession) -> None:
+    """Otherwise the app's language picks the menu, and a Russian app reads a Russian menu
+    in a chat the bot answers in English."""
+    await linked_group(session)
+    bot = FakeBot()
+
+    await handlers.on_press(query(language("en")).as_query(), session, bot.as_bot())
+
+    ((commands, where),) = bot.menus
+    assert where["scope"] == BotCommandScopeChat(chat_id=CHAT_ID)
+    assert {command.description for command in commands} >= {"Show the tournament screen again"}
+
+
+def test_home_offers_the_other_language_in_that_language() -> None:
+    with speaking(Lang.RU):
+        _, in_russian = screens.home("Вторничный падел", [])
+    with speaking(Lang.EN):
+        _, in_english = screens.home("Tuesday padel", [])
+
+    def labelled(markup: InlineKeyboardMarkup) -> dict[str, str | None]:
+        return {b.text: b.callback_data for row in markup.inline_keyboard for b in row}
+
+    assert labelled(in_russian)["🇬🇧 English"] == language("en")
+    assert labelled(in_english)["🇷🇺 Русский"] == language("ru")

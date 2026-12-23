@@ -11,7 +11,8 @@
 # Vercel raced this workflow and the ordering below bought nothing.
 #
 # The secrets it needs live in the repository: DATABASE_URL, VERCEL_TOKEN, VERCEL_ORG_ID,
-# VERCEL_PROJECT_ID. Without them the job skips rather than half-deploying.
+# VERCEL_PROJECT_ID. Without them the job skips rather than half-deploying. BOT_TOKEN is
+# optional: with it the release also sends the bot's command menus to Telegram.
 
 name: Deploy
 
@@ -86,3 +87,16 @@ jobs:
           body=$(curl -fsS https://yo-padel-tour.vercel.app/api/health)
           echo "$body"
           echo "$body" | grep -q '"status":"ok"'
+
+      # The slash menus live in Telegram, not in the code. A release that adds or renames a
+      # command, or translates one, has to send them again, or the menu keeps the old list.
+      - name: Publish the bot's command menus
+        if: steps.armed.outputs.ready == 'true'
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          if [ -z "$BOT_TOKEN" ]; then
+            echo "::warning::BOT_TOKEN is not a repository secret, so the command menus were not updated."
+          else
+            uv run padel-tour-bot publish-commands
+          fi

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import pytest
 from typer.testing import CliRunner
 
-from padel_tour.bot import app
+from padel_tour.bot import app, menu
 from padel_tour.bot.config import BotConfig
 from padel_tour.bot.middleware import SessionMiddleware
 from padel_tour.bot.wording import Lang, speaking
@@ -103,9 +103,11 @@ async def test_polling_gives_every_update_a_session_and_cleans_up(
     assert dispatcher.routers == [app.router]
     assert dispatcher.polled_with is bot
     with speaking(Lang.EN):
-        assert bot.commands[None] == app.commands()
+        assert bot.commands[None] == menu.commands()
     with speaking(Lang.RU):
-        assert bot.commands["ru"] == app.commands()
+        assert bot.commands["ru"] == menu.commands()
     assert bot.commands[None] != bot.commands["ru"]
+    # Every app language the bot answers in Russian reads a Russian menu too.
+    assert bot.commands["uk"] == bot.commands["ru"]
     assert bot.dropped_pending
     assert bot.session.closed
