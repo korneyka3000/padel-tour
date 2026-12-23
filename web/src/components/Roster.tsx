@@ -11,6 +11,7 @@ import { Link } from 'react-router'
 
 import type { Player } from '../lib/api'
 import { api } from '../lib/api'
+import { CopyLink } from './CopyLink'
 import { useT } from './Locale'
 
 export function Roster({
@@ -179,7 +180,6 @@ function Entry({
 function InviteLink({ playerId, name }: { playerId: string; name: string }) {
   const t = useT()
   const [link, setLink] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function issue() {
@@ -192,36 +192,13 @@ function InviteLink({ playerId, name }: { playerId: string; name: string }) {
     }
   }
 
-  async function copy() {
-    if (link === null) return
-    try {
-      await navigator.clipboard.writeText(link)
-      setCopied(true)
-    } catch {
-      // Clipboard access can be refused, and on a page where the link is already visible
-      // and selectable that is not worth an error message.
-      setCopied(false)
-    }
-  }
-
   if (error) return <span className="field-error">{error}</span>
 
   if (link !== null) {
     return (
       <span className="invite">
         <span className="invite-what">{t('roster.inviteExplain', { name })}</span>
-        <span className="invite-row">
-          <input
-            className="field-input field-copy"
-            readOnly
-            value={link}
-            aria-label={t('roster.inviteLinkFor', { name })}
-            onFocus={(event) => event.target.select()}
-          />
-          <button className="button button-small" type="button" onClick={() => void copy()}>
-            {copied ? t('roster.copied') : t('roster.copy')}
-          </button>
-        </span>
+        <CopyLink link={link} label={t('roster.inviteLinkFor', { name })} />
         <span className="invite-terms">{t('roster.inviteTerms')}</span>
       </span>
     )

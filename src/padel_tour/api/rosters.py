@@ -17,14 +17,14 @@ from fastapi import APIRouter, status
 from padel_tour.services import add_player, create_group, list_players
 from padel_tour.services.groups import deactivate_player, get_group, rename_player
 
-from .deps import API_PREFIX, RequiredAccount, Session
+from .deps import API_PREFIX, RequiredAccount, Session, SignedInAccount
 from .schemas import Group, GroupDetail, NewGroup, NewPlayer, Player, RenamedPlayer
 
 router = APIRouter(prefix=API_PREFIX, tags=["roster"])
 
 
 @router.post("/groups", status_code=status.HTTP_201_CREATED)
-async def make_group(body: NewGroup, session: Session, actor: RequiredAccount) -> Group:
+async def make_group(body: NewGroup, session: Session, actor: SignedInAccount) -> Group:
     """Start a group. You own it."""
     return await create_group(session, body.name, owner_account_id=actor.id, source=body.source)
 

@@ -127,10 +127,18 @@ async def purge_dead_sessions(
 
 
 async def all_accounts(session: AsyncSession, *, limit: int, offset: int) -> Sequence[Account]:
-    """Every account, newest first. The admin list, and nothing else asks for this."""
+    """Every account somebody can sign in to, newest first. Only the admin list asks for this.
+
+    Guests are left out: each is one browser that started one tournament, and a page of
+    nameless rows would hide the people.
+    """
     return list(
         await session.scalars(
-            select(Account).order_by(Account.created_at.desc()).limit(limit).offset(offset)
+            select(Account)
+            .where(Account.identities.any())
+            .order_by(Account.created_at.desc())
+            .limit(limit)
+            .offset(offset)
         )
     )
 
@@ -175,7 +183,9 @@ async def last_seen_of(
 
 
 async def count_accounts(session: AsyncSession) -> int:
-    return int(await session.scalar(select(func.count(Account.id))) or 0)
+    """How many accounts somebody can sign in to. The same people :func:`all_accounts` lists."""
+    query = select(func.count(Account.id)).where(Account.identities.any())
+    return int(await session.scalar(query) or 0)
 
 
 async def players_of_accounts(

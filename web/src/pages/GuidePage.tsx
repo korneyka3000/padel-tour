@@ -21,7 +21,7 @@ const SECTIONS: { heading: Key; body: Key[] }[] = [
   { heading: 'guide.flow', body: ['guide.flow1', 'guide.flow2', 'guide.flow3', 'guide.flow4'] },
   { heading: 'guide.formats', body: ['guide.americano', 'guide.mexicano'] },
   { heading: 'guide.scoring', body: ['guide.scoringBody', 'guide.tieBreak'] },
-  { heading: 'guide.who', body: ['guide.whoOwner', 'guide.whoOrganiser', 'guide.whoPlayer', 'guide.whoAway'] },
+  { heading: 'guide.who', body: ['guide.whoOwner', 'guide.whoOrganiser', 'guide.whoPlayer', 'guide.whoAway', 'guide.whoGuest'] },
   { heading: 'guide.invites', body: ['guide.invitesBody'] },
   { heading: 'guide.data', body: ['guide.dataBody', 'guide.dataContact'] },
 ]

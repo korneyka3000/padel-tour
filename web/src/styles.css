@@ -1554,3 +1554,30 @@ a.card:focus-visible {
 .demo .court-tag {
   display: none;
 }
+
+/* ─────────────────────────────────────────────────────── playing without an account */
+
+.names-input {
+  max-width: 24rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.names-verdict {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--ink-dim);
+}
+
+.names-verdict.is-off {
+  color: var(--sign);
+}
+
+.guest {
+  max-width: 34rem;
+}
+
+.guest .subtitle {
+  margin-top: 0.75rem;
+}

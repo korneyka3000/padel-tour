@@ -196,6 +196,9 @@ export interface Growth {
   cohort: number
   /** Of the cohort, those who started a second within 21 days. */
   returned: number
+  /** Tournaments started without signing in: how many, and how many were played out. */
+  guest_started: number
+  guest_finished: number
   weeks: GrowthWeek[]
   sources: GrowthSource[]
 }
@@ -335,12 +338,29 @@ async function required<T>(path: string, body?: unknown, method?: Method): Promi
   return answer
 }
 
-export interface Draw {
-  player_ids: string[]
+export interface Rules {
   format: Format
   points_per_match: number
   pairing_pattern: PairingPattern
-  rounds: number | null
+  /** Mexicano only. */
+  rounds: number
+}
+
+/** The rules as sent. A Mexicano's rounds mean nothing to an Americano, so they stay behind. */
+export function sentRules(rules: Rules): SentRules {
+  return { ...rules, rounds: rules.format === 'mexicano' ? rules.rounds : null }
+}
+
+type SentRules = Omit<Rules, 'rounds'> & { rounds: number | null }
+
+export interface Draw extends SentRules {
+  player_ids: string[]
+}
+
+/** A tournament from nothing but names. Open to somebody who has not signed in. */
+export interface QuickDraw extends SentRules {
+  names: string[]
+  source: string | null
 }
 
 export const api = {
@@ -404,6 +424,7 @@ export const api = {
 
   draw: (groupId: string, body: Draw) =>
     required<Tournament>(`/groups/${groupId}/tournaments`, body),
+  play: (body: QuickDraw) => required<Tournament>('/play', body),
   reroll: (id: string) => required<Tournament>(`/tournaments/${id}/reroll`, {}),
   putScore: (id: string, round: number, court: number, scoreA: number, scoreB: number) =>
     required<Tournament>(

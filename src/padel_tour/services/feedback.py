@@ -15,6 +15,7 @@ from padel_tour import repositories
 from padel_tour.db import FEEDBACK_LENGTH, Feedback, utc_now
 
 from .errors import TooMuchFeedbackError
+from .signed_in import is_guest
 from .views import View
 
 if TYPE_CHECKING:
@@ -72,6 +73,9 @@ async def leave_feedback(
     if not text:
         raise ValueError("feedback must not be empty")
 
+    # A guest account costs nothing to make, so it must not buy a limit of its own.
+    if account is not None and await is_guest(session, account):
+        account = None
     since = utc_now() - timedelta(hours=1)
     author_id = account.id if account is not None else None
     limit = PER_ACCOUNT_PER_HOUR if author_id is not None else ANONYMOUS_PER_HOUR
