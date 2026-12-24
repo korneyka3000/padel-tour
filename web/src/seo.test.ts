@@ -38,6 +38,17 @@ describe('robots.txt', () => {
   })
 })
 
+describe('the proof of ownership', () => {
+  // Losing it is silent: the search consoles just stop showing the site a while later.
+  it('is on the front page and in the Yandex file', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+    expect(html).toMatch(/<meta name="google-site-verification" content="[\w-]{43}" \/>/)
+
+    const code = /<meta name="yandex-verification" content="(\w{16})" \/>/.exec(html)?.[1] ?? ''
+    expect(publicFile(`yandex_${code}.html`)).toContain(`Verification: ${code}`)
+  })
+})
+
 describe('sitemap.xml', () => {
   it('lists every page there is, and nothing else', () => {
     const pages = PUBLIC_PAGES.flatMap((page) => LOCALES.map((one) => localized(page.path, one)))
