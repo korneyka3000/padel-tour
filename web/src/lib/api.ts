@@ -262,6 +262,15 @@ export interface Me {
   is_admin: boolean
 }
 
+/** Everything the site knows about you, for the page that shows it to you. */
+export interface Profile {
+  display_name: string | null
+  email: string | null
+  telegram_id: string | null
+  /** The names on rosters that are yours, one per group. */
+  plays_as: { id: string; name: string; group_name: string }[]
+}
+
 export interface Invitation {
   token: string
   player: Player
@@ -372,6 +381,7 @@ export const api = {
   player: (id: string) => required<PlayerProfile>(`/players/${id}`),
 
   me: () => required<Me>('/auth/me'),
+  profile: () => required<Profile>('/me/profile'),
   myTournaments: () => required<TournamentCard[]>('/me/tournaments'),
 
   health: () => required<Health>('/health'),

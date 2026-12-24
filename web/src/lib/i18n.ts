@@ -21,6 +21,7 @@ export const ru = {
   // ─────────────────────────────────────────────────────────────── chrome
   'nav.signIn': 'Войти',
   'nav.signOut': 'Выйти',
+  'nav.profile': 'Профиль',
   'nav.home': '← На главную',
   'nav.toGroup': '← К группе',
   'nav.language': 'Язык',
@@ -113,6 +114,18 @@ export const ru = {
   'enter.failed': 'Ссылка не сработала',
   'enter.title': 'Не вошли',
   'enter.askNew': 'Запросите новую ссылку',
+
+  // ─────────────────────────────────────────────────────────────── profile
+  'profile.eyebrow': 'Вы вошли как',
+  'profile.unnamed': 'Без имени',
+  'profile.waysIn': 'Способ входа',
+  'profile.emailOnly':
+    'Играете через бота? Турниры из Telegram привязаны к другому аккаунту. Чтобы их увидеть, выйдите, напишите /login боту в личку и откройте ссылку из ответа.',
+  'profile.playsAs': 'Вы в группах',
+  'profile.playsAsNobody':
+    'Ни одно имя в составах пока не привязано к вам. Попросите владельца группы прислать приглашение, и ваши матчи появятся здесь.',
+  'profile.signedOut': 'Вы не вошли',
+  'profile.signedOutBody': 'После входа здесь будет видно, под каким именем вас знает сайт.',
 
   // ─────────────────────────────────────────────────────────────── invitation
   'invite.notFound': 'Приглашение не найдено',
@@ -417,6 +430,7 @@ export type Key = keyof typeof ru
 export const en: Record<Key, string> = {
   'nav.signIn': 'Sign in',
   'nav.signOut': 'Sign out',
+  'nav.profile': 'Profile',
   'nav.home': '← Home',
   'nav.toGroup': '← Back to group',
   'nav.language': 'Language',
@@ -507,6 +521,18 @@ export const en: Record<Key, string> = {
   'enter.failed': 'The link did not work',
   'enter.title': 'Not signed in',
   'enter.askNew': 'Ask for a new link',
+
+  // ─────────────────────────────────────────────────────────────── profile
+  'profile.eyebrow': 'Signed in as',
+  'profile.unnamed': 'No name yet',
+  'profile.waysIn': 'How you sign in',
+  'profile.emailOnly':
+    'Playing through the bot? Tournaments from Telegram belong to a different account. To see them, sign out, send /login to the bot in private and open the link it replies with.',
+  'profile.playsAs': 'You in your groups',
+  'profile.playsAsNobody':
+    'No name on any roster is yours yet. Ask the group owner for an invitation and your matches will show up here.',
+  'profile.signedOut': 'You are not signed in',
+  'profile.signedOutBody': 'Once you sign in, this page shows the name the site knows you by.',
 
   'invite.notFound': 'No such invitation',
   'invite.eyebrow': 'Invitation',
