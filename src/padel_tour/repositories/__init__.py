@@ -62,6 +62,7 @@ from .groups import (
     player_of_account,
     players_by_ids,
     players_of_group,
+    players_with_groups,
 )
 from .growth import (
     GroupRow,
@@ -146,6 +147,7 @@ __all__ = [
     "players_by_ids",
     "players_of_accounts",
     "players_of_group",
+    "players_with_groups",
     "present_columns",
     "purge_dead_sessions",
     "read_page",

@@ -65,6 +65,10 @@ PUBLISHED: dict[str, set[str]] = {
     "ProgressPointView": {"round_no", "points_for", "cumulative_points", "rank"},
     "PlayerProgress": {"player_id", "name", "points"},
     "Viewing": {"is_member", "is_organiser", "plays_as", "anyone_may_score"},
+    # Your own profile, and only ever yours: the email and the Telegram id go to the person
+    # who signed in with them.
+    "Profile": {"display_name", "email", "telegram_id", "plays_as"},
+    "PlaysAs": {"id", "name", "group_name"},
     # The admin panel's own views. Nothing here is secret — an administrator is who these
     # are for — but they still go through the list, because "an admin may see it" is a
     # decision and not a default.
