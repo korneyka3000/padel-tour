@@ -13,8 +13,8 @@ import { DEFAULT_RULES, Rules } from '../components/Rules'
 import { api, sentRules } from '../lib/api'
 import { lastGame, rememberGame } from '../lib/lastGame'
 import { parseNames } from '../lib/names'
+import { localized } from '../lib/publicPages'
 import { source } from '../lib/source'
-import { useTitle } from '../lib/title'
 
 const PER_COURT = 4
 
@@ -28,7 +28,6 @@ const NAME_MAX = 80
 export function PlayPage() {
   const t = useT()
   const navigate = useNavigate()
-  useTitle(t('play.title'))
 
   // Last time's names: the usual reasons to be back here are a rematch and a typo.
   const [text, setText] = useState(() => lastGame()?.names.join('\n') ?? '')
@@ -70,7 +69,7 @@ export function PlayPage() {
 
   return (
     <>
-      <Link className="back" to="/">
+      <Link className="back" to={localized('/', t.locale)}>
         {t('nav.home')}
       </Link>
       <header>

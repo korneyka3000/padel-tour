@@ -49,6 +49,14 @@ def test_a_screen_speaks_the_current_language() -> None:
     assert "👥 Players" in labels
 
 
+@pytest.mark.parametrize(("lang", "address"), [(Lang.RU, "/guide"), (Lang.EN, "/en/guide")])
+def test_help_opens_the_guide_in_the_same_language(lang: Lang, address: str) -> None:
+    with speaking(lang):
+        _, markup = screens.help_screen("https://site.test")
+
+    assert markup.inline_keyboard[0][0].url == f"https://site.test{address}"
+
+
 async def linked_group(session: AsyncSession, *, language: str | None = None) -> uuid.UUID:
     group = await create_group(session, "Вторничный падел", language=language)
     await link_group(session, group.id, PROVIDER_TELEGRAM, str(CHAT_ID))

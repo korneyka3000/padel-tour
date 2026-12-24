@@ -18,6 +18,7 @@ padel.db
 padel.db-journal
 web/node_modules/
 web/dist/
+web/dist-ssr/
 .vercel/
 web/*.tsbuildinfo
 .vercel

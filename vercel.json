@@ -14,7 +14,7 @@
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/((?!api/|_vercel/).*)", "destination": "/index.html" }
+    { "source": "/(sign-in|admin|(?:auth|i|g|t|p|admin)/.*)", "destination": "/app.html" }
   ],
   "git": {
     "deploymentEnabled": { "main": false }

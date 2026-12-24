@@ -13,6 +13,7 @@ import { useT } from '../components/Locale'
 
 import { api } from '../lib/api'
 import { BOT_HANDLE, openBotUrl } from '../lib/bot'
+import { localized } from '../lib/publicPages'
 import { source } from '../lib/source'
 
 export function SignInPage() {
@@ -39,7 +40,7 @@ export function SignInPage() {
   if (sent) {
     return (
       <>
-        <Link className="back" to="/">
+        <Link className="back" to={localized('/', t.locale)}>
           {t('nav.home')}
         </Link>
         <header>
@@ -55,7 +56,7 @@ export function SignInPage() {
 
   return (
     <>
-      <Link className="back" to="/">
+      <Link className="back" to={localized('/', t.locale)}>
         {t('nav.home')}
       </Link>
       <header>

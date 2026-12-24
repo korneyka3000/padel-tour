@@ -264,6 +264,8 @@ export const ru = {
   'guide.formats': 'Американо и мексикано',
   'guide.americano': 'Американо — расписание известно заранее. Каждый играет в паре с каждым ровно один раз, и против каждого ровно дважды. Восемь человек — семь раундов. Формат про то, чтобы все поиграли со всеми.',
   'guide.mexicano': 'Мексикано — пары на следующий раунд составляет таблица. Первый раунд случайный, дальше лидеры играют с лидерами. Формат про то, чтобы игра оставалась ровной: чем лучше вы идёте, тем сложнее соперники. Число раундов выбираете вы.',
+  'guide.moreAmericano': 'Американо подробнее: сколько раундов и кортов',
+  'guide.moreMexicano': 'Мексикано подробнее: как составляются пары',
   'guide.scoring': 'Как считаются очки',
   'guide.scoringBody': 'Матч идёт до фиксированной суммы — обычно 24. Каждый игрок забирает себе счёт своей пары: 14:10 означает по 14 очков обоим победителям и по 10 обоим проигравшим. Поэтому в таблице выигрывает не тот, кто чаще побеждал, а тот, кто набрал больше — разгромная победа стоит дороже вымученной.',
   'guide.tieBreak':
@@ -652,6 +654,8 @@ export const en: Record<Key, string> = {
   'guide.formats': 'Americano and Mexicano',
   'guide.americano': 'Americano — the schedule is known in advance. Everybody partners everybody exactly once, and faces everybody exactly twice. Eight players, seven rounds. The format is about everyone playing with everyone.',
   'guide.mexicano': 'Mexicano — the table draws the next round. The first is random; after that leaders play leaders. The format is about keeping the game level: the better you do, the harder your opponents. You choose how many rounds.',
+  'guide.moreAmericano': 'More on Americano: how many rounds and courts',
+  'guide.moreMexicano': 'More on Mexicano: how the pairs are drawn',
   'guide.scoring': 'How points work',
   'guide.scoringBody': 'A match runs to a fixed total — usually 24. Each player takes their pair\u2019s score: 14:10 means 14 points each to the winners and 10 each to the losers. So the table is won by whoever scored most, not by whoever won most — a thrashing is worth more than a squeaker.',
   'guide.tieBreak':
@@ -805,12 +809,6 @@ function fill(template: string, params?: Params): string {
 
 export function isLocale(value: string | null): value is Locale {
   return value === 'ru' || value === 'en'
-}
-
-/** Stored choice, then what the browser is set to, then Russian. */
-export function preferredLocale(stored: string | null, browser: string): Locale {
-  if (isLocale(stored)) return stored
-  return browser.toLowerCase().startsWith('en') ? 'en' : 'ru'
 }
 
 export interface Translate {
