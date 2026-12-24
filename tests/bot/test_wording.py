@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from padel_tour.bot import wording
-from padel_tour.bot.app import commands
+from padel_tour.bot.menu import commands
 from padel_tour.bot.wording import Lang, en, noun, ru, speaking, tr
 from padel_tour.engine import Format, PairingPattern
 

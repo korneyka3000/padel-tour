@@ -11,12 +11,12 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, cast
 
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.methods import SendPhoto
+from aiogram.methods import SendPhoto, SetMyCommands
 from aiogram.types import Chat, Message
 
 if TYPE_CHECKING:
     from aiogram import Bot
-    from aiogram.types import CallbackQuery, InlineKeyboardMarkup
+    from aiogram.types import BotCommand, CallbackQuery, InlineKeyboardMarkup
 
 CHAT_ID = -100500
 CHAT_TITLE = "Вторничный падел"
@@ -46,6 +46,8 @@ class FakeBot:
     remarked: list[Posted] = field(default_factory=list)
     deleted: list[int] = field(default_factory=list)
     refuse_photos: bool = False
+    refuse_menus: bool = False
+    menus: list[tuple[list[BotCommand], dict[str, object]]] = field(default_factory=list)
     next_message_id: int = 2000
 
     def _next(self) -> Sent:
@@ -81,6 +83,11 @@ class FakeBot:
     async def delete_message(self, chat_id: int, message_id: int) -> None:
         assert chat_id == CHAT_ID
         self.deleted.append(message_id)
+
+    async def set_my_commands(self, commands: list[BotCommand], **where: object) -> None:
+        if self.refuse_menus:
+            raise TelegramBadRequest(SetMyCommands(commands=commands), "chat not found")
+        self.menus.append((commands, where))
 
     def as_bot(self) -> Bot:
         return cast("Bot", self)

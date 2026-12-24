@@ -64,6 +64,10 @@ DATABASE_URL_TEST=postgresql://… # ветка для тестов, сбрас�
 `padel-tour-bot set-webhook https://…`, посмотреть текущее состояние —
 `padel-tour-bot webhook-info`, вернуться к polling — `padel-tour-bot drop-webhook`.
 
+**Меню команд** живёт в Telegram и отправляется командой `padel-tour-bot publish-commands`.
+Деплой запускает её сам, если в секретах репозитория GitHub есть `BOT_TOKEN` (тот же, что в
+Vercel). Без секрета деплой проходит, но меню остаётся прежним (Р-065).
+
 Локальная разработка идёт на polling (`padel-tour-bot poll`): туннель ради проверки одной
 кнопки — лишняя работа.
 

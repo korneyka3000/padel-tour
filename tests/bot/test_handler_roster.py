@@ -17,7 +17,7 @@ from press_kit import (
 )
 
 from conftest import NAMES
-from padel_tour.bot import app, handlers, screens
+from padel_tour.bot import handlers, menu, screens
 from padel_tour.bot.callbacks import Action, Callback, Screen, access, drop, plain, show, toggle
 from padel_tour.services import (
     add_player,
@@ -172,7 +172,7 @@ def test_every_command_the_bot_answers_is_in_its_menu() -> None:
         for filt in handler.filters or []
         for command in getattr(getattr(filt, "callback", None), "commands", ()) or ()
     }
-    listed = set(app.COMMAND_NAMES)
+    listed = set(menu.COMMAND_NAMES)
 
     # Guard the guard: a traversal that finds nothing would pass this test forever.
     assert answered, "found no command filters — the introspection has drifted"
