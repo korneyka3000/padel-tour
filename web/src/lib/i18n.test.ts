@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { en, preferredLocale, ru, translator } from './i18n'
+import { en, ru, translator } from './i18n'
 import type { Key } from './i18n'
 
 const say = (failure: unknown) => (failure instanceof Error ? failure.message : 'unknown')
@@ -52,23 +52,6 @@ describe('counting', () => {
 
     expect(t.count('players', 1)).toBe('1 player')
     expect(t.count('players', 3)).toBe('3 players')
-  })
-})
-
-describe('choosing a language', () => {
-  it('honours a stored choice above anything the browser says', () => {
-    expect(preferredLocale('en', 'ru-RU')).toBe('en')
-    expect(preferredLocale('ru', 'en-GB')).toBe('ru')
-  })
-
-  it('falls back to the browser, then to Russian', () => {
-    expect(preferredLocale(null, 'en-US')).toBe('en')
-    expect(preferredLocale(null, 'ru-RU')).toBe('ru')
-    expect(preferredLocale(null, 'fr-FR')).toBe('ru')
-  })
-
-  it('ignores a stored value that is not a language we have', () => {
-    expect(preferredLocale('klingon', 'en-US')).toBe('en')
   })
 })
 

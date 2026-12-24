@@ -14,7 +14,7 @@ import { Link } from 'react-router'
 import { BotLinks } from '../components/BotLinks'
 import { useT } from '../components/Locale'
 import type { Key } from '../lib/i18n'
-import { useTitle } from '../lib/title'
+import { localized } from '../lib/publicPages'
 
 /** A heading and its paragraphs. Flat on purpose — a guide with nested sections is a manual. */
 const SECTIONS: { heading: Key; body: Key[] }[] = [
@@ -31,11 +31,10 @@ const NUMBERED: Key = 'guide.flow'
 
 export function GuidePage() {
   const t = useT()
-  useTitle(t('guide.title'))
 
   return (
     <>
-      <Link className="back" to="/">
+      <Link className="back" to={localized('/', t.locale)}>
         {t('nav.home')}
       </Link>
 
@@ -59,6 +58,7 @@ export function GuidePage() {
           ) : (
             section.body.map((line) => <p key={line}>{t(line)}</p>)
           )}
+          {section.heading === 'guide.formats' && <FormatPages />}
         </section>
       ))}
 
@@ -66,5 +66,22 @@ export function GuidePage() {
         <BotLinks />
       </div>
     </>
+  )
+}
+
+/** Plain links, not `Link`: these two are files of their own, outside the app. */
+function FormatPages() {
+  const t = useT()
+  const folder = t.locale === 'en' ? '/en' : ''
+  return (
+    <p>
+      <a className="text-link" href={`${folder}/americano`}>
+        {t('guide.moreAmericano')}
+      </a>
+      <br />
+      <a className="text-link" href={`${folder}/mexicano`}>
+        {t('guide.moreMexicano')}
+      </a>
+    </p>
   )
 }

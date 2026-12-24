@@ -2,6 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://padel-tour.tinyoakslabs.com/</loc></url>
   <url><loc>https://padel-tour.tinyoakslabs.com/americano</loc></url>
+  <url><loc>https://padel-tour.tinyoakslabs.com/mexicano</loc></url>
   <url><loc>https://padel-tour.tinyoakslabs.com/guide</loc></url>
   <url><loc>https://padel-tour.tinyoakslabs.com/play</loc></url>
+  <url><loc>https://padel-tour.tinyoakslabs.com/en</loc></url>
+  <url><loc>https://padel-tour.tinyoakslabs.com/en/americano</loc></url>
+  <url><loc>https://padel-tour.tinyoakslabs.com/en/mexicano</loc></url>
+  <url><loc>https://padel-tour.tinyoakslabs.com/en/guide</loc></url>
+  <url><loc>https://padel-tour.tinyoakslabs.com/en/play</loc></url>
 </urlset>

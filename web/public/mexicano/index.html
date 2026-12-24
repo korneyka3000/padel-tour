@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- A plain page for search engines; why it is plain is explained in public/americano/index.html. -->
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071A1F" />
+    <title>Мексикано в паделе: правила и генератор пар онлайн</title>
+    <meta name="description" content="Как играть мексикано по паделу: как таблица составляет пары на каждый раунд, сколько нужно игроков и раундов, как считать очки. Бесплатный генератор пар." />
+    <link rel="canonical" href="https://padel-tour.tinyoakslabs.com/mexicano" />
+    <link rel="alternate" hreflang="ru" href="https://padel-tour.tinyoakslabs.com/mexicano" />
+    <link rel="alternate" hreflang="en" href="https://padel-tour.tinyoakslabs.com/en/mexicano" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Padel Tour" />
+    <meta property="og:title" content="Мексикано в паделе: правила и генератор пар" />
+    <meta property="og:description" content="Таблица составляет пары на каждый раунд, поэтому игры остаются ровными." />
+    <meta property="og:image" content="https://padel-tour.tinyoakslabs.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://padel-tour.tinyoakslabs.com/mexicano" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "inLanguage": "ru",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Сколько нужно игроков?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Число, кратное четырём. На сайте можно провести мексикано до 48 человек. Каждые четыре игрока занимают один корт."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Сколько играть раундов?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Сколько решите: на сайте по умолчанию стоит пять. Если время осталось, организатор может добавить раунд."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Что если очков поровну?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Сравнивается число побед, затем личные встречи. Если и это не разводит, решает жеребьёвка, зафиксированная в начале турнира."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Нужно ли ставить приложение?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нет. Бот работает в Telegram-чате, а таблица открывается по ссылке в браузере. Аккаунты игрокам не нужны."
+            }
+          }
+        ]
+      }
+    </script>
+
+    <link rel="stylesheet" href="/seo.css" />
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Американо · Мексикано</p>
+      <h1>Мексикано в паделе: правила и генератор пар</h1>
+      <p class="lede">Формат, в котором пары на каждый следующий раунд составляет таблица: лидеры играют с лидерами. Считать вручную неудобно, поэтому пары, очки и места ведёт бот в Telegram или сайт. Бесплатно.</p>
+      <div class="actions">
+        <a class="button primary" href="https://t.me/YoPadelTourBot?startgroup=src_seo">Добавить бота в чат</a>
+        <a class="button secondary" href="https://t.me/YoPadelTourBot?start=src_seo">Попробовать в личке</a>
+      </div>
+      <p>Нет Telegram? <a href="/play?src=seo">Введите имена и начните прямо на сайте</a>, вход не нужен. В правилах выберите «Мексикано».</p>
+
+      <h2>Как проходит мексикано</h2>
+      <ol class="steps">
+        <li><strong>Первый раунд случайный.</strong> Таблицы ещё нет, поэтому пары решает жребий.</li>
+        <li>
+          <strong>Матч идёт до фиксированной суммы очков,</strong> обычно 24. Каждый игрок забирает
+          себе счёт своей пары: 14:10 значит по 14 очков победителям и по 10 проигравшим.
+        </li>
+        <li>
+          <strong>Таблица составляет следующий раунд.</strong> Места с 1 по 4 идут на первый корт,
+          с 5 по 8 на второй и так далее.
+        </li>
+        <li><strong>Побеждает тот, у кого больше очков</strong> после последнего раунда.</li>
+      </ol>
+
+      <h2>Как четвёрка делится на пары</h2>
+      <p>Обычно первый играет с четвёртым против второго и третьего. Есть ещё два варианта:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Вариант</th>
+            <th>Кто с кем</th>
+            <th>Что получается</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Крест</td>
+            <td>1+4 против 2+3</td>
+            <td>самые ровные пары, стоит по умолчанию</td>
+          </tr>
+          <tr>
+            <td>Через одного</td>
+            <td>1+3 против 2+4</td>
+            <td>первая пара немного сильнее</td>
+          </tr>
+          <tr>
+            <td>По силе</td>
+            <td>1+2 против 3+4</td>
+            <td>лидеры вместе, матч самый неравный</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Мексикано или американо</h2>
+      <p>
+        В <a href="/americano?src=seo">американо</a> расписание известно заранее, и каждый успевает
+        сыграть в паре с каждым. Это удобно, когда компания хочет перемешаться. Мексикано выбирайте,
+        когда уровень у людей разный: после пары раундов сильные играют с сильными, а новички с
+        новичками. Партнёр при этом может повториться.
+      </p>
+
+      <h2>Частые вопросы</h2>
+      <details>
+        <summary>Сколько нужно игроков?</summary>
+        <p>Число, кратное четырём. На сайте можно провести мексикано до 48 человек. Каждые четыре игрока занимают один корт.</p>
+      </details>
+      <details>
+        <summary>Сколько играть раундов?</summary>
+        <p>Сколько решите: на сайте по умолчанию стоит пять. Если время осталось, организатор может добавить раунд.</p>
+      </details>
+      <details>
+        <summary>Что если очков поровну?</summary>
+        <p>Сравнивается число побед, затем личные встречи. Если и это не разводит, решает жеребьёвка, зафиксированная в начале турнира.</p>
+      </details>
+      <details>
+        <summary>Нужно ли ставить приложение?</summary>
+        <p>Нет. Бот работает в Telegram-чате, а таблица открывается по ссылке в браузере. Аккаунты игрокам не нужны.</p>
+      </details>
+
+      <div class="actions">
+        <a class="button primary" href="https://t.me/YoPadelTourBot?startgroup=src_seo">Добавить бота в чат</a>
+        <a class="button secondary" href="/guide?src=seo">Подробнее о правилах</a>
+      </div>
+
+      <footer>
+        <a href="/?src=seo">Padel Tour</a> · бот
+        <a href="https://t.me/YoPadelTourBot?start=src_seo">@YoPadelTourBot</a> ·
+        <a href="/en/mexicano?src=seo-en" hreflang="en">English</a>
+      </footer>
+    </main>
+  </body>
+</html>

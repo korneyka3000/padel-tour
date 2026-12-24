@@ -1,0 +1,114 @@
+/* The plain pages for search engines: /americano, /mexicano and their /en twins. */
+
+:root {
+  --bg: #071a1f;
+  --panel: #0d2a31;
+  --ink: #eaf4f2;
+  --muted: #9fb8b4;
+  --accent: #7fd4c8;
+  --line: #1d4048;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 0.5rem;
+}
+h1 {
+  font-size: clamp(1.9rem, 6vw, 2.7rem);
+  line-height: 1.15;
+  margin: 0 0 1rem;
+}
+h2 {
+  font-size: 1.35rem;
+  margin: 2.5rem 0 0.75rem;
+}
+p,
+li {
+  color: var(--ink);
+}
+.lede {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+}
+.button {
+  display: inline-block;
+  padding: 0.8rem 1.2rem;
+  border-radius: 3px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+.secondary {
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+ol.steps {
+  padding-left: 1.25rem;
+}
+ol.steps li {
+  margin-bottom: 0.6rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.note {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+details {
+  background: var(--panel);
+  border-radius: 3px;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.6rem;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+a {
+  color: var(--accent);
+}
+footer {
+  margin-top: 3rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

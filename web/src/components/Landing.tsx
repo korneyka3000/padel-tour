@@ -9,6 +9,7 @@
 import { Link } from 'react-router'
 
 import { lastGame } from '../lib/lastGame'
+import { localized } from '../lib/publicPages'
 import { BotLinks } from './BotLinks'
 import { Demo } from './Demo'
 import { useT } from './Locale'
@@ -24,7 +25,7 @@ export function Landing() {
         <BotLinks />
         <p className="landing-more">
           {t('landing.orHere')}{' '}
-          <Link className="text-link" to="/play">
+          <Link className="text-link" to={localized('/play', t.locale)}>
             {t('landing.play')}
           </Link>
         </p>
@@ -53,7 +54,7 @@ export function Landing() {
           <li>{t('landing.step3')}</li>
         </ol>
         <p className="landing-more">
-          <Link className="text-link" to="/guide">
+          <Link className="text-link" to={localized('/guide', t.locale)}>
             {t('landing.guide')}
           </Link>
         </p>
@@ -65,7 +66,7 @@ export function Landing() {
         </h2>
         <p className="subtitle">{t('landing.webBody')}</p>
         <div className="actions">
-          <Link className="button" to="/play">
+          <Link className="button" to={localized('/play', t.locale)}>
             {t('landing.webPlay')}
           </Link>
           <Link className="button button-quiet" to="/sign-in">

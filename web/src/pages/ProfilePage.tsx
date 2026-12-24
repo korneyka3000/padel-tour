@@ -13,6 +13,7 @@ import { Failed, Loading, useAsync } from '../components/Async'
 import { useT } from '../components/Locale'
 import { api, type Profile } from '../lib/api'
 import { rememberDestination, useSession } from '../lib/auth'
+import { localized } from '../lib/publicPages'
 import { useTitle } from '../lib/title'
 
 export function ProfilePage() {
@@ -130,7 +131,7 @@ function SignOut() {
     try {
       await api.signOut()
       await refresh()
-      await navigate('/')
+      await navigate(localized('/', t.locale))
     } catch (failure) {
       setError(t.say(failure))
     }
