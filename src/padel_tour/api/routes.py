@@ -20,12 +20,14 @@ from fastapi import APIRouter, Query, Response, status
 # Aliased: `Tournament` in this module means the wire schema, and the two would
 # otherwise shadow each other with the row losing.
 from padel_tour.services import (
+    Profile,
     active_tournament,
     get_tournament,
     groups_for_account,
     list_players,
     list_tournaments,
     my_tournaments,
+    profile_of,
     require_member,
     viewing,
 )
@@ -107,6 +109,15 @@ async def read_archive(
     await get_group(session, group_id)
     await require_member(session, actor, group_id)
     return await list_tournaments(session, group_id, limit=limit, offset=offset)
+
+
+@router.get("/me/profile")
+async def read_my_profile(session: Session, actor: SignedInAccount) -> Profile:
+    """Who the site thinks you are, and how it knows.
+
+    Apart from ``/auth/me``, which every page asks on every load: only one screen reads this.
+    """
+    return await profile_of(session, actor)
 
 
 @router.get("/me/tournaments")

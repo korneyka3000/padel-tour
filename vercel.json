@@ -14,7 +14,7 @@
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/(sign-in|admin|(?:auth|i|g|t|p|admin)/.*)", "destination": "/app.html" }
+    { "source": "/(sign-in|me|admin|(?:auth|i|g|t|p|admin)/.*)", "destination": "/app.html" }
   ],
   "git": {
     "deploymentEnabled": { "main": false }

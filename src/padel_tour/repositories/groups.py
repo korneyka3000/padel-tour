@@ -115,6 +115,19 @@ async def player_by_id(session: AsyncSession, player_id: uuid.UUID) -> Player | 
     return await session.get(Player, player_id)
 
 
+async def players_with_groups(
+    session: AsyncSession, account_id: uuid.UUID
+) -> Sequence[tuple[Player, str]]:
+    """The players one account holds, each with the name of its group."""
+    rows = await session.execute(
+        select(Player, Group.name)
+        .join(Group, Group.id == Player.group_id)
+        .where(Player.account_id == account_id)
+        .order_by(Group.name, Player.id)
+    )
+    return [(player, group_name) for player, group_name in rows]
+
+
 async def player_by_name(
     session: AsyncSession, group_id: uuid.UUID, name: str, *, other_than: uuid.UUID | None = None
 ) -> Player | None:

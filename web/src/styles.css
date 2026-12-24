@@ -737,6 +737,21 @@ a.card:focus-visible {
   color: var(--sign);
 }
 
+/* An address has no spaces to break at. */
+.profile-name,
+.profile-email {
+  overflow-wrap: anywhere;
+}
+
+/* Smaller than other titles: an ordinary address has to fit a phone in one line. */
+.profile-name {
+  font-size: clamp(1.25rem, 5.5vw, 2rem);
+}
+
+.cards + .subtitle {
+  margin-top: 0.75rem;
+}
+
 /* Reads as a link because it does what a link does; it is a button because it acts. */
 .link-button {
   background: none;
@@ -748,6 +763,15 @@ a.card:focus-visible {
   color: var(--ink-faint);
   cursor: pointer;
   transition: color 0.18s var(--ease);
+}
+
+/* A name can be eighty characters, and this line has to stay one line on a phone. */
+.whoami {
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
 }
 
 .link-button:hover,

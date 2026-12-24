@@ -81,6 +81,7 @@ from .permissions import (
     require_owner,
     viewing,
 )
+from .profile import Profile, profile_of
 from .signed_in import require_signed_in
 from .stats import PlayerStats, player_stats, win_number
 from .telegram_auth import account_for_launch
@@ -142,6 +143,7 @@ __all__ = [
     "PlayerProgress",
     "PlayerStats",
     "PlayerView",
+    "Profile",
     "ProgressPointView",
     "RoundView",
     "ServiceError",
@@ -200,6 +202,7 @@ __all__ = [
     "player_for_account",
     "player_history",
     "player_stats",
+    "profile_of",
     "quick_start",
     "record_score",
     "redeem_invite",

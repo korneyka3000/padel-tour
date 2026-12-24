@@ -19,6 +19,7 @@ import { HomePage } from './pages/HomePage'
 import { InvitePage } from './pages/InvitePage'
 import { PlayPage } from './pages/PlayPage'
 import { PlayerPage } from './pages/PlayerPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { SignInPage } from './pages/SignInPage'
 import { TournamentPage } from './pages/TournamentPage'
 
@@ -62,6 +63,7 @@ export function Frame() {
         <Route path="/g/:id" element={<GroupPage />} />
         <Route path="/g/:id/play" element={<DrawPage />} />
         <Route path="/t/:id" element={<TournamentPage />} />
+        <Route path="/me" element={<ProfilePage />} />
         <Route path="/p/:id" element={<PlayerPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/admin/:section" element={<AdminPage />} />

@@ -2,20 +2,14 @@
 
 import { Link, useLocation, useNavigate } from 'react-router'
 
-import { api } from '../lib/api'
 import { useLocaleChoice, useT } from './Locale'
 import { LOCALES, LOCALE_LABEL, type Locale } from '../lib/i18n'
 import { rememberDestination, useSession } from '../lib/auth'
 import { localized, publicPageAt } from '../lib/publicPages'
 
 export function TopBar() {
-  const { me, loading, refresh } = useSession()
+  const { me, loading } = useSession()
   const t = useT()
-
-  async function signOut() {
-    await api.signOut()
-    await refresh()
-  }
 
   return (
     <nav className="topbar">
@@ -31,9 +25,9 @@ export function TopBar() {
               {t('nav.admin')}
             </Link>
           )}
-          <button className="link-button" type="button" onClick={() => void signOut()}>
-            {t('nav.signOut')}
-          </button>
+          <Link className="link-button whoami" to="/me" title={t('nav.profile')}>
+            {me.display_name ?? t('nav.profile')}
+          </Link>
         </>
       ) : (
         <Link
