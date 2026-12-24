@@ -10,14 +10,18 @@ import { existsSync, readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-const SITE = 'https://yo-padel-tour.vercel.app'
+import { LOCALES } from './lib/i18n'
+import { PUBLIC_PAGES, SITE_URL, localized } from './lib/publicPages'
+
+const SITE = SITE_URL
+
+/** The hand-written pages, each in both languages. */
+const LANDINGS = ['/americano', '/mexicano', '/en/americano', '/en/mexicano']
 
 function publicFile(path: string): string {
   return readFileSync(new URL(`../public/${path}`, import.meta.url), 'utf8')
 }
 
-const app = readFileSync(new URL('./App.tsx', import.meta.url), 'utf8')
-const landing = publicFile('americano/index.html')
 
 /** Paths listed in the sitemap, as served. */
 function sitemapPaths(): string[] {
@@ -34,31 +38,50 @@ describe('robots.txt', () => {
   })
 })
 
-describe('sitemap.xml', () => {
-  it('lists only paths that exist as a static page or an app route', () => {
-    const paths = sitemapPaths()
-    expect(paths).toContain('/americano')
-    for (const path of paths) {
-      const asStatic = new URL(`../public${path}/index.html`, import.meta.url)
-      const asRoute = app.includes(`path="${path}"`)
-      expect(existsSync(asStatic) || asRoute, `${path} is neither a file nor a route`).toBe(true)
-    }
+describe('the proof of ownership', () => {
+  // Losing it is silent: the search consoles just stop showing the site a while later.
+  it('is on the front page and in the Yandex file', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+    expect(html).toMatch(/<meta name="google-site-verification" content="[\w-]{43}" \/>/)
+
+    const code = /<meta name="yandex-verification" content="(\w{16})" \/>/.exec(html)?.[1] ?? ''
+    expect(publicFile(`yandex_${code}.html`)).toContain(`Verification: ${code}`)
   })
 })
 
-describe('the americano landing page', () => {
+describe('sitemap.xml', () => {
+  it('lists every page there is, and nothing else', () => {
+    const pages = PUBLIC_PAGES.flatMap((page) => LOCALES.map((one) => localized(page.path, one)))
+    expect(sitemapPaths().toSorted()).toEqual([...pages, ...LANDINGS].toSorted())
+    const missing = LANDINGS.filter(
+      (path) => !existsSync(new URL(`../public${path}/index.html`, import.meta.url)),
+    )
+    expect(missing).toEqual([])
+  })
+})
+
+describe.each(LANDINGS)('the landing page %s', (path) => {
+  const landing = publicFile(`${path.slice(1)}/index.html`)
+  const russian = path.replace('/en/', '/')
   it('has what a result snippet is built from', () => {
-    expect(landing).toMatch(/<title>[^<]*американо[^<]*<\/title>/i)
+    expect(landing).toMatch(/<title>[^<]*(американо|мексикано|americano|mexicano)[^<]*<\/title>/i)
     expect(landing).toMatch(/<meta\s+name="description"\s+content="[^"]{50,}"/)
-    expect(landing).toContain(`<link rel="canonical" href="${SITE}/americano" />`)
+    expect(landing).toContain(`<link rel="canonical" href="${SITE}${path}" />`)
+    expect(landing).toContain(`<html lang="${path === russian ? 'ru' : 'en'}">`)
     expect(landing).toMatch(/<h1>[^<]+<\/h1>/)
+  })
+
+  it('names its twin in the other language', () => {
+    expect(landing).toContain(`hreflang="ru" href="${SITE}${russian}"`)
+    expect(landing).toContain(`hreflang="en" href="${SITE}/en${russian}"`)
   })
 
   it('tags every way out so the Growth panel can count search', () => {
     const links = [...landing.matchAll(/href="([^"]+)"/g)].map(([, href = '']) => href)
     const outbound = links.filter((href) => href.startsWith('https://t.me/') || href.startsWith('/'))
     const untagged = outbound.filter(
-      (href) => !href.startsWith('/icon') && !href.startsWith('/apple') && !/src(=|_)seo/.test(href),
+      (href) =>
+        href !== '/seo.css' && !href.startsWith('/icon') && !href.startsWith('/apple') && !/src(=|_)seo/.test(href),
     )
     expect(outbound.length).toBeGreaterThan(0)
     expect(untagged).toEqual([])

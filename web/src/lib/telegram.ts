@@ -30,6 +30,8 @@ declare global {
 }
 
 export function webApp(): TelegramWebApp | null {
+  // No window while the build renders the public pages.
+  if (typeof window === 'undefined') return null
   return window.Telegram?.WebApp ?? null
 }
 

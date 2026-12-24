@@ -21,9 +21,10 @@ export function rememberSource(search: string, storage: Storage = localStorage):
   }
 }
 
-export function source(storage: Storage = localStorage): string | null {
+export function source(storage?: Storage): string | null {
   try {
-    return storage.getItem(KEY)
+    // Reached for inside the `try`: there is no storage at all while the build renders pages.
+    return (storage ?? localStorage).getItem(KEY)
   } catch {
     return null
   }

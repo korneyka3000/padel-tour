@@ -20,9 +20,10 @@ export function rememberGame(game: LastGame, storage: Storage = localStorage): v
   }
 }
 
-export function lastGame(storage: Storage = localStorage): LastGame | null {
+export function lastGame(storage?: Storage): LastGame | null {
   try {
-    const raw: unknown = JSON.parse(storage.getItem(KEY) ?? 'null')
+    // Reached for inside the `try`: there is no storage at all while the build renders pages.
+    const raw: unknown = JSON.parse((storage ?? localStorage).getItem(KEY) ?? 'null')
     return isGame(raw) ? raw : null
   } catch {
     return null

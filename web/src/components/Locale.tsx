@@ -10,7 +10,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 import { ApiError } from '../lib/api'
 import type { Key, Locale, Translate } from '../lib/i18n'
-import { DICTIONARIES, isLocale, preferredLocale, translator } from '../lib/i18n'
+import { DICTIONARIES, isLocale, translator } from '../lib/i18n'
+import { openingLocale } from '../lib/publicPages'
 import { telegramLanguage } from '../lib/telegram'
 
 const STORAGE_KEY = 'pt_locale'
@@ -33,11 +34,24 @@ function stored(): string | null {
   }
 }
 
-export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  // Telegram's own setting first, because inside Telegram that is the language the person
-  // has already chosen for everything else. A stored choice still beats it — see below.
-  const [locale, setLocale] = useState<Locale>(() =>
-    preferredLocale(stored(), telegramLanguage() ?? navigator.language),
+export function LocaleProvider({
+  initial,
+  children,
+}: {
+  /** Given when the build renders a page: there is no browser to ask. */
+  initial?: Locale
+  children: React.ReactNode
+}) {
+  // Decided once, on load. After that the person is moving around, and a page whose address
+  // has no language in it keeps the one they were already reading.
+  const [locale, setLocale] = useState<Locale>(
+    () =>
+      initial ??
+      openingLocale(window.location.pathname, {
+        stored: stored(),
+        telegram: telegramLanguage(),
+        browser: navigator.language,
+      }),
   )
 
   // Screen readers pick a voice by this and browsers decide whether to offer a translation.

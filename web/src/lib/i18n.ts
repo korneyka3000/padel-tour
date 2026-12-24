@@ -21,6 +21,7 @@ export const ru = {
   // ─────────────────────────────────────────────────────────────── chrome
   'nav.signIn': 'Войти',
   'nav.signOut': 'Выйти',
+  'nav.profile': 'Профиль',
   'nav.home': '← На главную',
   'nav.toGroup': '← К группе',
   'nav.language': 'Язык',
@@ -113,6 +114,18 @@ export const ru = {
   'enter.failed': 'Ссылка не сработала',
   'enter.title': 'Не вошли',
   'enter.askNew': 'Запросите новую ссылку',
+
+  // ─────────────────────────────────────────────────────────────── profile
+  'profile.eyebrow': 'Вы вошли как',
+  'profile.unnamed': 'Без имени',
+  'profile.waysIn': 'Способ входа',
+  'profile.emailOnly':
+    'Играете через бота? Турниры из Telegram привязаны к другому аккаунту. Чтобы их увидеть, выйдите, напишите /login боту в личку и откройте ссылку из ответа.',
+  'profile.playsAs': 'Вы в группах',
+  'profile.playsAsNobody':
+    'Ни одно имя в составах пока не привязано к вам. Попросите владельца группы прислать приглашение, и ваши матчи появятся здесь.',
+  'profile.signedOut': 'Вы не вошли',
+  'profile.signedOutBody': 'После входа здесь будет видно, под каким именем вас знает сайт.',
 
   // ─────────────────────────────────────────────────────────────── invitation
   'invite.notFound': 'Приглашение не найдено',
@@ -264,6 +277,8 @@ export const ru = {
   'guide.formats': 'Американо и мексикано',
   'guide.americano': 'Американо — расписание известно заранее. Каждый играет в паре с каждым ровно один раз, и против каждого ровно дважды. Восемь человек — семь раундов. Формат про то, чтобы все поиграли со всеми.',
   'guide.mexicano': 'Мексикано — пары на следующий раунд составляет таблица. Первый раунд случайный, дальше лидеры играют с лидерами. Формат про то, чтобы игра оставалась ровной: чем лучше вы идёте, тем сложнее соперники. Число раундов выбираете вы.',
+  'guide.moreAmericano': 'Американо подробнее: сколько раундов и кортов',
+  'guide.moreMexicano': 'Мексикано подробнее: как составляются пары',
   'guide.scoring': 'Как считаются очки',
   'guide.scoringBody': 'Матч идёт до фиксированной суммы — обычно 24. Каждый игрок забирает себе счёт своей пары: 14:10 означает по 14 очков обоим победителям и по 10 обоим проигравшим. Поэтому в таблице выигрывает не тот, кто чаще побеждал, а тот, кто набрал больше — разгромная победа стоит дороже вымученной.',
   'guide.tieBreak':
@@ -417,6 +432,7 @@ export type Key = keyof typeof ru
 export const en: Record<Key, string> = {
   'nav.signIn': 'Sign in',
   'nav.signOut': 'Sign out',
+  'nav.profile': 'Profile',
   'nav.home': '← Home',
   'nav.toGroup': '← Back to group',
   'nav.language': 'Language',
@@ -507,6 +523,18 @@ export const en: Record<Key, string> = {
   'enter.failed': 'The link did not work',
   'enter.title': 'Not signed in',
   'enter.askNew': 'Ask for a new link',
+
+  // ─────────────────────────────────────────────────────────────── profile
+  'profile.eyebrow': 'Signed in as',
+  'profile.unnamed': 'No name yet',
+  'profile.waysIn': 'How you sign in',
+  'profile.emailOnly':
+    'Playing through the bot? Tournaments from Telegram belong to a different account. To see them, sign out, send /login to the bot in private and open the link it replies with.',
+  'profile.playsAs': 'You in your groups',
+  'profile.playsAsNobody':
+    'No name on any roster is yours yet. Ask the group owner for an invitation and your matches will show up here.',
+  'profile.signedOut': 'You are not signed in',
+  'profile.signedOutBody': 'Once you sign in, this page shows the name the site knows you by.',
 
   'invite.notFound': 'No such invitation',
   'invite.eyebrow': 'Invitation',
@@ -652,6 +680,8 @@ export const en: Record<Key, string> = {
   'guide.formats': 'Americano and Mexicano',
   'guide.americano': 'Americano — the schedule is known in advance. Everybody partners everybody exactly once, and faces everybody exactly twice. Eight players, seven rounds. The format is about everyone playing with everyone.',
   'guide.mexicano': 'Mexicano — the table draws the next round. The first is random; after that leaders play leaders. The format is about keeping the game level: the better you do, the harder your opponents. You choose how many rounds.',
+  'guide.moreAmericano': 'More on Americano: how many rounds and courts',
+  'guide.moreMexicano': 'More on Mexicano: how the pairs are drawn',
   'guide.scoring': 'How points work',
   'guide.scoringBody': 'A match runs to a fixed total — usually 24. Each player takes their pair\u2019s score: 14:10 means 14 points each to the winners and 10 each to the losers. So the table is won by whoever scored most, not by whoever won most — a thrashing is worth more than a squeaker.',
   'guide.tieBreak':
@@ -805,12 +835,6 @@ function fill(template: string, params?: Params): string {
 
 export function isLocale(value: string | null): value is Locale {
   return value === 'ru' || value === 'en'
-}
-
-/** Stored choice, then what the browser is set to, then Russian. */
-export function preferredLocale(stored: string | null, browser: string): Locale {
-  if (isLocale(stored)) return stored
-  return browser.toLowerCase().startsWith('en') ? 'en' : 'ru'
 }
 
 export interface Translate {

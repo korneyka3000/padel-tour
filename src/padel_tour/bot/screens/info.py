@@ -9,7 +9,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from padel_tour.bot.callbacks import Screen, show
 from padel_tour.bot.screens.base import MEDALS, PODIUM, Rendered, esc, nav
-from padel_tour.bot.wording import format_label, noun, tr
+from padel_tour.bot.wording import Lang, current, format_label, noun, tr
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -26,8 +26,10 @@ def help_screen(site: str) -> Rendered:
     somebody reading them is sitting down.
     """
     lines = [tr("help.body")]
+    # The site has an address per language, and without one it opens in Russian.
+    guide = "/en/guide" if current() is Lang.EN else "/guide"
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text=tr("help.guide"), url=f"{site}/guide"))
+    builder.row(InlineKeyboardButton(text=tr("help.guide"), url=f"{site}{guide}"))
     return "\n".join(lines), builder.as_markup()
 
 

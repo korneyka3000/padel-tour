@@ -13,7 +13,7 @@
 | Доступ к GitHub (push) | — | ты | ✅ работает |
 | Postgres (Neon) | M2 | ты подтверждаешь, завожу я | ✅ `eu-central-1`, см. [Р-003](DECISIONS.md) |
 | Telegram bot token | M3 | ты | ✅ **@YoPadelTourBot** |
-| Хостинг (Vercel) | M3–M4 | — | ✅ **https://yo-padel-tour.vercel.app**, регион `fra1` |
+| Хостинг (Vercel) | M3–M4 | — | ✅ **https://padel-tour.tinyoakslabs.com**, регион `fra1` |
 | Вебхук Telegram | M4 | — | ✅ настроен на боевой адрес |
 | Отправка почты (SMTP) | M5 | ты | нужен отдельный google-аккаунт + app password |
 | Секрет для сессий | M5 | генерю сам | — |
@@ -66,7 +66,7 @@ DATABASE_URL_TEST=postgresql://… # ветка для тестов, сбрас�
 
 **Меню команд** живёт в Telegram и отправляется командой `padel-tour-bot publish-commands`.
 Деплой запускает её сам, если в секретах репозитория GitHub есть `BOT_TOKEN` (тот же, что в
-Vercel). Без секрета деплой проходит, но меню остаётся прежним (Р-061).
+Vercel). Без секрета деплой проходит, но меню остаётся прежним (Р-065).
 
 Локальная разработка идёт на polling (`padel-tour-bot poll`): туннель ради проверки одной
 кнопки — лишняя работа.
@@ -87,12 +87,18 @@ TELEGRAM_WEBHOOK_SECRET=…   # сгенерирован, лежит в пере
 
 Всё на Vercel: фронтенд, API и бот. Neon остаётся снаружи.
 
-Статические файлы из `web/public` Vercel отдаёт раньше, чем срабатывает SPA-rewrite на
-`index.html`. На этом держатся страницы для поисковиков: `robots.txt`, `sitemap.xml` и
-`/americano` (`web/public/americano/index.html`) — обычный HTML, который читается без
-JavaScript. Ссылки с них несут метку `src_seo` / `?src=seo`, её видно в админке «Рост».
-Новую такую страницу добавляйте в `sitemap.xml`; `web/src/seo.test.ts` проверяет, что
-каждый адрес из карты существует.
+**Что видит поисковик.** Готовые файлы Vercel отдаёт раньше, чем срабатывают rewrites, поэтому
+страницы для поиска — это файлы с текстом, который читается без JavaScript (Р-063):
+
+- `/`, `/guide`, `/play` и их английские пары под `/en` пишет сборка: `web/src/prerender/` рисует
+  те же компоненты, что и браузер. Адреса, заголовки и описания — в `web/src/lib/publicPages.ts`.
+- `/americano`, `/mexicano` и их пары под `/en` написаны руками в `web/public/`. Ссылки с них несут
+  метку `seo` (по-русски) или `seo-en` (по-английски), её видно в админке «Рост».
+
+Адреса самого приложения (`/t/…`, `/g/…`, `/sign-in` и другие) уходят на пустую `app.html` с
+`noindex`. Всё остальное — `404.html` с кодом 404. Новый маршрут в `App.tsx` надо добавить либо в
+rewrite в `vercel.json`, либо в `publicPages.ts`; за этим следит `web/src/routing.test.ts`. Новую
+страницу для поиска добавьте в `sitemap.xml`, это проверяет `web/src/seo.test.ts`.
 
 ### Локальная база
 
@@ -108,7 +114,7 @@ uv run alembic upgrade head
 
 Тестам это не нужно — они поднимают свой контейнер через testcontainers.
 
-**Боевой адрес:** https://yo-padel-tour.vercel.app, регион `fra1`.
+**Боевой адрес:** https://padel-tour.tinyoakslabs.com, регион `fra1`.
 
 ### Почему функция во Франкфурте
 
@@ -121,6 +127,10 @@ uv run alembic upgrade head
 базой в Вирджинии замер дал 790–917 мс против 217 мс на статику с того же edge, а совмещённые
 за океаном — ожидаемые ~330 мс. 18 августа 2026 база переехала в `eu-central-1`, и функция
 вернулась в `fra1`. Теперь через Атлантику не ходит никто: ожидаемые ~230 мс.
+**Домен.** `tinyoakslabs.com` в Cloudflare, запись `padel-tour` — CNAME на Vercel, без прокси.
+Прежний `yo-padel-tour.vercel.app` перенаправляет страницы сюда, кроме `/api/`, см.
+[Р-061](DECISIONS.md).
+
 Имя `padel-tour` занято чужим приложением, поэтому `yo-padel-tour` — заодно совпадает
 с ботом @YoPadelTourBot.
 

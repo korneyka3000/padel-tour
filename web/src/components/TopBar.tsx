@@ -1,24 +1,19 @@
 /** The one place on every page that says whether anybody is signed in. */
 
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 
-import { api } from '../lib/api'
 import { useLocaleChoice, useT } from './Locale'
-import { LOCALES, LOCALE_LABEL } from '../lib/i18n'
+import { LOCALES, LOCALE_LABEL, type Locale } from '../lib/i18n'
 import { rememberDestination, useSession } from '../lib/auth'
+import { localized, publicPageAt } from '../lib/publicPages'
 
 export function TopBar() {
-  const { me, loading, refresh } = useSession()
+  const { me, loading } = useSession()
   const t = useT()
-
-  async function signOut() {
-    await api.signOut()
-    await refresh()
-  }
 
   return (
     <nav className="topbar">
-      <Link className="brand" to="/">
+      <Link className="brand" to={localized('/', t.locale)}>
         Padel<span>Tour</span>
       </Link>
       {loading ? null : me ? (
@@ -30,9 +25,9 @@ export function TopBar() {
               {t('nav.admin')}
             </Link>
           )}
-          <button className="link-button" type="button" onClick={() => void signOut()}>
-            {t('nav.signOut')}
-          </button>
+          <Link className="link-button whoami" to="/me" title={t('nav.profile')}>
+            {me.display_name ?? t('nav.profile')}
+          </Link>
         </>
       ) : (
         <Link
@@ -55,6 +50,16 @@ export function TopBar() {
 function LanguageSwitch() {
   const { locale, choose } = useLocaleChoice()
   const t = useT()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+
+  function pick(next: Locale) {
+    choose(next)
+    // A public page has an address per language; staying on the old one would undo the
+    // choice on the next reload.
+    const found = publicPageAt(pathname)
+    if (found) void navigate(localized(found.page.path, next), { replace: true })
+  }
 
   return (
     <span className="langs" role="group" aria-label={t('nav.language')}>
@@ -64,7 +69,7 @@ function LanguageSwitch() {
           key={one}
           type="button"
           aria-pressed={one === locale}
-          onClick={() => choose(one)}
+          onClick={() => pick(one)}
         >
           {LOCALE_LABEL[one]}
         </button>

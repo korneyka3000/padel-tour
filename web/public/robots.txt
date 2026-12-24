@@ -5,4 +5,4 @@ Disallow: /api/
 Disallow: /auth/
 Disallow: /i/
 
-Sitemap: https://yo-padel-tour.vercel.app/sitemap.xml
+Sitemap: https://padel-tour.tinyoakslabs.com/sitemap.xml
