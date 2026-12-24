@@ -29,6 +29,26 @@ declare global {
   }
 }
 
+const SCRIPT = 'https://telegram.org/js/telegram-web-app.js'
+
+/**
+ * Fetch Telegram's script, if `index.html` found that Telegram opened this page.
+ *
+ * Awaited before the first render, because the language, the sign-in and the page to open all
+ * come from it, and because it reads the launch from an address the router is about to change.
+ * A script that fails to load leaves an ordinary site rather than no site.
+ */
+export async function loadTelegram(page: Document = document): Promise<void> {
+  if (!page.documentElement.hasAttribute('data-telegram')) return
+  await new Promise<void>((resolve) => {
+    const script = page.createElement('script')
+    script.src = SCRIPT
+    script.addEventListener('load', () => resolve())
+    script.addEventListener('error', () => resolve())
+    page.head.append(script)
+  })
+}
+
 export function webApp(): TelegramWebApp | null {
   // No window while the build renders the public pages.
   if (typeof window === 'undefined') return null
