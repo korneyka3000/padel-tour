@@ -47,10 +47,24 @@
       href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <!-- Telegram injects window.Telegram.WebApp when the page is opened as a Mini App.
-         Loaded ahead of the bundle so the first render already knows where it is. Outside
-         Telegram the object simply never appears, and the site behaves like a site. -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Is this a Mini App? Telegram's own script comes from telegram.org, which is slow or
+         blocked where many players live, and a page that loads it for everybody stays blank
+         until it answers. So everybody else never asks for it, and `lib/telegram.ts` loads it
+         when this mark is set.
+
+         A launch carries `#tgWebApp…` in the address. Navigation loses the hash, so on a
+         reload the sign is what Telegram's script itself kept in the session storage. The
+         proxy object is what the phone apps put into their web view. -->
+    <script>
+      try {
+        if (
+          /tgWebApp/.test(location.hash) ||
+          window.TelegramWebviewProxy ||
+          /tgWebApp/.test(sessionStorage.getItem('__telegram__initParams'))
+        )
+          document.documentElement.setAttribute('data-telegram', '')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

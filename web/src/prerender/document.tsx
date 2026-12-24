@@ -30,8 +30,8 @@ function boot(page: PublicPage, locale: Locale): string {
   return `<style>.is-booting [data-prerendered]{display:none}</style>
     <script>
       try {
-        var app = window.Telegram && window.Telegram.WebApp
-        if ((app && app.initData) || ${signedIn} || ${otherLanguage})
+        var telegram = document.documentElement.hasAttribute('data-telegram')
+        if (telegram || ${signedIn} || ${otherLanguage})
           document.documentElement.classList.add('is-booting')
       } catch (e) {}
     </script>`
