@@ -83,6 +83,6 @@ jobs:
         run: |
           # Health compares the whole mapped schema against the database, so this catches
           # exactly the failure the ordering above is meant to prevent.
-          body=$(curl -fsS https://yo-padel-tour.vercel.app/api/health)
+          body=$(curl -fsS https://padel-tour.tinyoakslabs.com/api/health)
           echo "$body"
           echo "$body" | grep -q '"status":"ok"'

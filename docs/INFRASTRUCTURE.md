@@ -13,7 +13,7 @@
 | Доступ к GitHub (push) | — | ты | ✅ работает |
 | Postgres (Neon) | M2 | ты подтверждаешь, завожу я | ✅ `eu-central-1`, см. [Р-003](DECISIONS.md) |
 | Telegram bot token | M3 | ты | ✅ **@YoPadelTourBot** |
-| Хостинг (Vercel) | M3–M4 | — | ✅ **https://yo-padel-tour.vercel.app**, регион `fra1` |
+| Хостинг (Vercel) | M3–M4 | — | ✅ **https://padel-tour.tinyoakslabs.com**, регион `fra1` |
 | Вебхук Telegram | M4 | — | ✅ настроен на боевой адрес |
 | Отправка почты (SMTP) | M5 | ты | нужен отдельный google-аккаунт + app password |
 | Секрет для сессий | M5 | генерю сам | — |
@@ -104,7 +104,7 @@ uv run alembic upgrade head
 
 Тестам это не нужно — они поднимают свой контейнер через testcontainers.
 
-**Боевой адрес:** https://yo-padel-tour.vercel.app, регион `fra1`.
+**Боевой адрес:** https://padel-tour.tinyoakslabs.com, регион `fra1`.
 
 ### Почему функция во Франкфурте
 
@@ -117,6 +117,10 @@ uv run alembic upgrade head
 базой в Вирджинии замер дал 790–917 мс против 217 мс на статику с того же edge, а совмещённые
 за океаном — ожидаемые ~330 мс. 18 августа 2026 база переехала в `eu-central-1`, и функция
 вернулась в `fra1`. Теперь через Атлантику не ходит никто: ожидаемые ~230 мс.
+**Домен.** `tinyoakslabs.com` в Cloudflare, запись `padel-tour` — CNAME на Vercel, без прокси.
+Прежний `yo-padel-tour.vercel.app` перенаправляет страницы сюда, кроме `/api/`, см.
+[Р-061](DECISIONS.md).
+
 Имя `padel-tour` занято чужим приложением, поэтому `yo-padel-tour` — заодно совпадает
 с ботом @YoPadelTourBot.
 

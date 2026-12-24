@@ -18,9 +18,16 @@ interface Rewrite {
   destination: string
 }
 
+interface Redirect {
+  source: string
+  has: { type: string; value: string }[]
+  destination: string
+  permanent: boolean
+}
+
 const config = JSON.parse(
   readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'),
-) as Record<string, unknown> & { rewrites: Rewrite[] }
+) as Record<string, unknown> & { redirects: Redirect[]; rewrites: Rewrite[] }
 
 const catchAll = config.rewrites.find((rule) => rule.destination === '/index.html')
 
@@ -36,6 +43,7 @@ describe('vercel.json', () => {
     'outputDirectory',
     'regions',
     'framework',
+    'redirects',
     'rewrites',
     'git',
   ])
@@ -67,5 +75,37 @@ describe('the SPA rewrite', () => {
     expect(pattern.test('/t/019fed76-5a59-7756-bb84-f7fbc06049f6')).toBe(true)
     expect(pattern.test('/g/019fed76-5a59-7756-bb84-f7fbc06049f6/play')).toBe(true)
     expect(pattern.test('/auth/enter')).toBe(true)
+  })
+})
+
+/**
+ * Links with the first address are already in chats, so pages move people along. The API
+ * must not: Telegram does not follow a redirect from its webhook, and the bot would go
+ * silent.
+ */
+describe('the redirect from the first address', () => {
+  const [move] = config.redirects
+  const source = new RegExp(`^${move?.source ?? ''}$`)
+  const moved = (path: string) => path.replace(source, move?.destination ?? '')
+
+  it('applies to the first address only', () => {
+    expect(config.redirects).toHaveLength(1)
+    expect(move?.has).toEqual([{ type: 'host', value: 'yo-padel-tour\\.vercel\\.app' }])
+  })
+
+  it('keeps the path', () => {
+    const site = 'https://padel-tour.tinyoakslabs.com'
+
+    expect(moved('/')).toBe(`${site}/`)
+    expect(moved('/t/019fed76-5a59-7756-bb84-f7fbc06049f6')).toBe(
+      `${site}/t/019fed76-5a59-7756-bb84-f7fbc06049f6`,
+    )
+    expect(moved('/auth/enter')).toBe(`${site}/auth/enter`)
+  })
+
+  it('leaves the bot webhook and the platform alone', () => {
+    expect(source.test('/api/telegram/webhook')).toBe(false)
+    expect(source.test('/api/health')).toBe(false)
+    expect(source.test('/_vercel/insights/view')).toBe(false)
   })
 })
