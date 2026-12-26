@@ -631,6 +631,11 @@ a.card:focus-visible {
   overflow: hidden;
 }
 
+/* For labels with long words in them, which would run out of a narrow cell on a phone. */
+.figures.is-wordy {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
 .figure {
   background: var(--night);
   padding: 0.9rem 1rem;
@@ -1287,16 +1292,18 @@ a.card:focus-visible {
   gap: 0.1rem;
 }
 
+/* The name keeps its width; controls that do not fit beside it go underneath. */
 .admin-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 0.75rem;
   padding: 0.6rem 0;
   border-bottom: 1px solid color-mix(in oklab, var(--edge) 45%, transparent);
 }
 
 .admin-row-main {
+  flex: 1 1 12rem;
   display: grid;
   gap: 0.1rem;
   min-width: 0;
@@ -1307,10 +1314,20 @@ a.card:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* The name is a button, because pressing it renames; it still has to read as the title. */
+.admin-row-title .link-button {
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: start;
+}
+
+.admin-row-title .link-button:not(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
 .admin-row-side {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   align-items: center;
   gap: 0.4rem;
 }
@@ -1370,6 +1387,10 @@ a.card:focus-visible {
   border-radius: var(--radius);
 }
 
+.aside + .admin-scroll {
+  margin-top: 0.75rem;
+}
+
 .admin-table {
   font-size: 0.78rem;
   white-space: nowrap;
@@ -1379,6 +1400,11 @@ a.card:focus-visible {
 .admin-table td {
   padding: 0.4rem 0.6rem;
   text-align: left;
+}
+
+/* Names of sources are phrases; they wrap so that the counts stay on a phone's screen. */
+.admin-table.is-wrapping {
+  white-space: normal;
 }
 
 /* Joining two accounts that are one person. Kept narrow so it does not dominate a row. */

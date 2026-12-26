@@ -24,6 +24,7 @@ import { useT } from '../components/Locale'
 import type { AccountRow, Doomed, Group, Growth, Merge, TablePage } from '../lib/api'
 import { api } from '../lib/api'
 import { useSession } from '../lib/auth'
+import { sourceName } from '../lib/sourceNames'
 
 const SECTIONS = ['growth', 'feedback', 'people', 'groups', 'tournaments', 'data'] as const
 type Section = (typeof SECTIONS)[number]
@@ -169,7 +170,7 @@ function GrowthView() {
   return (
     <>
       <section className="section" aria-label={t('admin.growth')}>
-        <dl className="figures">
+        <dl className="figures is-wordy">
           {recent.map(([label, value]) => (
             <div className="figure" key={label}>
               <dt>{t(label)}</dt>
@@ -215,7 +216,7 @@ function GrowthView() {
         </div>
         <p className="aside">{t('growth.sourceHint')}</p>
         <div className="admin-scroll">
-          <table className="table admin-table">
+          <table className="table admin-table is-wrapping">
             <thead>
               <tr>
                 <th scope="col">{t('growth.source')}</th>
@@ -226,7 +227,7 @@ function GrowthView() {
             <tbody>
               {data.sources.map((row) => (
                 <tr key={row.source ?? ''}>
-                  <td>{row.source ?? t('growth.noSource')}</td>
+                  <td>{sourceName(row.source, t)}</td>
                   <td>{row.groups}</td>
                   <td>{row.activated}</td>
                 </tr>
@@ -257,7 +258,7 @@ function Funnel({ growth }: { growth: Growth }) {
       <div className="section-head">
         <h2 id="funnel-heading">{t('growth.funnel')}</h2>
       </div>
-      <dl className="figures">
+      <dl className="figures is-wordy">
         {steps.map(([label, value, percent]) => (
           <div className="figure" key={label}>
             <dt>{t(label)}</dt>
@@ -478,7 +479,9 @@ function MergeInto({
         <option value="">{t('admin.mergeInto')}</option>
         {others.map((one) => (
           <option value={one.id} key={one.id}>
-            {one.identities.map((way) => way.external_id).join(', ') || one.id}
+            {[one.display_name, one.identities.map((way) => way.external_id).join(', ')]
+              .filter(Boolean)
+              .join(' · ') || one.id}
           </option>
         ))}
       </select>

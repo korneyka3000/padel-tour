@@ -1,5 +1,6 @@
 /**
- * "Write to us", at the bottom of every page.
+ * "Write to us", at the bottom of every page except the admin section: whoever is there is
+ * the one these messages go to.
  *
  * The only way back from people who will never be met in person, so it asks for nothing:
  * no account, no email, one box. A contact is optional — somebody who wants an answer will
@@ -41,6 +42,8 @@ export function Feedback() {
       setBusy(false)
     }
   }
+
+  if (/^\/admin(\/|$)/.test(pathname)) return null
 
   return (
     <footer className="feedback">

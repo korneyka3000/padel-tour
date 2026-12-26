@@ -75,3 +75,18 @@ describe('the screen-reader helper', () => {
     expect(defined[0]?.body).toContain('clip-path')
   })
 })
+
+function bodyOf(selector: string): string | undefined {
+  return rules().find((rule) => rule.selector === selector)?.body
+}
+
+describe('a row in the admin lists', () => {
+  /**
+   * It was a grid whose second column took the width it wanted, which left the name on a
+   * phone with next to nothing: it broke mid-word and ran under the controls.
+   */
+  it('keeps room for the name and moves the controls below when they do not fit', () => {
+    expect(bodyOf('.admin-row')).toContain('flex-wrap: wrap')
+    expect(bodyOf('.admin-row-main')).toMatch(/flex: 1 1 \d+rem/)
+  })
+})
