@@ -35,6 +35,7 @@ class Held(View):
 
     id: uuid.UUID
     name: str
+    group_name: str
 
 
 class AccountView(View):
@@ -85,7 +86,8 @@ async def list_accounts(
                 for provider, external in identities.get(row.id, ())
             ),
             players=tuple(
-                Held(id=player_id, name=name) for player_id, name in held.get(row.id, ())
+                Held(id=player_id, name=name, group_name=group_name)
+                for player_id, name, group_name in held.get(row.id, ())
             ),
             last_seen=seen.get(row.id),
             is_admin=await is_admin(session, row),

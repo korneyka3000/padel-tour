@@ -136,8 +136,8 @@ export interface AccountRow {
   display_name: string | null
   created_at: string
   identities: Identified[]
-  /** The players this account holds. Ids as well as names, so one can be let go. */
-  players: { id: string; name: string }[]
+  /** The names on rosters that are this person's, one per group. */
+  players: { id: string; name: string; group_name: string }[]
   /** Last use of a live session; absent once they have signed out everywhere. */
   last_seen: string | null
   is_admin: boolean
@@ -390,7 +390,8 @@ export const api = {
     totals: () => required<Totals>('/admin/totals'),
     growth: () => required<Growth>('/admin/growth'),
     feedback: () => required<FeedbackItem[]>('/admin/feedback'),
-    accounts: () => required<AccountRow[]>('/admin/accounts'),
+    accounts: (limit: number, offset: number) =>
+      required<AccountRow[]>(`/admin/accounts?limit=${limit}&offset=${offset}`),
     groups: () => required<Group[]>('/admin/groups'),
     tournaments: () => required<TournamentCard[]>('/admin/tournaments'),
     impact: (groupId: string) => required<Doomed>(`/admin/groups/${groupId}/impact`),
