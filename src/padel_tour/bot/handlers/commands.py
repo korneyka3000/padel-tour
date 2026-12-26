@@ -23,7 +23,7 @@ from padel_tour.services.notify import notifier_from_env
 from padel_tour.services.telegram_screens import remember_screen
 from padel_tour.settings import base_url
 
-from .shared import actor_of, current_screen, group_for, home, member_of, paint, router
+from .shared import actor_of, current_screen, group_for, home, member_of, paint, router, title_of
 
 if TYPE_CHECKING:
     from aiogram import Bot
@@ -55,7 +55,7 @@ async def on_start(message: Message, session: AsyncSession, bot: Bot) -> None:
         await _accept_invite(session, message, payload)
         return
 
-    title = message.chat.title or (message.from_user.full_name if message.from_user else "")
+    title = title_of(message.chat, message.from_user)
     group_id = await group_for(session, message.chat.id, title, source=source)
     await paint(bot, session, message.chat.id, await current_screen(session, group_id))
 
@@ -91,7 +91,7 @@ async def on_add(message: Message, session: AsyncSession, bot: Bot) -> None:
         await message.reply(tr("add.usage"))
         return
 
-    group_id = await group_for(session, message.chat.id, message.chat.title or "")
+    group_id = await group_for(session, message.chat.id, title_of(message.chat, message.from_user))
     actor = await member_of(session, message, group_id)
     added, already = [], []
     for name in names:
@@ -172,7 +172,7 @@ async def on_rename(message: Message, session: AsyncSession, bot: Bot) -> None:
         await message.reply(tr("rename.usage"))
         return
 
-    group_id = await group_for(session, message.chat.id, message.chat.title or "")
+    group_id = await group_for(session, message.chat.id, title_of(message.chat, message.from_user))
     actor = await member_of(session, message, group_id)
     roster = await list_players(session, group_id)
     match = next((p for p in roster if p.name.casefold() == before.strip().casefold()), None)
@@ -192,7 +192,7 @@ async def on_rename(message: Message, session: AsyncSession, bot: Bot) -> None:
 @router.message(Command("tournament"))
 async def on_tournament(message: Message, session: AsyncSession, bot: Bot) -> None:
     """Repost the live screen, for when it has scrolled out of sight."""
-    group_id = await group_for(session, message.chat.id, message.chat.title or "")
+    group_id = await group_for(session, message.chat.id, title_of(message.chat, message.from_user))
     view = await active_tournament(session, group_id)
     text, markup = screens.round_screen(view) if view else await home(session, group_id)
     sent = await bot.send_message(chat_id=message.chat.id, text=text, reply_markup=markup)

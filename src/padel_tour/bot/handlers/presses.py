@@ -36,6 +36,7 @@ from .shared import (
     require_active,
     round_outcome,
     router,
+    title_of,
 )
 
 if TYPE_CHECKING:
@@ -56,7 +57,7 @@ async def on_press(query: CallbackQuery, session: AsyncSession, bot: Bot) -> Non
     chat_id = query.message.chat.id
     message_id = query.message.message_id
     account = await account_for(session, query.from_user.id, display_name=query.from_user.full_name)
-    group_id = await group_for(session, chat_id, query.message.chat.title or "")
+    group_id = await group_for(session, chat_id, title_of(query.message.chat, query.from_user))
     actor = ChatMember(account, group_id)
 
     if parsed.action is Action.LANGUAGE:

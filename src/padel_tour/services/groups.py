@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import count
 from typing import TYPE_CHECKING
 
 from padel_tour import repositories
 from padel_tour.db import Group, GroupLink, Player
+from padel_tour.db.models.base import NAME_LENGTH
 
 from .errors import (
     DuplicateGroupNameError,
@@ -86,6 +88,21 @@ async def create_group(
         ),
     )
     return _to_group_view(group, player_count=0)
+
+
+async def free_group_name(session: AsyncSession, wanted: str) -> str:
+    """``wanted``, cut to fit, or the first of "wanted (2)", "wanted (3)"… nobody has taken.
+
+    For names nobody chose for us: two chats may share a title, and neither did anything wrong.
+    """
+    clean = wanted.strip()
+    name = clean[:NAME_LENGTH].rstrip()
+    for number in count(2):
+        if await repositories.group_by_name(session, name) is None:
+            break
+        suffix = f" ({number})"
+        name = clean[: NAME_LENGTH - len(suffix)].rstrip() + suffix
+    return name
 
 
 async def list_groups(session: AsyncSession) -> list[GroupView]:
