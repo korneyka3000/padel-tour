@@ -7,16 +7,24 @@ photo rather than a screen, and the card posted once when a tournament ends.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import pytest
-from fakes import CHAT_ID, ORGANISER, FakeBot, FakeQuery, query
+from aiogram.types import Chat, Message
+from fakes import CHAT_ID, ORGANISER, FakeBot, FakeQuery, FakeUser, query
 
 from conftest import NAMES
 from padel_tour.bot import handlers
 from padel_tour.bot.callbacks import Action, Screen, court, plain, points, setting, show, winner
 from padel_tour.db import PROVIDER_TELEGRAM
-from padel_tour.services import active_tournament, add_player, create_group, link_group
+from padel_tour.services import (
+    active_tournament,
+    add_player,
+    create_group,
+    group_for_link,
+    link_group,
+)
 
 if TYPE_CHECKING:
     import uuid
@@ -192,3 +200,17 @@ async def test_options_change_on_the_setup_screen(session: AsyncSession, bot: Fa
     draft = handlers.drafts.get(CHAT_ID)
     assert draft is not None
     assert draft.points_per_match == 32
+
+
+async def test_a_press_in_a_new_private_chat_names_it_after_the_person(
+    session: AsyncSession, bot: FakeBot
+) -> None:
+    """A button can outlive its group, so a press may be what makes the new one."""
+    message = Message(message_id=1, date=datetime.now(UTC), chat=Chat(id=77, type="private"))
+    pressed = FakeQuery(show(Screen.HOME), message, FakeUser(77, "Анна К"))
+
+    await handlers.on_press(pressed.as_query(), session, bot.as_bot())
+
+    group = await group_for_link(session, PROVIDER_TELEGRAM, "77")
+    assert group is not None
+    assert group.name == "Анна К"

@@ -5,15 +5,17 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from fakes import CHAT_ID, FakeBot, FakeCommand, FakeUser
+from fakes import CHAT_ID, FakeBot, FakeChat, FakeCommand, FakeUser
 
 from padel_tour.bot import handlers
 from padel_tour.db import PROVIDER_TELEGRAM, Tournament
+from padel_tour.db.models.base import NAME_LENGTH
 from padel_tour.engine import Format, TournamentConfig
 from padel_tour.services import (
     ChatMember,
     add_player,
     create_group,
+    group_for_link,
     link_group,
     list_players,
     start_tournament,
@@ -166,3 +168,54 @@ async def test_help_answers_in_place() -> None:
     await handlers.on_help(command.as_message())
 
     assert len(command.replies) == 1
+
+
+# ------------------------------------------------------------------ what a new group is called
+
+
+async def name_behind(session: AsyncSession, chat_id: int) -> str:
+    group = await group_for_link(session, PROVIDER_TELEGRAM, str(chat_id))
+    assert group is not None
+    return group.name
+
+
+@pytest.mark.parametrize("text", ["/start", "/add Аня", "/rename Аня = Анна", "/tournament"])
+async def test_a_private_chat_is_named_after_the_person_whatever_they_typed_first(
+    session: AsyncSession, bot: FakeBot, text: str
+) -> None:
+    command = FakeCommand(
+        text, chat=FakeChat(id=77, title="", type="private"), from_user=FakeUser(77, "Анна К")
+    )
+    message = command.as_message()
+
+    if text == "/start":
+        await handlers.on_start(message, session, bot.as_bot())
+    elif text.startswith("/add"):
+        await handlers.on_add(message, session, bot.as_bot())
+    elif text.startswith("/rename"):
+        await handlers.on_rename(message, session, bot.as_bot())
+    else:
+        await handlers.on_tournament(message, session, bot.as_bot())
+
+    assert await name_behind(session, 77) == "Анна К"
+
+
+async def test_two_chats_may_have_the_same_title(session: AsyncSession, bot: FakeBot) -> None:
+    """Group names are unique here and chat titles are not, so the second one gives way."""
+    for chat_id in (1, 2, 3):
+        command = FakeCommand("/start", chat=FakeChat(id=chat_id, title="Падел"))
+        await handlers.on_start(command.as_message(), session, bot.as_bot())
+
+    names = [await name_behind(session, chat_id) for chat_id in (1, 2, 3)]
+
+    assert names == ["Падел", "Падел (2)", "Падел (3)"]
+
+
+async def test_a_title_longer_than_a_group_name_is_cut(session: AsyncSession, bot: FakeBot) -> None:
+    """Telegram allows 128 characters in a chat title, and the column holds fewer."""
+    for chat_id in (1, 2):
+        command = FakeCommand("/start", chat=FakeChat(id=chat_id, title="п" * 128))
+        await handlers.on_start(command.as_message(), session, bot.as_bot())
+
+    assert await name_behind(session, 1) == "п" * NAME_LENGTH
+    assert await name_behind(session, 2) == "п" * (NAME_LENGTH - 4) + " (2)"

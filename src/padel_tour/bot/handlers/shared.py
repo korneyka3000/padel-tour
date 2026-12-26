@@ -32,13 +32,13 @@ from padel_tour.services.errors import (
     NoTournamentsYetError,
     UnidentifiedCallerError,
 )
-from padel_tour.services.groups import get_group
+from padel_tour.services.groups import free_group_name, get_group
 
 if TYPE_CHECKING:
     import uuid
 
     from aiogram import Bot
-    from aiogram.types import Message
+    from aiogram.types import Chat, Message, User
     from sqlalchemy.ext.asyncio import AsyncSession
 
     from padel_tour.db import Account
@@ -68,6 +68,11 @@ type Outcome = tuple[screens.Rendered | None, "uuid.UUID | None", str]
 NOTHING: Outcome = (None, None, "")
 
 
+def title_of(chat: Chat, user: User | None) -> str:
+    """What to call the group behind this chat: its title, or in a private chat, the person."""
+    return chat.title or (user.full_name if user else "")
+
+
 async def group_for(
     session: AsyncSession, chat_id: int, title: str, *, source: str | None = None
 ) -> uuid.UUID:
@@ -89,7 +94,10 @@ async def group_for(
     if existing is not None:
         return existing.id
     created = await create_group(
-        session, title or f"Chat {chat_id}", source=source, language=current().value
+        session,
+        await free_group_name(session, title.strip() or f"Chat {chat_id}"),
+        source=source,
+        language=current().value,
     )
     await link_group(session, created.id, PROVIDER_TELEGRAM, str(chat_id))
     return created.id
