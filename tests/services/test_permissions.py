@@ -376,18 +376,21 @@ async def test_one_door_being_listed_does_not_open_the_other(
     assert not await is_admin(session, by_email)
 
 
-async def test_an_admin_sees_every_group(
+async def test_an_admins_own_list_holds_only_their_own_groups(
     session: AsyncSession, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The list answers "what can I open", and for an admin that is everything.
+    """May open any group, but "your groups" is a claim about whose they are.
 
-    Narrower than the permission rule sends somebody hunting for a URL they are already
-    allowed to visit — which is exactly what the empty list in a Mini App was.
+    Listing everybody's put a friend's private chat one press away from having a tournament
+    started in it by mistake. The whole list is the admin panel's.
     """
     club = await make_club(session)
-    outsider = await ensure_identity(session, PROVIDER_TELEGRAM, "999")
-    assert await groups_for_account(session, outsider) == []
-
+    boss = await ensure_identity(session, PROVIDER_TELEGRAM, "999")
     monkeypatch.setenv("ADMIN_TELEGRAM_IDS", "999")
 
-    assert [view.id for view in await groups_for_account(session, outsider)] == [club.group_id]
+    assert await groups_for_account(session, boss) == []
+    await require_member(session, boss, club.group_id)
+
+    await claim(session, club.players[0], boss)
+
+    assert [view.id for view in await groups_for_account(session, boss)] == [club.group_id]

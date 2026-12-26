@@ -15,7 +15,7 @@ from .errors import (
     PlayerNotFoundError,
 )
 from .growth import clean_source
-from .permissions import can_keep_roster, is_admin, keeper_of, require_keeper, require_owner
+from .permissions import can_keep_roster, keeper_of, require_keeper, require_owner
 from .views import GroupView, PlayerView
 
 #: What the bot can speak. A plain tuple rather than an enum: the words live in ``bot``.
@@ -102,13 +102,9 @@ async def groups_for_account(session: AsyncSession, account: Account) -> list[Gr
     An owner who has not claimed a player of their own still belongs to their group, which
     is why this is two conditions rather than one join.
 
-    An admin sees all of them. Not a shortcut: the list is supposed to answer "what can I
-    open", and for an admin the answer is everything — a list narrower than the permission
-    rule sends somebody to hunt for a URL they are already allowed to visit.
+    An admin gets no more than anybody else. They may open every group, but this list is
+    shown as "your groups", and the whole of it is in the admin panel (Р-066).
     """
-    if await is_admin(session, account):
-        return await list_groups(session)
-
     ids = await repositories.group_ids_for_account(session, account)
     return [group for group in await list_groups(session) if group.id in ids]
 
