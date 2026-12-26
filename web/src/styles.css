@@ -1478,9 +1478,46 @@ a.card:focus-visible {
 }
 
 .person-title {
-  margin: 0 0 0.15rem;
+  display: flex;
+  align-items: center;
+}
+
+.person-title h3 {
+  margin: 0;
   font-size: 0.9rem;
   font-weight: 600;
+}
+
+/* A small circle to look at, a finger-sized square to press. */
+.info-button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -0.5rem 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.info-button span {
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.info-button:hover,
+.info-button:focus-visible,
+.info-button[aria-expanded='true'] {
+  color: var(--glass);
 }
 
 .person-names {

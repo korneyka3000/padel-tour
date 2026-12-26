@@ -136,6 +136,34 @@ function Person({
   )
 }
 
+/**
+ * A heading with its explanation behind an "i".
+ *
+ * Opened by a press rather than by hovering: this is read on a phone, inside Telegram.
+ */
+function Titled({ title, hint }: { title: string; hint: string }) {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <div className="person-title">
+        <h3>{title}</h3>
+        <button
+          className="info-button"
+          type="button"
+          aria-label={`${t('admin.whatIsThis')} ${title}`}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <span aria-hidden="true">i</span>
+        </button>
+      </div>
+      {open && <p className="card-meta">{hint}</p>}
+    </>
+  )
+}
+
 /** What this person is called on each group's roster, and a way to undo a wrong match. */
 function Names({ person, onChanged }: { person: AccountRow; onChanged: () => void }) {
   const t = useT()
@@ -162,8 +190,7 @@ function Names({ person, onChanged }: { person: AccountRow; onChanged: () => voi
 
   return (
     <div>
-      <h3 className="person-title">{t('admin.namesHeading')}</h3>
-      <p className="card-meta">{t('admin.namesHint')}</p>
+      <Titled title={t('admin.namesHeading')} hint={t('admin.namesHint')} />
       <ul className="person-names">
         {person.players.slice(0, limit).map((player) => (
           <li key={player.id}>
@@ -264,8 +291,7 @@ function MergeInto({
 
   return (
     <div>
-      <h3 className="person-title">{t('admin.mergeHeading')}</h3>
-      <p className="card-meta">{t('admin.mergeHint')}</p>
+      <Titled title={t('admin.mergeHeading')} hint={t('admin.mergeHint')} />
       <div className="admin-merge">
         <select
           className="field-input"
