@@ -190,26 +190,27 @@ async def count_accounts(session: AsyncSession) -> int:
 
 async def players_of_accounts(
     session: AsyncSession, account_ids: Collection[uuid.UUID]
-) -> dict[uuid.UUID, list[tuple[uuid.UUID, str]]]:
-    """The players each account holds, in one query.
+) -> dict[uuid.UUID, list[tuple[uuid.UUID, str, str]]]:
+    """The players each account holds as ``(id, name, group name)``, in one query.
 
-    Both the id and the name: the screen that lists these is also the one that detaches
-    them, and an admin scanning for "who is Аня here" cannot do it from a column of UUIDs
-    while a detach cannot be done from a name.
+    The id, because the screen that lists these is also the one that detaches them. The
+    group, because one person is often written down differently in each, and a bare list of
+    names does not say why there are several.
     """
     if not account_ids:
         return {}
     rows = await session.execute(
-        select(Player.account_id, Player.id, Player.name)
+        select(Player.account_id, Player.id, Player.name, Group.name)
+        .join(Group, Group.id == Player.group_id)
         .where(Player.account_id.in_(account_ids))
-        .order_by(Player.name)
+        .order_by(Group.name, Player.name)
     )
-    found: dict[uuid.UUID, list[tuple[uuid.UUID, str]]] = {}
-    for account_id, player_id, name in rows:
+    found: dict[uuid.UUID, list[tuple[uuid.UUID, str, str]]] = {}
+    for account_id, player_id, name, group_name in rows:
         # The column is nullable and SQLAlchemy 2.1 types the row that way; the IN filter
         # already excludes NULL, so this only narrows the type for the checker.
         if account_id is not None:
-            found.setdefault(account_id, []).append((player_id, name))
+            found.setdefault(account_id, []).append((player_id, name, group_name))
     return found
 
 

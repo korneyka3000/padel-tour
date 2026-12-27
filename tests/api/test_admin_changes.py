@@ -95,6 +95,28 @@ async def test_a_player_can_be_attached_and_let_go(
     assert not any(row["id"] == str(player_id) and row["is_claimed"] for row in released)
 
 
+async def test_a_person_is_listed_with_the_group_each_name_is_from(
+    client: AsyncClient,
+    session: AsyncSession,
+    mailer: InMemoryMailer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One person is written down differently in each group, and a bare name says nothing."""
+    person = await ensure_identity(session, PROVIDER_EMAIL, "plays@example.com")
+    view = await seed_tournament(session, owner=person)
+    held = view.standings[0]
+    await claim_player(session, held.player_id, person)
+    await session.commit()
+    await become_admin(client, mailer, monkeypatch)
+
+    people = (await client.get("/api/admin/accounts")).json()
+
+    listed = next(row for row in people if row["id"] == str(person.id))["players"]
+    assert listed == [
+        {"id": str(held.player_id), "name": held.name, "group_name": "Вторничный падел"}
+    ]
+
+
 async def test_detaching_a_player_nobody_holds_is_not_an_error(
     client: AsyncClient,
     session: AsyncSession,
