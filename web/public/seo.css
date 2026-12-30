@@ -39,6 +39,10 @@ h2 {
   font-size: 1.35rem;
   margin: 2.5rem 0 0.75rem;
 }
+h3 {
+  font-size: 1.1rem;
+  margin: 2rem 0 0.5rem;
+}
 p,
 li {
   color: var(--ink);
@@ -89,6 +93,16 @@ td {
 th {
   color: var(--muted);
   font-weight: 500;
+}
+/* Wide tables on a phone. A match may break between its pairs, never inside one. */
+.schedule th,
+.schedule td {
+  padding: 0.45rem 0.3rem;
+  font-size: 0.95rem;
+}
+.schedule b {
+  font-weight: 500;
+  white-space: nowrap;
 }
 .note {
   color: var(--muted);

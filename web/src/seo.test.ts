@@ -60,6 +60,71 @@ describe('sitemap.xml', () => {
   })
 })
 
+/** Text as a reader sees it: no tags, no line breaks from the source. */
+function visible(html: string): string {
+  return html.replaceAll(/<[^>]+>/g, '').replaceAll(/\s+/g, ' ').trim()
+}
+
+describe.each(['/americano', '/mexicano'])('the questions on %s', (path) => {
+  const landing = publicFile(`${path.slice(1)}/index.html`)
+
+  // Search engines ignore, or penalise, an answer that the reader cannot see on the page.
+  it('are the same for a search engine and for a reader', () => {
+    const shown = [...landing.matchAll(/<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(
+      ([, question = '', answer = '']) => [visible(question), visible(answer)],
+    )
+    const blocks = [...landing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    const questions = shown.map(([question, answer]) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    }))
+    expect(questions.length).toBeGreaterThan(0)
+    expect(blocks.map(([, json = '']) => JSON.parse(json) as unknown)).toContainEqual({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      inLanguage: 'ru',
+      mainEntity: questions,
+    })
+  })
+})
+
+// People print these and play by them, and a typo in one cell spoils somebody's evening.
+describe.each([8, 12, 16])('the printed Americano for %i players', (players) => {
+  const landing = publicFile('americano/index.html')
+  const section = landing.slice(landing.indexOf(`<h3 id="${players}">`))
+  const body = /<tbody>([\s\S]*?)<\/tbody>/.exec(section)?.[1] ?? ''
+  const rounds = [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(([, row = '']) =>
+    [...row.matchAll(/<b>(\d+)\+(\d+)<\/b>&nbsp;– <b>(\d+)\+(\d+)<\/b>/g)].map((match) =>
+      match.slice(1).map(Number),
+    ),
+  )
+  const everyone = Array.from({ length: players }, (_, index) => index + 1)
+
+  it('puts everybody on a court every round', () => {
+    expect(rounds).toHaveLength(players - 1)
+    for (const round of rounds) {
+      expect(round.flat().toSorted((a, b) => a - b)).toEqual(everyone)
+    }
+  })
+
+  it('pairs everybody with everybody once and against everybody twice', () => {
+    const met = { with: new Map<string, number>(), against: new Map<string, number>() }
+    const count = (kind: keyof typeof met, one = 0, other = 0) => {
+      const key = [one, other].toSorted((a, b) => a - b).join('-')
+      met[kind].set(key, (met[kind].get(key) ?? 0) + 1)
+    }
+    for (const [a, b, c, d] of rounds.flat()) {
+      count('with', a, b)
+      count('with', c, d)
+      for (const one of [a, b]) for (const other of [c, d]) count('against', one, other)
+    }
+    const pairs = (players * (players - 1)) / 2
+    expect([...met.with.values()]).toEqual(Array.from({ length: pairs }, () => 1))
+    expect([...met.against.values()]).toEqual(Array.from({ length: pairs }, () => 2))
+  })
+})
+
 describe.each(LANDINGS)('the landing page %s', (path) => {
   const landing = publicFile(`${path.slice(1)}/index.html`)
   const russian = path.replace('/en/', '/')
